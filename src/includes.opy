@@ -1,6 +1,6 @@
 #!mainFile "../main.opy"
 
-#!define VERSION "4.1"
+#!define VERSION "4.2"
 
 #!define DEBUG_ENABLE_INSPECTOR false
 #!define SERVER_LOAD_UI false

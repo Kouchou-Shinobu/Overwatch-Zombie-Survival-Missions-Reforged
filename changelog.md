@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 4.2 - 2026-12-11
+
+### New
+
+- Workshop Island is now in the Team Deathmatch map rotation.
+
+### Fixes
+
+- Fixed a Samoa map pool entry that could block Workshop preset imports with an “Invalid map settings” error.
+
 ## 4.1 - 2026-12-05
 
 ### New

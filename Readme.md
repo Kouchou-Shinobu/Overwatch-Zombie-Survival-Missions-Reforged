@@ -141,6 +141,10 @@ After changing the source, save the root `main.opy` again to compile the updated
 
 Passive health regeneration for the zombie team is disabled under **Settings → Heroes → General → Team 2**. However, importing the source code into Workshop resets this setting, apparently due to a Workshop bug. **Manually disable passive regeneration for Team 2 after every code import**, before sharing the mod's short code.
 
+### Map pool import issue
+
+Workshop skips some map rotation settings during import, so **Samoa** may stay disabled. After importing, open **Settings → Maps → Control** and manually set **Samoa** to **On**.
+
 ## Acknowledgments
 
 These mods inspired ZSM Reforged.
