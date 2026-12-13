@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Balance
+
+- Super Nano now increases damage dealt to zombies by 75%, down from 100%.
+
 ## 4.2 - 2026-12-11
 
 ### New
