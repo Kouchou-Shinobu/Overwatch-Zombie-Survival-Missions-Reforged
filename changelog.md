@@ -9,6 +9,7 @@
 
 ### Balance
 
+- Frost Strike (formerly Bolt Strike) now freezes zombies it hits for 2 seconds, or 1 second for the objective boss. Its cooldown is now 16 seconds, down from 17.
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
 - Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
 
@@ -81,7 +82,7 @@
 
 #### Buffs
 
-- Bolt Strike's cooldown is now 17 seconds, down from 20.
+- Frost Strike's cooldown is now 17 seconds, down from 20.
 - Touching a charged Charge Battery now grants 17% ultimate charge, up from 15%.
 - Telekinesis fires forward even with no targets, pushes minibosses and bosses, reaches 25 m (up from 20 m), and deals 40 damage per target (up from 35).
 - The wave from Wrestler's throw deals 40 damage per target, up from 35.

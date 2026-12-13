@@ -45,7 +45,7 @@ enum Enhancement:
     CHARGE_BATTERY = 6,
     PUP = 7,
     WRESTLER = 8,
-    BOLT_STRIKE = 9,
+    FROST_STRIKE = 9,
     ENGINEER = 10,
     AUSPEX_SCAN = 11,
     PLAGUE_DOCTOR = 12,
@@ -62,7 +62,7 @@ enum PullAimMode:
     GRAPNEL = 0,
     WRESTLER_PULL = 1,
     WRESTLER_GRAB = 2,
-    BOLT_STRIKE = 3,
+    FROST_STRIKE = 3,
 
 # Independent secondary enhancement slot. IDs index the augment name, icon and color tables.
 # Hitchhiker is last in the menu and outside the random range.
@@ -181,7 +181,7 @@ enum EnhancementIcon:
     AUSPEX_SCAN = iconString(Icon.EYE),
     PUP = iconString(Icon.HAPPY),
     WRESTLER = iconString(Icon.TRASHCAN),
-    BOLT_STRIKE = iconString(Icon.BOLT),
+    FROST_STRIKE = iconString(Icon.BOLT),
     ENGINEER = "<TX C0000000005FA7F>",
     PLAGUE_DOCTOR = iconString(Icon.PLUS),
     VITAL_CHARGE = iconString(Icon.MOON),

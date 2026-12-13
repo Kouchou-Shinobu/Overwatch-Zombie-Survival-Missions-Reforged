@@ -695,9 +695,9 @@ playervar actorTeamSlot22  # Boss gas positions on Team 2 or enhancement state o
 # Exclusive primary enhancement; its selected human owns the native-stat earnings,
 # charge spending and persistent balance; never write it on an enemy target.
 #!define vitalChargeEnergy actorTeamSlot22
-# Bolt Strike: absolute cooldown deadline, retained across deaths and hero switches.
-#!define enhancementBoltReadyAt actorTeamSlot22
-# Auspex: absolute cooldown deadline with the same lifetime as Bolt Strike.
+# Frost Strike: absolute cooldown deadline, retained across deaths and hero switches.
+#!define enhancementFrostStrikeReadyAt actorTeamSlot22
+# Auspex: absolute cooldown deadline with the same lifetime as Frost Strike.
 #!define enhancementAuspexReadyAt actorTeamSlot22
 # Born to Battle unspent ability resets (0-2, including partial progress); retained through ability waits and reevaluated by its HUD.
 #!define enhancementBattleResetCharges actorTeamSlot22
@@ -738,7 +738,7 @@ playervar actorTeamSlot23  # Team 2: botGasRadiusList; Team 1: enhancementStateS
 playervar actorTeamSlot24  # Team 2: botSpawnWaypoint; Team 1: enhancementStateSlot3. Receivers, not rule teams, own the storage.
 # Movement waypoint associated with the accepted zombie spawn point.
 #!define botSpawnWaypoint actorTeamSlot24
-# Wrestler / Bolt Strike / Auspex: short-lived attack beam handle, retained through the
+# Wrestler / Frost Strike / Auspex: short-lived attack beam handle, retained through the
 # unconditional cleanup wait; departure cleanup also destroys it. No spawn reset.
 # Beam endpoints are snapshots, so the global target scratch is never captured.
 #!define enhancementAttackBeamEntity actorTeamSlot24

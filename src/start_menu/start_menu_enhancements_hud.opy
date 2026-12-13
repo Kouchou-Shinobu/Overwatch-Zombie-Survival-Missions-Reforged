@@ -17,7 +17,7 @@ macro createStartMenuEnhancementHud():
             f"Place battery (+{CHARGE_BATTERY_ULT_CHARGE_PCT}% ult on touch, {CHARGE_BATTERY_RECHARGE_DURATION}s recharge, {CHARGE_BATTERY_PLACEMENT_COOLDOWN}s CD). No Cooldowns ({CHARGE_BATTERY_NO_COOLDOWNS_DURATION}s) at ult start",
             f"Drone: ignite + knockdown (≤{PUP_IGNITE_RANGE}m from owner), area freeze (>{PUP_IGNITE_RANGE}m)",
             f"Grab CC’d zombies. Throw ({WRESTLER_THROW_DAMAGE} dmg): push ahead in {WRESTLER_THROW_PUSH_RANGE}m ({ZOMBIE_CONE_PUSH_DAMAGE} dmg). Pull & knock down ({WRESTLER_PULL_DAMAGE} dmg, {WRESTLER_PULL_COOLDOWN}s CD)",
-            f"Call lightning on aimed target: {BOLT_STRIKE_DAMAGE} dmg, {BOLT_STRIKE_SPLASH_DAMAGE} splash in {BOLT_STRIKE_SPLASH_RADIUS}m, stun ({compactHudNumber(BOLT_STRIKE_STUN_DURATION)}s). {BOLT_STRIKE_COOLDOWN}s CD",
+            f"Call lightning on aimed target: {FROST_STRIKE_DAMAGE} dmg, {FROST_STRIKE_SPLASH_DAMAGE} splash in {FROST_STRIKE_SPLASH_RADIUS}m, freeze ({FROST_STRIKE_FREEZE_DURATION}s, {FROST_STRIKE_BOSS_FREEZE_DURATION}s vs objective boss). {FROST_STRIKE_COOLDOWN}s CD",
             f"Scrap: +{ENGINEER_COLLECTION_REWARD}/zombie death in {ENGINEER_COLLECTION_RANGE}m, +{ENGINEER_SCRAP_PASSIVE_RATE}/s. Craft team armor ({ENGINEER_ARMOR_MAX} max/target, +{ENGINEER_ARMOR_ALLY_ULT_PCT}% ult/ally grant) & freezing turrets",
             f"Hack & amplify dmg taken ({AUSPEX_MARK_DURATION}s): +{AUSPEX_BONUS_DAMAGE * 100}% (+{AUSPEX_BOSS_BONUS_DAMAGE * 100}% objective bosses & Egg). {AUSPEX_RADIUS}m pulse through walls. {AUSPEX_COOLDOWN}s CD",
             f"+{PLAGUE_DOCTOR_HEAL_BONUS_PCT}% heal. Healing reduces infection in self & allies. Attached Hitchhiker: no self/carrier cure",

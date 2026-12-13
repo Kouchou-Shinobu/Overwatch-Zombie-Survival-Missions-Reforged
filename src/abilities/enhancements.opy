@@ -11,7 +11,7 @@ subroutine clearEnhancementAttackBeam
 #!include "enhancement_bulking_season.opy"
 #!include "enhancement_brain_killer.opy"
 #!include "enhancement_vital_charge.opy"
-#!include "enhancement_bolt_strike.opy"
+#!include "enhancement_frost_strike.opy"
 #!include "enhancement_plague_doctor.opy"
 
 def checkEnhancementPlacement():
@@ -35,7 +35,7 @@ rule "ENHANCEMENT ATTACK BEAM DISCONNECT CLEANUP":
     @Team 1
 
     # Event eligibility stays synchronous; WORKSHOP_NATIVE_UI_CORRUPTION.md.
-    if eventPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.BOLT_STRIKE, Enhancement.AUSPEX_SCAN] and eventPlayer.enhancementAttackBeamEntity:
+    if eventPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.FROST_STRIKE, Enhancement.AUSPEX_SCAN] and eventPlayer.enhancementAttackBeamEntity:
         destroyEffect(eventPlayer.enhancementAttackBeamEntity)
 
 #!include "enhancement_wrestler.opy"
@@ -55,8 +55,8 @@ rule "ENHANCEMENT DOUBLE CROUCH":
     waitUntil(eventPlayer.isHoldingButton(Button.CROUCH), ENHANCEMENT_CROUCH_TAP_WINDOW)
     if not ruleCondition:
         return
-    if eventPlayer.enhancementId == Enhancement.BOLT_STRIKE:
-        useBoltStrike()
+    if eventPlayer.enhancementId == Enhancement.FROST_STRIKE:
+        useFrostStrike()
     elif eventPlayer.enhancementId == Enhancement.ENGINEER:
         transferEngineerArmor()
     elif eventPlayer.enhancementId == Enhancement.AUSPEX_SCAN:
