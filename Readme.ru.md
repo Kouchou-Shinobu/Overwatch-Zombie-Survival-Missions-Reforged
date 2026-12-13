@@ -51,7 +51,7 @@ Born to Battle может не сбросить откат **Micro Missiles у D
 
 #### Ограничения Ammo Pack
 
-Из-за ошибок Workshop **Ammo Pack** не работает у **Wuyang**, **Mauga**, **Jetpack Cat** и **D.Mon в форме пилота**. У некоторых других героев Workshop не может увеличить ёмкость магазина, поэтому при перезарядке аугмент добавляет патроны сверх штатной ёмкости. [Ошибки Set Ammo и Set Max Ammo в Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
+Из-за ошибок Workshop **Ammo Pack** не работает у **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine** и **D.Mon в форме пилота**. У некоторых других героев, включая **Hudson**, Workshop не может увеличить ёмкость магазина, поэтому при перезарядке аугмент добавляет патроны сверх штатной ёмкости. [Ошибки Set Ammo и Set Max Ammo в Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
 
 ### Бой, зомби и предметы
 

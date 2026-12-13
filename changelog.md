@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Ammo Pack gives Hudson 20 rounds after reloading or activating Lights Out.
+
 ### Balance
 
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.

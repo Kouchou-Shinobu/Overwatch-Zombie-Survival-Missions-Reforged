@@ -51,7 +51,7 @@ Known cooldown reset issues affect **D.Va's Micro Missiles**, **Ramattra's Void 
 
 #### Ammo Pack limitations
 
-Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, and **D.Mon in Pilot Form**. For some other heroes, Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
+Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine**, and **D.Mon in Pilot Form**. For some other heroes, including **Hudson**, Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
 
 ### Combat, zombies, and power-ups
 
