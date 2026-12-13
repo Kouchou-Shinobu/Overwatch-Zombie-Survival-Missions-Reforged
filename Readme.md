@@ -60,6 +60,7 @@ Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Je
 - **Heroes’ built-in barriers** knock zombies back and take damage on contact only if the zombie can see its target through the barrier. Otherwise, the zombie ignores the barrier. Each knockback triggers a plasma shot that deals **75 damage** if it hits the barrier. Zombies can also shoot or melee barriers. Plasma bursts can hurt players. Fast zombies and objective bosses can slip through. **Barrier Knockback** is on by default under **Workshop Settings → General**. Turning it off disables this interaction and may reduce server load.
 - **Cure+ combines Cure and Vaccine.** It clears active infection. If you're uninfected, it grants **1.5 levels of protection** against future bites.
 - **Bounce Pad** has been removed from the power-up pool.
+- **Super Nano** increases damage dealt to zombies by **75%** for **20 seconds**. In the original **ZSMM (786TW)**, the damage bonus is **100%**. Activating Super Nano again refreshes the duration.
 - The default zombie count increased from **6 to 7**.
 - Supply drops now contain **6 power-ups instead of 5** by default.
 
