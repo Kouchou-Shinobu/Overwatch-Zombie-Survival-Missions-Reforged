@@ -5,6 +5,7 @@
 ### Balance
 
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
+- Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
 
 ## 4.2 - 2026-12-11
 
