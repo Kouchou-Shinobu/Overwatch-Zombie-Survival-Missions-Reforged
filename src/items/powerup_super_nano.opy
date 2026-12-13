@@ -10,7 +10,7 @@ macro activateSuperNano():
         powerUpTimerHudIndex = PowerUpTimerHud.SUPER_NANO
         createTimedPowerUpHud()
         eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.SUPER_NANO_HUD] = getLastCreatedText()
-        startDamageModification(getPlayers(Team.2), eventPlayer, 200)
+        startDamageModification(getPlayers(Team.2), eventPlayer, 175)
         eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.SUPER_NANO_DAMAGE_DEALT_MODIFICATION] = getLastDamageModification()
         startDamageModification(eventPlayer, getAllPlayers(), 50)
         eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.SUPER_NANO_DAMAGE_RECEIVED_MODIFICATION] = getLastDamageModification()

@@ -10,4 +10,4 @@
 #!define MAP_POOL_FLASHPOINT "enabled": true,
 #!define MAP_POOL_HYBRID "disabledMaps": ["eichenwalde", "kingsRow", "paraiso"],
 #!define MAP_POOL_PUSH "enabled": true,
-#!define MAP_POOL_TDM "enabledMaps": ["blackForest", "blackForestWinter", "castillo", "chateauGuillard", "chateauGuillardHalloween", "ecopointAntarctica", "ecopointAntarcticaWinter", "kanezaka", "malevento", "necropolis", "petra"],
+#!define MAP_POOL_TDM "enabledMaps": ["blackForest", "blackForestWinter", "castillo", "chateauGuillard", "chateauGuillardHalloween", "ecopointAntarctica", "ecopointAntarcticaWinter", "kanezaka", "malevento", "necropolis", "petra", "workshopIsland"],

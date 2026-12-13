@@ -2,7 +2,25 @@
 
 ## Unreleased
 
+### Fixes
+
 - Zombie Sombra retries a blocked Translocator throw about once per second instead of four times per second. Breaking line of sight can give survivors a little more time before her next throw.
+- Ammo Pack gives Hudson 20 rounds after reloading or activating Lights Out.
+
+### Balance
+
+- Super Nano now increases damage dealt to zombies by 75%, down from 100%.
+- Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
+
+## 4.2 - 2026-12-11
+
+### New
+
+- Workshop Island is now in the Team Deathmatch map rotation.
+
+### Fixes
+
+- Fixed a Samoa map pool entry that could block Workshop preset imports with an “Invalid map settings” error.
 
 ## 4.1 - 2026-12-05
 

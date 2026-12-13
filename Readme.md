@@ -24,7 +24,7 @@
 | **Engineer** | Gain **10 scrap** when a zombie dies within **20 m**, **15** per assist, and **1 per second** while alive. You can hold up to **700 scrap**. Double-tap **Crouch** to grant up to **75 armor** for **35 scrap** to an ally or **70 scrap** to yourself, capped at **200 armor per player**. Hold **Melee** for **0.25 seconds** to deploy a turret for **350 scrap**. Your turrets, including those from supply drops, have about a **4.8% chance per hit** to freeze a target for **2 seconds**. |
 | **Auspex Scan** | Aim at a surface or zombie within **30 m** and double-tap **Crouch**. The pulse passes through walls in an **8 m radius**, marking and hacking zombies for **6 seconds**. The objective boss is marked without being hacked. Survivors deal **40% more damage** to marked targets, including minibosses, or **20% more** to objective bosses and the Zombie Egg. **13-second cooldown.** |
 | **Plague Doctor** | Heal for **35% more**. Restoring health reduces your own infection if you're infected. It also reduces infection in recipients who are infected and don't have **Zombie Hybrid**. While attached as **Hitchhiker**, you lose the ability to reduce your own or your carrier's infection. **Beacon of Healing** stacks with **Plague Doctor** and **Vital Charge**. Only supports can roll this Enhancement at random. |
-| **Vital Charge** | New Enhancement. Increases healing dealt by **15%**. Gain 1 energy per 2.6 HP healed, including health packs, and 10 energy per assist. Double-tap **Crouch** to spend up to 100 energy on bonus damage. Your next hit opens a **0.3-second** window in which the bonus applies to every hit. Unspent energy stays available. Only supports can roll this Enhancement at random. |
+| **Vital Charge** | New Enhancement. Increases healing dealt by **15%**. Gain 1 energy per 2.6 HP healed, including health packs, and 10 energy per assist. Double-tap **Crouch** to spend up to 100 energy on bonus damage. Your next hit opens a **0.3-second** window in which the bonus applies to every hit. Objective bosses and the Zombie Egg take **80% less** bonus damage (20 per hit from a 100-energy charge). Minibosses take the full bonus. Unspent energy stays available. Only supports can roll this Enhancement at random. |
 
 #### Pyrotechnic limitations
 
@@ -51,7 +51,7 @@ Known cooldown reset issues affect **D.Va's Micro Missiles**, **Ramattra's Void 
 
 #### Ammo Pack limitations
 
-Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine**, and **D.Mon in Pilot Form**. For some other heroes, Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
+Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine**, and **D.Mon in Pilot Form**. For some other heroes, including **Hudson**, Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
 
 ### Combat, zombies, and power-ups
 
@@ -60,6 +60,7 @@ Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Je
 - **Heroes’ built-in barriers** knock zombies back and take damage on contact only if the zombie can see its target through the barrier. Otherwise, the zombie ignores the barrier. Each knockback triggers a plasma shot that deals **75 damage** if it hits the barrier. Zombies can also shoot or melee barriers. Plasma bursts can hurt players. Fast zombies and objective bosses can slip through. **Barrier Knockback** is on by default under **Workshop Settings → General**. Turning it off disables this interaction and may reduce server load.
 - **Cure+ combines Cure and Vaccine.** It clears active infection. If you're uninfected, it grants **1.5 levels of protection** against future bites.
 - **Bounce Pad** has been removed from the power-up pool.
+- **Super Nano** increases damage dealt to zombies by **75%** for **20 seconds**. In the original **ZSMM (786TW)**, the damage bonus is **100%**. Activating Super Nano again refreshes the duration.
 - The default zombie count increased from **6 to 7**.
 - Supply drops now contain **6 power-ups instead of 5** by default.
 
@@ -140,6 +141,10 @@ After changing the source, save the root `main.opy` again to compile the updated
 ### Passive regeneration issue
 
 Passive health regeneration for the zombie team is disabled under **Settings → Heroes → General → Team 2**. However, importing the source code into Workshop resets this setting, apparently due to a Workshop bug. **Manually disable passive regeneration for Team 2 after every code import**, before sharing the mod's short code.
+
+### Map pool import issue
+
+Workshop skips some map rotation settings during import, so **Samoa** may stay disabled. After importing, open **Settings → Maps → Control** and manually set **Samoa** to **On**.
 
 ## Acknowledgments
 
