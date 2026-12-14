@@ -13,12 +13,15 @@ subroutine clearEnhancementAttackBeam
 #!include "enhancement_vital_charge.opy"
 #!include "enhancement_plague_doctor.opy"
 
+# Cast past the 30 m limit so a miss is distinguishable from a hit exactly at the limit.
+macro enhancementPlacementHit():
+    raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 31, null, null, false)
+
+
 def checkEnhancementPlacement():
-    # Synchronous outputs in tmp0 and tmp1. Callers must check validity before reading the position.
-    # Keep the 31 m validation ray and 30 m placement ray separate: their player filters differ.
-    isEnhancementPlacementInvalid = distance(eventPlayer.getEyePosition(), raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 31, null, null, false)) > 30 or eventPlayer.isDead()
-    if not isEnhancementPlacementInvalid:
-        enhancementPlacementPosition = raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 30, null, null, false)
+    # Sample again on release. Callers check tmp0 before consuming the position in tmp1.
+    enhancementPlacementPosition = enhancementPlacementHit()
+    isEnhancementPlacementInvalid = eventPlayer.isDead() or distance(eventPlayer.getEyePosition(), enhancementPlacementPosition) > 30
 
 
 #!include "enhancement_pup.opy"

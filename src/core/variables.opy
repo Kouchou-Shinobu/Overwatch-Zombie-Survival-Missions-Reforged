@@ -42,11 +42,13 @@ globalvar tmp0  # Synchronous scratch, including Rescue path index and Anran spa
 #!define noCooldownsDuration tmp0
 # Set immediately before detachHitchhikerPassenger(); read only by that synchronous call.
 #!define hitchhikerLandAtCarrier tmp0
-globalvar tmp1  # Second synchronous scratch value, including bot teleport pivot, selectTarget candidates and barricade push geometry; never retain across waits/async work.
+globalvar tmp1  # Second synchronous scratch value, including bot teleport pivot, selectTarget candidates and barricade push side; never retain across waits/async work.
 #!define botTeleportPivot tmp1
 globalvar tmp2  # Third synchronous scratch value, including barricade's current target, mutation color captured with evalOnce for the outline, and the on-hit enhancements' health gate; no live reads across waits/async work.
 globalvar tmp3  # Fourth synchronous scratch value, including barricade impulse vertical angle and the on-hit enhancements' victim; assigned and consumed within the same loop iteration, no reads across waits/async work.
-playervar barrierPushDirections  # Barricade owner consumes both reference directions synchronously.
+playervar barrierPushDirections  # Team 1: front and back push directions until the owner replaces the wall.
+# Team 2: terrain angle under this zombie, shared by all walls until barrierSlopeUntil.
+#!define barrierSlopeAngle barrierPushDirections
 globalvar hasSupplyDropLanding  # Mirrors the landing position sentinel. Both writes precede waits.
 # Synchronous inputs to selectBotTarget(). An empty candidate list requests fresh checks.
 #!define botTargetProbeCandidates tmp2
@@ -313,8 +315,8 @@ playervar augmentState0
 # Scavenger: up to two reserve item IDs, separate from the active powerup and primary enhancement.
 # Retained through hero switches; death/manual drop clears it synchronously. Never activated.
 #!define augmentScavengerBackpack augmentState0
-# Laser Barricade placement facing direction; persists for collision checks.
-#!define augmentBarrierFacing augmentState0
+# Laser Barricade: front and back reference points persist until the owner replaces the wall.
+#!define barrierPushPoints augmentState0
 # Highrise and Telekinesis next allowed activation time, read by the HUD.
 #!define augmentMovementReadyAt augmentState0
 # Telekinesis: next allowed Melee-button push; persists across death/hero changes.
@@ -650,9 +652,11 @@ playervar actorTeamSlot16  # Team 2: botConfiguredHero; Team 1: powerUpForceFiel
 # Placed Force Field position; zero clears it.
 #!define powerUpForceFieldPosition actorTeamSlot16
 
-playervar actorTeamSlot17  # Team 2: botMutationId.
+playervar actorTeamSlot17  # Team 2: botMutationId; Team 1: barrierPreviewHit.
 # Selected mutation ID; zero means no mutation.
 #!define botMutationId actorTeamSlot17
+# Laser Barricade preview center, read by both beam endpoints while aiming.
+#!define barrierPreviewHit actorTeamSlot17
 
 playervar actorTeamSlot18  # Team 2: botIsInitializing; Team 1: powerUpStunOrigin. Receivers, not rule teams, own the storage.
 # Zombie respawn/stat initialization is in progress; spawn/teleport/objective rules wait for it.
@@ -859,7 +863,9 @@ playervar actorMotionSlot2  # Team 2 toxic-cloud duration or Team 1 extraction f
 
 playervar damageOverTimeRemaining  # Tracked DoT duration, normally chased on zombies; one Rusher rule writes it on the victim. Preserve that receiver.
 
-playervar botReturnTime  # Seconds without a boss target, chased to 15; isolated from snapshots and item IDs.
+playervar botReturnTime  # Team 2: seconds without a boss target, chased to 15.
+# Team 1: upper corner above augmentBarrierCorner1, read live by the side and top beams.
+#!define barrierTop1 botReturnTime
 
 playervar actorTeamSlot12  # Team 2: botBossHealth; Team 1: powerUpStunBeamPosition. Receivers, not rule teams, own the storage.
 # Virtual boss/egg health adjusted by damage events; -1 when not a boss.
@@ -867,21 +873,29 @@ playervar actorTeamSlot12  # Team 2: botBossHealth; Team 1: powerUpStunBeamPosit
 # Chased stun-chain beam endpoint retained across bounces/waits.
 #!define powerUpStunBeamPosition actorTeamSlot12
 
-playervar botAbilityCooldown  # Hazard's chased cooldown or Sombra's absolute throw deadline.
+playervar botAbilityCooldown  # Team 2: Hazard's chased cooldown or Sombra's absolute throw deadline.
 # Sombra never starts Hazard's chase. This deadline survives environmental respawns of the same bot.
 #!define botSombraNextThrowAt botAbilityCooldown
+# Team 1: horizontal angles in the same order as barrierPushDirections until the next placement.
+#!define barrierHeadings botAbilityCooldown
 
 playervar enhancementPupPosition  # Chased P.U.P. world position; isolated from teleport flags and barrier corners.
 
-playervar botReigniteRisePosition  # Chased Anran emergence position, forced across the rise wait; independent of P.U.P. and barriers.
+playervar botReigniteRisePosition  # Team 2: chased Anran emergence position, forced across the rise wait.
+# Team 1: upper corner above augmentBarrierCorner2, read live by the side and top beams.
+#!define barrierTop2 botReigniteRisePosition
 
 playervar enhancementPupCooldown  # Chased P.U.P. ability cooldown (1 or 2 seconds); independent of positions.
 
 playervar augmentBarrierHealth  # Chased Laser Barricade health; placement, damage, regeneration and HUD; independent of icon IDs.
-playervar augmentBarrierRegenAt  # 0 when no recovery is pending, -1 during contact, otherwise the recovery deadline.
+playervar augmentBarrierRegenAt  # Team 1: 0 when idle, -1 during contact or the broken-wall wait, otherwise the live wall's recovery deadline.
+# Team 2: next time a barricade contact must sample the ground under this zombie.
+#!define barrierSlopeUntil augmentBarrierRegenAt
 playervar dominaHealthBeforeBarrier  # Player HP saved across Barrier Array placement when the temporary scale lowers max HP.
 
-playervar slimerTentacleReturnCheckIndex  # Bounds the retraction loop across its waits.
+playervar slimerTentacleReturnCheckIndex  # Team 2: bounds the retraction loop across its waits.
+# Team 1: difference of the wall's two push directions, retained across contact passes.
+#!define barrierSideAxis slimerTentacleReturnCheckIndex
 
 playervar hmCameraAimInv  # HM camera's smoothed inverse aim depth. Retained while HM is paused and read by live camera reevaluation.
 
@@ -890,9 +904,9 @@ playervar isActiveMiniboss  # Set with miniBossList; cleared when that actor lea
 
 #!include "immutable_variables.opy"
 
-playervar barrierPushThrottle  # Contact-loop scratch. Written and consumed before any wait.
-
-playervar isBarricadeAiming  # Laser Barricade placement owns the aim latch through release, death or cancellation.
+playervar isBarricadeAiming  # Team 1: placement owns the aim latch through release, death or cancellation.
+# Team 2: feet position at the last ground-normal sample, shared by all walls.
+#!define barrierSlopePosition isBarricadeAiming
 
 # Scratch for synchronous vote counting and tie resolution.
 globalvar modeVoteMargin
