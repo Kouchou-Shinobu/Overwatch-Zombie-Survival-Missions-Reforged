@@ -247,6 +247,8 @@ def completeBossObjective():
     if missionBossActor != eventPlayer:
         return
     # Keep ownership until objectivesManagement clears the slot. BOT DIES excludes it.
+    eventPlayer.botObjectiveResistFraction = 0
+    refreshBotDamageReceived()
     eventPlayer.botRespawnDelay = 10
     eventPlayer.stopAllDamageOverTime()
     markObjectiveComplete()

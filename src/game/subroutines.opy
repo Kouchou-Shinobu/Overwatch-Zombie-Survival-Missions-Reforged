@@ -166,7 +166,8 @@ macro auspexBonusFractionFor(target):
 
 
 def refreshBotDamageReceived():
-    eventPlayer.setDamageReceived((100 - eventPlayer.botBlasterResistPct) / (1 - eventPlayer.botAuspexBonusFraction))
+    eventPlayer.setDamageReceived((100 - eventPlayer.botBlasterResistPct)
+        * (1 - eventPlayer.botObjectiveResistFraction) / (1 - eventPlayer.botAuspexBonusFraction))
 
 
 macro botStatManagementMacro():
@@ -825,6 +826,10 @@ def botRespawnInitialization():
         eventPlayer.disableNameplatesFor(getAllPlayers())
         eventPlayer.botBaseHealth = 0
         eventPlayer.initialMaxHealth = eventPlayer.getMaxHealth()
+        # Match the zombie stat tiers. Snapshot once for this objective actor.
+        eventPlayer.botObjectiveResistFraction = 0.35 if challengeSetting >= Challenge.INSANITY else [
+            0.25, 0, 0.15, 0.25, 0.25, 0.35,
+        ][min(difficultySetting, Difficulty.LEGENDARY)]
     else:
         eventPlayer.enableNameplatesFor(getAllPlayers())
         eventPlayer.sizeScale = ZOMBIE_BASE_SIZE

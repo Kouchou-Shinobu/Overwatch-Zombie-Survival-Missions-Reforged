@@ -36,6 +36,8 @@ rule "BOT BECOMES ZOMBIE EGG":
     eventPlayer.startModifyingVoicelinePitch(0.5, false)
     applyObjectiveBossBaseStats()
     applyCurrentSizeScale()
+    # Add a flat bonus on top of the existing reevaluating boss health pools.
+    eventPlayer.addHealthPool(Health.NORMAL, 5000, true, false)
     eventPlayer.setHealth(eventPlayer.getMaxHealth())
     # Bind the HUD to the initialized Egg so its health can reevaluate directly.
     if isGameplayActive and incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG and missionBossActor == eventPlayer:
