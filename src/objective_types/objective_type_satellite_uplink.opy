@@ -2,39 +2,39 @@
 
 macro fireSatelliteMacro():
     wait(1)
-    smallMessage(getAllPlayers(), "Connecting to satellite...")
+    smallMessage(getPlayers(Team.1), "Connecting to satellite...")
     waitTwoSeconds()
-    smallMessage(getAllPlayers(), "Connection established!")
+    smallMessage(getPlayers(Team.1), "Connection established!")
     satelliteLaserPosition = currentObjectivePosition
     #Terminal connection beams
     # satelliteFiringTerminalIndex: terminal index, to connect each terminal to the satellite laser with a beam.
     #!define satelliteFiringTerminalIndex tmp0
     for satelliteFiringTerminalIndex in range(len(satelliteTerminalPositionList)):
-        createBeam(getAllPlayers(), Beam.BAD, satelliteLaserPosition + 700 * Vector.UP, satelliteTerminalPositionList[evalOnce(satelliteFiringTerminalIndex)] + vect(0, 0, 0), objectiveColor, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createBeam(getPlayers(Team.1), Beam.BAD, satelliteLaserPosition + 700 * Vector.UP, satelliteTerminalPositionList[evalOnce(satelliteFiringTerminalIndex)] + vect(0, 0, 0), objectiveColor, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
     wait(1)
-    smallMessage(getAllPlayers(), "Preparing to fire...")
+    smallMessage(getPlayers(Team.1), "Preparing to fire...")
     waitHalfSecond()
-    bigMessage(getAllPlayers(), "Stand clear of the laser")
+    bigMessage(getPlayers(Team.1), "Stand clear of the laser")
     #Warning icon
-    createIcon(getAllPlayers(), satelliteLaserPosition + Vector.UP, Icon.WARNING, IconReeval.VISIBILITY_AND_POSITION, Color.SKY_BLUE)
+    createIcon(getPlayers(Team.1), satelliteLaserPosition + Vector.UP, Icon.WARNING, IconReeval.VISIBILITY_AND_POSITION, Color.SKY_BLUE)
     objectiveEntityIdList.append(getLastCreatedEntity())
     #Laser distance
-    createInWorldText(getAllPlayers(), "Danger: {0}m".format(distance(satelliteLaserPosition, localPlayer)), satelliteLaserPosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.SKY_BLUE)
+    createInWorldText(getPlayers(Team.1), "Danger: {0}m".format(distance(satelliteLaserPosition, localPlayer)), satelliteLaserPosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.SKY_BLUE)
     objectiveEntityIdList.append(getLastCreatedText())
     # Capture only the side of each beam. The laser position and rotation stay live.
     #!define satelliteCenterBeamSide tmp0
     for satelliteCenterBeamSide in range(1, -2, -2):
-        createBeam(getAllPlayers(), Beam.BAD, satelliteLaserPosition + 700 * Vector.UP + directionFromAngles(getTotalTimeElapsed() * 360, 0) * evalOnce(satelliteCenterBeamSide), satelliteLaserPosition + -700 * Vector.UP + directionFromAngles(getTotalTimeElapsed() * 360, 0) * evalOnce(satelliteCenterBeamSide), Color.SKY_BLUE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createBeam(getPlayers(Team.1), Beam.BAD, satelliteLaserPosition + 700 * Vector.UP + directionFromAngles(getTotalTimeElapsed() * 360, 0) * evalOnce(satelliteCenterBeamSide), satelliteLaserPosition + -700 * Vector.UP + directionFromAngles(getTotalTimeElapsed() * 360, 0) * evalOnce(satelliteCenterBeamSide), Color.SKY_BLUE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
     #Sattellite firing light shafts
     # satelliteLaserShaftHeight: laser light-shaft height, to place six shafts at heights -35 through 65.
     #!define satelliteLaserShaftHeight tmp0
     for satelliteLaserShaftHeight in range(-35, 85, 20):
-        createEffect(getAllPlayers(), Effect.LIGHT_SHAFT, Color.AQUA, satelliteLaserPosition + (evalOnce(satelliteLaserShaftHeight) * Vector.UP), 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, Color.AQUA, satelliteLaserPosition + (evalOnce(satelliteLaserShaftHeight) * Vector.UP), 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
     waitFiveSeconds()
-    smallMessage(getAllPlayers(), "Firing sequence commenced")
+    smallMessage(getPlayers(Team.1), "Firing sequence commenced")
     #Fire satellite
     for satelliteFiringStepsRemaining in range(40, 0, -1):
         stopChasing(satelliteLaserPosition)
@@ -42,14 +42,14 @@ macro fireSatelliteMacro():
         if satelliteLaserTarget:
             chaseAtRate(satelliteLaserPosition, satelliteLaserTarget.getPosition(), 7.5 if getLivingPlayers(Team.2).any(lambda player: not player.botIsTeleporting) else 0)
         waitHalfSecond()
-        # Snapshot the raycast and effect audience. All reads finish before damage.
+        # The laser can hit airborne players on either team. Only Team 1 sees the impact.
         #!define satelliteLaserPlayers tmp1
         satelliteLaserPlayers = getAllPlayers()
         # satelliteLaserImpactPosition: laser impact position on the ground, shared by explosion visuals and both damage checks.
         #!define satelliteLaserImpactPosition tmp0
         satelliteLaserImpactPosition = raycastHitPosition(satelliteLaserPosition + 2 * Vector.UP, satelliteLaserPosition + offsetDownHundredConst, satelliteLaserPlayers, satelliteLaserPlayers.filter(lambda player: player.isOnGround()), false) + 0.1 * Vector.UP
-        playEffect(satelliteLaserPlayers, DynamicEffect.BAD_EXPLOSION, Color.SKY_BLUE, satelliteLaserImpactPosition, 5)
-        playEffect(satelliteLaserPlayers, DynamicEffect.RING_EXPLOSION_SOUND, null, satelliteLaserImpactPosition, 200)
+        playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.SKY_BLUE, satelliteLaserImpactPosition, 5)
+        playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, satelliteLaserImpactPosition, 200)
         #Damage Zombies
         damage(getPlayersInRadius(satelliteLaserImpactPosition, 5, Team.2), null, 500)
         #Damage Players
@@ -151,14 +151,14 @@ rule "PLAYERS REPAIR TERMINALS":
                 #If terminal is repaired
                 if satelliteTerminalProgressList[satelliteRepairTerminalIndex] >= 100:
                     satelliteTerminalProgressList[satelliteRepairTerminalIndex] = 100
-                    bigMessage(getAllPlayers(), "A terminal is back online!")
-                    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, objectiveColor, satelliteRepairTerminalPosition, objectiveRad * 2)
-                    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null, satelliteRepairTerminalPosition, 100)
+                    bigMessage(getPlayers(Team.1), "A terminal is back online!")
+                    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, objectiveColor, satelliteRepairTerminalPosition, objectiveRad * 2)
+                    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, satelliteRepairTerminalPosition, 100)
     #All terminals repaired
     if satelliteTerminalProgressList.all(lambda x: x >= 100):
         wait(1)
-        bigMessage(getAllPlayers(), "All terminals are back online!")
-        playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null, currentObjectivePosition, 200)
+        bigMessage(getPlayers(Team.1), "All terminals are back online!")
+        playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, currentObjectivePosition, 200)
         fireSatelliteMacro()
         markObjectiveComplete()
     waitHalfSecond()

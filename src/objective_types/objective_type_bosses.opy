@@ -54,7 +54,7 @@ rule "BOT BECOMES BOSS":
         bossesExcludedHeroList = numbersList.slice(NL_BOSS_EXCLUDED_HERO_OFFSET, NL_BOSS_EXCLUDED_HERO_LEN).map(lambda index: botHeroList[index])
         if len(bossesAvailableHeroList) > len(bossesExcludedHeroList):
             bossesAvailableHeroList.remove(bossesExcludedHeroList)
-    eventPlayer.disableNameplatesFor(getAllPlayers())
+    eventPlayer.disableNameplatesFor(getPlayers(Team.1))
     eventPlayer.stopForcingName()
     eventPlayer.startForcingHero(random.choice(bossesAvailableHeroList))
     #Force a specific boss (FOR TESTING)
@@ -74,7 +74,7 @@ rule "BOT BECOMES BOSS":
     # Create the HUD only after this boss has its health. Read that player's live health directly.
     if isGameplayActive and incompleteObjectiveType == ObjectiveType.BOSSES and missionBossActor == eventPlayer:
         progressBarHud(
-            getAllPlayers().filter(lambda _: not isObjectiveComplete and missionBossActor == eventPlayer and entityExists(eventPlayer)),
+            getPlayers(Team.1).filter(lambda _: not isObjectiveComplete and missionBossActor == eventPlayer and entityExists(eventPlayer)),
             eventPlayer.getNormalizedHealth() * 100, f"Boss Health {heroIcon(eventPlayer.getHero())}",
             HudPosition.TOP, 2, Color.RED, Color.RED, ProgressHudReeval.VISIBILITY_AND_VALUES
         )
@@ -235,7 +235,7 @@ def bossReturn():
         if bossReturnCandidateList:
             eventPlayer.teleport(Vector.UP + random.choice(bossReturnCandidateList))
     wait()
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.BLACK, eventPlayer, 3)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.BLACK, eventPlayer, 3)
     eventPlayer.botReturnTarget = null
 
 

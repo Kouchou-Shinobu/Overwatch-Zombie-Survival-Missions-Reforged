@@ -8,22 +8,22 @@ def deploySentryTurret():
     eventPlayer.powerUpTurretPosition = (eventPlayer.getPosition() if eventPlayer.isOnGround() else nearestWalkablePosition(eventPlayer.getPosition())) + Vector.UP
     eventPlayer.powerUpTurretDirection = null
     eventPlayer.powerUpTurretEndsAt = getTotalTimeElapsed() + 30
-    playEffect(getAllPlayers(), DynamicEffect.GOOD_EXPLOSION, Color.ORANGE, eventPlayer.powerUpTurretPosition, 5)
-    playEffect(getAllPlayers(), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer.powerUpTurretPosition, 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.GOOD_EXPLOSION, Color.ORANGE, eventPlayer.powerUpTurretPosition, 5)
+    playEffect(getPlayers(Team.1), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer.powerUpTurretPosition, 50)
     startRule(sentryTurret, StartRuleBehavior.NOOP)
 
 
 def sentryTurret():
     @Name "sentryTurret (50-59)"
 
-    createEffect(getAllPlayers(), Effect.SPHERE, Color.ORANGE, eventPlayer.powerUpTurretPosition, 0.15, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1), Effect.SPHERE, Color.ORANGE, eventPlayer.powerUpTurretPosition, 0.15, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.SENTRY_TURRET_BODY] = getLastCreatedEntity()
     # turretLegVisualIndex: turret-leg index, to space three beams 120 degrees apart and store their effect IDs.
     #!define turretLegVisualIndex tmp0
     for turretLegVisualIndex in range(3):
-        createBeam(getAllPlayers(), Beam.GRAPPLE, eventPlayer.powerUpTurretPosition, eventPlayer.powerUpTurretPosition + directionFromAngles(evalOnce(turretLegVisualIndex) * 120, 60) * 1.5, Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createBeam(getPlayers(Team.1), Beam.GRAPPLE, eventPlayer.powerUpTurretPosition, eventPlayer.powerUpTurretPosition + directionFromAngles(evalOnce(turretLegVisualIndex) * 120, 60) * 1.5, Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.SENTRY_TURRET_LEG_1 + turretLegVisualIndex] = getLastCreatedEntity()
-    createBeam(getAllPlayers(), Beam.GRAPPLE, eventPlayer.powerUpTurretPosition, eventPlayer.powerUpTurretPosition + ((eventPlayer.powerUpTurretDirection if eventPlayer.powerUpTurretDirection != null else eventPlayer.getFacingDirection()) * 0.5), Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createBeam(getPlayers(Team.1), Beam.GRAPPLE, eventPlayer.powerUpTurretPosition, eventPlayer.powerUpTurretPosition + ((eventPlayer.powerUpTurretDirection if eventPlayer.powerUpTurretDirection != null else eventPlayer.getFacingDirection()) * 0.5), Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.SENTRY_TURRET_BARREL] = getLastCreatedEntity()
     powerUpTimerHudIndex = PowerUpTimerHud.SENTRY_TURRET
     createTimedPowerUpHud()
@@ -48,9 +48,9 @@ def sentryTurret():
             turretShotImpactPosition = raycastHitPosition(eventPlayer.powerUpTurretPosition, eventPlayer.powerUpTurretPosition + ((directionFromAngles(random.uniform(-1, 1) + horizontalAngleOfDirection(eventPlayer.powerUpTurretDirection), random.uniform(-1, 1) + verticalAngleOfDirection(eventPlayer.powerUpTurretDirection))) * 100), turretRayTargets, turretRayIgnoredPlayers, true)
             #!define turretMuzzlePosition tmp3
             turretMuzzlePosition = eventPlayer.powerUpTurretPosition + eventPlayer.powerUpTurretDirection * 0.5
-            playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null, turretMuzzlePosition, 25)
-            playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, turretMuzzlePosition, 0.1)
-            playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, turretShotImpactPosition, 0.1)
+            playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, turretMuzzlePosition, 25)
+            playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, turretMuzzlePosition, 0.1)
+            playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, turretShotImpactPosition, 0.1)
             # The impact position has no live reevaluation readers. Reuse tmp0 for
             # the hit player after the raycast consumes it; freeze and damage finish
             # before the wait, with no nested calls or asynchronous scratch reads.

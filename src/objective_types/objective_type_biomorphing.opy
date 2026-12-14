@@ -25,9 +25,9 @@ macro biowasteAssignmentMacro():
     biomorphingResourceTypeList.append(biowasteOrbType)
     #!define biowasteOrbPosition tmp1
     biomorphingResourcePositionList.append(biowasteOrbPosition)
-    createEffect(getAllPlayers(), Effect.ORB, biomorphingResourceColorList[biowasteOrbType], biowasteOrbPosition, 1, EffectReeval.NONE)
+    createEffect(getPlayers(Team.1), Effect.ORB, biomorphingResourceColorList[biowasteOrbType], biowasteOrbPosition, 1, EffectReeval.NONE)
     biomorphingResourceEffectIdList.append(getLastCreatedEntity())
-    createInWorldText(getAllPlayers(), biomorphingResourceNameList[biowasteOrbType], biowasteOrbPosition + offsetUpThreeQuartersConst, 1, Clip.NONE, WorldTextReeval.NONE)
+    createInWorldText(getPlayers(Team.1), biomorphingResourceNameList[biowasteOrbType], biowasteOrbPosition + offsetUpThreeQuartersConst, 1, Clip.NONE, WorldTextReeval.NONE)
     biomorphingResourceTextIdList.append(getLastCreatedText())
 
 
@@ -73,12 +73,12 @@ rule "BIOMORPHING GOAL START":
         biomorphingGoalColor = biomorphingResourceColorList[nextBiomorphingGoal]
     else:
         biomorphingGoalText = "Hand over your blood."
-        playEffect(getAllPlayers(), DynamicEffect.DEBUFF_IMPACT_SOUND, null, currentObjectivePosition, 200)
+        playEffect(getPlayers(Team.1), DynamicEffect.DEBUFF_IMPACT_SOUND, null, currentObjectivePosition, 200)
         biomorphingGoalColor = Color.RED
         getPlayers(Team.1).biomorphingResourceType = 3
         getPlayers(Team.1).biomorphingResourceAmount = 9999
     isBiomorphingGoalPending = false
-    playEffect(getAllPlayers(), DynamicEffect.BAD_PICKUP_EFFECT, biomorphingGoalColor, currentObjectivePosition, 200)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_PICKUP_EFFECT, biomorphingGoalColor, currentObjectivePosition, 200)
 
 
 rule "ZOMBIE GETS RESOURCE VALUE/OBJECTIVE GIVES POWERUPS":
@@ -133,7 +133,7 @@ rule "BIOWASTE IS PICKED UP":
     eventPlayer.biomorphingResourceAmount = BIOMORPHING_RESOURCE_AMOUNT
     smallMessage(eventPlayer, "  Go to the deposit area!")
     playPersonalBuffSound()
-    playEffect(getAllPlayers(), DynamicEffect.GOOD_EXPLOSION, Color.WHITE, eventPlayer.getPosition(), 2)
+    playEffect(getPlayers(Team.1), DynamicEffect.GOOD_EXPLOSION, Color.WHITE, eventPlayer.getPosition(), 2)
 
 
 rule "PLAYER DELIVERS RESOURCE VALUE":
@@ -172,8 +172,8 @@ rule "PLAYER DELIVERS RESOURCE VALUE":
     if ruleCondition:
         loop()
     if eventPlayer.biomorphingResourceAmount <= 0:
-        playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.getPosition(), 75)
-        playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.WHITE, eventPlayer.getPosition() + offsetUpQuarterConst, 8)
+        playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.getPosition(), 75)
+        playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.WHITE, eventPlayer.getPosition() + offsetUpQuarterConst, 8)
         smallMessage(eventPlayer, "  Biowaste deposited!")
     objectivePlayerList.remove(eventPlayer)
 

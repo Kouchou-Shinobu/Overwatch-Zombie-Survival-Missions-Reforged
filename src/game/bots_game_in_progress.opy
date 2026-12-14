@@ -98,7 +98,7 @@ rule "BOT INITIALIZATION":
     #Damage over time duration
     chaseAtRate(eventPlayer.damageOverTimeRemaining, -1, 0.95, ChaseRateReeval.NONE)
     #Bot target warning icon (flashing)
-    createIcon(getAllPlayers() if eventPlayer in showdownContestingZombieList else eventPlayer.botTarget.filter(lambda x: eventPlayer.isAlive() and not x.isInViewAngle(eventPlayer.getPosition(), 55)), eventPlayer, Icon.WARNING, IconReeval.VISIBILITY_POSITION_AND_COLOR, Color.RED if (not (((ceil(getTotalTimeElapsed() * (4 if distance(eventPlayer, localPlayer) > 10 else 8))) % 2))) else Color.YELLOW)
+    createIcon(getPlayers(Team.1) if eventPlayer in showdownContestingZombieList else eventPlayer.botTarget.filter(lambda x: eventPlayer.isAlive() and not x.isInViewAngle(eventPlayer.getPosition(), 55)), eventPlayer, Icon.WARNING, IconReeval.VISIBILITY_POSITION_AND_COLOR, Color.RED if (not (((ceil(getTotalTimeElapsed() * (4 if distance(eventPlayer, localPlayer) > 10 else 8))) % 2))) else Color.YELLOW)
     waitUntil(eventPlayer.hasSpawned(), 2)
     eventPlayer.setMaxHealth(30 if eventPlayer.getHero() in [Hero.SYMMETRA, Hero.HAZARD, Hero.ILLARI] else 1)
     eventPlayer.initialMaxHealth = eventPlayer.getMaxHealth()
@@ -156,11 +156,11 @@ rule "BOT DIES":
     if eventPlayer in showdownContestingZombieList:
         if random.randint(150, eventPlayer.botBaseHealth) > 175 or difficultySetting <= Difficulty.EXPERT:
             showdownCapturePercent += 10 if eventPlayer.botBaseHealth > 500 else eventPlayer.botBaseHealth * (0.04 if difficultySetting <= Difficulty.HARD else 0.035)
-            smallMessage(getAllPlayers(), " {0}  Kill Bonus".format(iconString(Icon.PLUS)))
+            smallMessage(getPlayers(Team.1), " {0}  Kill Bonus".format(iconString(Icon.PLUS)))
             #Miniboss kill bonus
             if eventPlayer.isActiveMiniboss:
                 showdownCapturePercent += 10
-            playEffect(getAllPlayers(), DynamicEffect.BUFF_EXPLOSION_SOUND, null, currentObjectivePosition, 100)
+            playEffect(getPlayers(Team.1), DynamicEffect.BUFF_EXPLOSION_SOUND, null, currentObjectivePosition, 100)
     wait(3 if eventPlayer.getHero() in [Hero.SYMMETRA, Hero.ANA] else 0)
     eventPlayer.botTarget = null
     eventPlayer.botPotentialTargetList = []
@@ -183,7 +183,7 @@ rule "BOT DIES":
 def retireDeadBot():
     @Name "retireDeadBot"
 
-    eventPlayer.disableNameplatesFor(getAllPlayers())
+    eventPlayer.disableNameplatesFor(getPlayers(Team.1))
     # Allow for custom revive times.
     waitUntil(eventPlayer.botRespawnDelay > 0, 0.125)
     if not eventPlayer.botRespawnDelay:
@@ -613,7 +613,7 @@ rule "MINIBOSS MESSAGE":
     @Condition eventPlayer.botIsInitializing != false
     
     waitQuarterSecondWhileActive()
-    bigMessage(getAllPlayers(), "A Contestor approaches")
+    bigMessage(getPlayers(Team.1), "A Contestor approaches")
 
 
 

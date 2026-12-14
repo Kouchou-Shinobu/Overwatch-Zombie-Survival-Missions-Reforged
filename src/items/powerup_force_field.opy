@@ -6,15 +6,15 @@
 macro useForceFieldPowerUp():
     eventPlayer.powerUpForceFieldPosition = eventPlayer.getPosition()
     eventPlayer.powerUpForceFieldEndsAt = getTotalTimeElapsed() + 10
-    playEffect(getAllPlayers(), DynamicEffect.GOOD_EXPLOSION, Color.BLUE, eventPlayer.powerUpForceFieldPosition, 3)
-    playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.powerUpForceFieldPosition, 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.GOOD_EXPLOSION, Color.BLUE, eventPlayer.powerUpForceFieldPosition, 3)
+    playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.powerUpForceFieldPosition, 50)
     startRule(playerForceField, StartRuleBehavior.NOOP)
 
 
 def playerForceField():
     @Name "playerForceField (10-19)"
 
-    createEffect(getAllPlayers(), Effect.SPHERE, Color.BLUE, eventPlayer.powerUpForceFieldPosition, 7.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1), Effect.SPHERE, Color.BLUE, eventPlayer.powerUpForceFieldPosition, 7.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.powerUpForceFieldSphereId = getLastCreatedEntity()
     powerUpTimerHudIndex = PowerUpTimerHud.FORCE_FIELD
     createTimedPowerUpHud()

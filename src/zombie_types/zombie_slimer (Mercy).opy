@@ -44,7 +44,7 @@ rule "SLIMER (MERCY) TENTACLE GRAB":
             eventPlayer.botTentacleTargetPosition = slimerTentacleCandidate.getEyePosition()
             break
         wait(SLIMER_TENTACLE_STEP)
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, eventPlayer.botTentaclePosition, 0.25)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, eventPlayer.botTentaclePosition, 0.25)
     #Tentacle retract
     chaseAtRate(eventPlayer.botTentaclePosition, slimerTentacleOrigin(), 50)
     if eventPlayer.isAlive() and not eventPlayer.botIsCrowdControlled and eventPlayer.botAbilityTarget:

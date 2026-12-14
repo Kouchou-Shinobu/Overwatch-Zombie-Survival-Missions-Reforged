@@ -20,7 +20,7 @@ macro useAuspexScan():
     createBeam(getPlayers(Team.1), Beam.BAD, eventPlayer, auspexPlacementHit, AUSPEX_COLOR, EffectReeval.NONE)
     eventPlayer.enhancementAttackBeamEntity = getLastCreatedEntity()
     playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, AUSPEX_COLOR, auspexPlacementHit, AUSPEX_RADIUS * 2)
-    playEffect(getAllPlayers(), DynamicEffect.BUFF_EXPLOSION_SOUND, null, auspexPlacementHit, 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.BUFF_EXPLOSION_SOUND, null, auspexPlacementHit, 50)
 
     auspexPulseTargets = getPlayersInRadius(auspexPlacementHit, AUSPEX_RADIUS, Team.2, LosCheck.OFF).filter(lambda zombie: zombie.isAlive())
     auspexPulseTargets.filter(lambda zombie: zombie.isDummy()).botAuspexExpiry = getTotalTimeElapsed() + AUSPEX_MARK_DURATION

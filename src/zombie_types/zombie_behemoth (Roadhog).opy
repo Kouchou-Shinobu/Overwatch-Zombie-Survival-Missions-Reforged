@@ -95,5 +95,5 @@ rule "BEHEMOTH GAS STREAM (BOSS)":
 def spawnGasCloud():
     eventPlayer.botGasPositionList.append(eventPlayer.botGasProjectilePosition)
     eventPlayer.botGasRadiusList.append(0)
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, eventPlayer.botGasProjectilePosition, 0.4 * eventPlayer.sizeScale)
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.botGasProjectilePosition, 75)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, eventPlayer.botGasProjectilePosition, 0.4 * eventPlayer.sizeScale)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.botGasProjectilePosition, 75)

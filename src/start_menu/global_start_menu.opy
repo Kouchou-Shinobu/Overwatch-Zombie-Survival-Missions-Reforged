@@ -85,7 +85,7 @@ rule "GLOBAL MENU INITIALIZATION":
     if isPregameSetup:
         startMenuSpacingAngle = 40
     #Start screen objective description
-    setObjectiveDescription(getAllPlayers(), "Voting ends in {0}s".format(ceil(getMatchTime() - pregamePreparationDuration)) if isVoting else "Select your hero", HudReeval.VISIBILITY_AND_STRING)
+    setObjectiveDescription(getPlayers(Team.1), "Voting ends in {0}s".format(ceil(getMatchTime() - pregamePreparationDuration)) if isVoting else "Select your hero", HudReeval.VISIBILITY_AND_STRING)
 
 
 #!include "start_menu_enhancements_hud.opy"
@@ -94,18 +94,18 @@ rule "GLOBAL MENU INITIALIZATION":
 
 rule "EFFECTS/TEXTS":
     #Pre game objective description and match timer
-    hudSubtext(getAllPlayers(), "<fgD7D7D7FF>{0} | {1}s</fg>".format("Voting will end in {0}s".format(ceil(getMatchTime() - pregamePreparationDuration)) if isVoting else "Select your hero", ceil(getMatchTime())), HudPosition.TOP, -1, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
+    hudSubtext(getPlayers(Team.1), "<fgD7D7D7FF>{0} | {1}s</fg>".format("Voting will end in {0}s".format(ceil(getMatchTime() - pregamePreparationDuration)) if isVoting else "Select your hero", ceil(getMatchTime())), HudPosition.TOP, -1, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
     #Creator/Game Code Promo
-    hudSubheader(getAllPlayers(), f"ZSM Reforged (45N5D)\nGame Mode Creator: snky#21990\nver: {VERSION} ({BUILD_DATE()})", HudPosition.RIGHT, 0, Color.BLUE, HudReeval.VISIBILITY_AND_STRING, SpecVisibility.ALWAYS)
-    createInWorldText(getAllPlayers().filter(lambda player: player.pregameState < PregameState.READY), "For information on changes: workshop.codes/45N5D", startCamPos + directionFromAngles(horizontalAngleOfDirection(directionTowards(startCamPos, startPos)), 30), 3, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.ORANGE, SpecVisibility.NEVER)
+    hudSubheader(getPlayers(Team.1), f"ZSM Reforged (45N5D)\nGame Mode Creator: snky#21990\nver: {VERSION} ({BUILD_DATE()})", HudPosition.RIGHT, 0, Color.BLUE, HudReeval.VISIBILITY_AND_STRING, SpecVisibility.ALWAYS)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: player.pregameState < PregameState.READY), "For information on changes: workshop.codes/45N5D", startCamPos + directionFromAngles(horizontalAngleOfDirection(directionTowards(startCamPos, startPos)), 30), 3, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.ORANGE, SpecVisibility.NEVER)
     #Voting options reminder
-    createInWorldText(getAllPlayers().filter(lambda player: player.pregameState == PregameState.READY), "Voting options are available in the top left corner of your screen" if isVoting else "Voting is complete. Difficulty is actively scaled by amount of players.", startCamPos + directionFromAngles(horizontalAngleOfDirection(directionTowards(startCamPos, startPos)), 30), 2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.AQUA if isVoting else Color.PURPLE, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: player.pregameState == PregameState.READY), "Voting options are available in the top left corner of your screen" if isVoting else "Voting is complete. Difficulty is actively scaled by amount of players.", startCamPos + directionFromAngles(horizontalAngleOfDirection(directionTowards(startCamPos, startPos)), 30), 2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.AQUA if isVoting else Color.PURPLE, SpecVisibility.NEVER)
     #Ready In World Text
-    createInWorldText(getAllPlayers().filter(lambda player: player.pregameState == PregameState.HERO_SELECTED), "Ready [{0}]".format(inputBindingString(Button.JUMP)), localPlayer.pregamePosition + 1.92 * Vector.UP, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.GREEN, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: player.pregameState == PregameState.HERO_SELECTED), "Ready [{0}]".format(inputBindingString(Button.JUMP)), localPlayer.pregamePosition + 1.92 * Vector.UP, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.GREEN, SpecVisibility.NEVER)
     #Change Hero In World Text
-    createInWorldText(getAllPlayers().filter(lambda player: player.pregameState == PregameState.HERO_SELECTED and getMatchTime() > 2.5), "Change Hero [{0}]".format(inputBindingString(Button.CROUCH)), localPlayer.pregamePosition + 1.8 * Vector.UP, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.ORANGE, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: player.pregameState == PregameState.HERO_SELECTED and getMatchTime() > 2.5), "Change Hero [{0}]".format(inputBindingString(Button.CROUCH)), localPlayer.pregamePosition + 1.8 * Vector.UP, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.ORANGE, SpecVisibility.NEVER)
     #Cancel In World Text
-    createInWorldText(getAllPlayers().filter(lambda player: player.pregameState == PregameState.READY and getMatchTime() > 2.5), f"<fgFF3131FF>Cancel [{inputBindingString(Button.CROUCH)}]</fg>", localPlayer.pregamePosition + -0.6 * Vector.UP, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.WHITE, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: player.pregameState == PregameState.READY and getMatchTime() > 2.5), f"<fgFF3131FF>Cancel [{inputBindingString(Button.CROUCH)}]</fg>", localPlayer.pregamePosition + -0.6 * Vector.UP, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.WHITE, SpecVisibility.NEVER)
     #One reevaluated HUD per category; localPlayer selects the viewer's current option.
     #Do not capture vote indices or dynamic text/colors with evalOnce.
     #Empty descriptions must be strings: null selected from an array displays as 0.
@@ -212,7 +212,7 @@ rule "END VOTING":
     getPlayers(Team.1).pregameChallengeVote = challengeSetting
     getPlayers(Team.1).pregameZombieVote = zombieSetting
     getPlayers(Team.1).pregameObjectiveVote = objectiveTypeSetting
-    bigMessage(getAllPlayers(), "Voting has ended!")
+    bigMessage(getPlayers(Team.1), "Voting has ended!")
     # Reset the timer, then apply readiness even if nobody changes state after voting.
     if pregameCountdown:
         setMatchTime(pregameCountdown)

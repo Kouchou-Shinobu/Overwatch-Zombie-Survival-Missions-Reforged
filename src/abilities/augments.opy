@@ -1,8 +1,8 @@
 #!mainFile "../../main.opy"
 
 def playAugmentPushRing():
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.RED, augmentPushRingCenter, AUGMENT_PUSH_EFFECT_RADIUS)
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.getEyePosition() + eventPlayer.getFacingDirection(), 100)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.RED, augmentPushRingCenter, AUGMENT_PUSH_EFFECT_RADIUS)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.getEyePosition() + eventPlayer.getFacingDirection(), 100)
 
 
 #!include "augment_telekinesis.opy"

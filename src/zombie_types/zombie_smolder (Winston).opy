@@ -26,8 +26,8 @@ rule "SMOLDER (WINSTON) SEES PLAYER":
     if eventPlayer.botSmolderState == 2:
         return
     stopChasing(eventPlayer.botSmolderAnger)
-    playEffect(getAllPlayers(), DynamicEffect.EXPLOSION_SOUND, null, eventPlayer, 50)
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.RED, eventPlayer, 1.5 * eventPlayer.sizeScale)
+    playEffect(getPlayers(Team.1), DynamicEffect.EXPLOSION_SOUND, null, eventPlayer, 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.RED, eventPlayer, 1.5 * eventPlayer.sizeScale)
     waitQuarterSecond()
     eventPlayer.clearStatusEffect(Status.UNKILLABLE)
     kill(eventPlayer)
@@ -93,8 +93,8 @@ rule "SMOLDER SUPER SLAM":
     @Condition eventPlayer.isMissionBoss == true
     @Condition eventPlayer.isUsingAbility1() == true
 
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, eventPlayer.getPosition(), 7.5 * eventPlayer.sizeScale)
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.getPosition(), 100)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, eventPlayer.getPosition(), 7.5 * eventPlayer.sizeScale)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.getPosition(), 100)
     # Share Winston's LoS origin across both synchronous target filters.
     #!define smolderShockwaveLoSOrigin tmp1
     smolderShockwaveLoSOrigin = eventPlayer.getPosition() + losOffsetConst
@@ -133,7 +133,7 @@ rule "SMOLDER BOSS EVENT STARTS":
         eventPlayer.clearStatusEffect(Status.HACKED)
         pressUltimate()
         waitHalfSecond()
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.RED, eventPlayer, 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.RED, eventPlayer, 50)
     isSmolderEventActive = true
     kill(getPlayers(Team.2).filter(lambda player: player.getHero() != Hero.WINSTON), eventPlayer)
     wait(25)
@@ -154,7 +154,7 @@ rule "SMOLDER ACTIVATED FROM BOSS EVENT":
     smolderEnragedMacro()
 
 def smolderBoost():
-    playEffect(getAllPlayers(), DynamicEffect.BAD_PICKUP_EFFECT, Color.RED, eventPlayer, 1.5 * eventPlayer.sizeScale)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_PICKUP_EFFECT, Color.RED, eventPlayer, 1.5 * eventPlayer.sizeScale)
     pressAbility1()
     useChargedUltimate()
     eventPlayer.sizeScale *= 1.5

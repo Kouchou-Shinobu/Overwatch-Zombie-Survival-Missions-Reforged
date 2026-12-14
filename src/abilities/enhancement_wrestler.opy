@@ -16,7 +16,7 @@ macro useWrestlerPull():
         return
     eventPlayer.enhancementPullReadyAt = getTotalTimeElapsed() + WRESTLER_PULL_COOLDOWN
     # Slimer's Bad Beam, recolored purple, appears at full length immediately.
-    createBeam(getAllPlayers(), Beam.BAD, playerBodyCenter(eventPlayer), playerBodyCenter(wrestlerPullTarget), Color.PURPLE, EffectReeval.NONE)
+    createBeam(getPlayers(Team.1), Beam.BAD, playerBodyCenter(eventPlayer), playerBodyCenter(wrestlerPullTarget), Color.PURPLE, EffectReeval.NONE)
     eventPlayer.enhancementAttackBeamEntity = getLastCreatedEntity()
     wrestlerPullTarget.setStatusEffect(eventPlayer, Status.KNOCKED_DOWN, WRESTLER_PULL_KNOCKDOWN)
     damage(wrestlerPullTarget, eventPlayer, WRESTLER_PULL_DAMAGE)

@@ -141,4 +141,4 @@ def extendAugmentMelee():
     if augmentMeleeTargets:
         # One impact per swing, on the nearest hit target. Rounded from 0.3 to 0.4
         # (about one third larger); Grapnel Launcher uses the same impact size.
-        playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, sorted(augmentMeleeTargets, lambda target: distance(eventPlayer, target))[0].getPosition() + Vector.UP, AUGMENT_IMPACT_SIZE)
+        playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.ORANGE, sorted(augmentMeleeTargets, lambda target: distance(eventPlayer, target))[0].getPosition() + Vector.UP, AUGMENT_IMPACT_SIZE)

@@ -19,7 +19,7 @@ macro playerObjectiveEntityManagementMacro():
     eventPlayer.objectiveResourceIconId = null
     if eventPlayer.objectiveTypeSnapshot == ObjectiveType.BIOMORPHING:
         #Player carrying resources icon
-        createIcon(getAllPlayers().filter(lambda player: eventPlayer.isAlive() and player != eventPlayer and eventPlayer.biomorphingResourceAmount > 0), eventPlayer, Icon.RECYCLE, IconReeval.VISIBILITY_POSITION_AND_COLOR, biomorphingResourceColorList[eventPlayer.biomorphingResourceType] if eventPlayer.getTeam() == Team.1 else Color.WHITE)
+        createIcon(getPlayers(Team.1).filter(lambda player: eventPlayer.isAlive() and player != eventPlayer and eventPlayer.biomorphingResourceAmount > 0), eventPlayer, Icon.RECYCLE, IconReeval.VISIBILITY_POSITION_AND_COLOR, biomorphingResourceColorList[eventPlayer.biomorphingResourceType] if eventPlayer.getTeam() == Team.1 else Color.WHITE)
         eventPlayer.objectiveResourceIconId = getLastCreatedEntity()
 
 
@@ -118,15 +118,15 @@ rule "EFFECTS/TEXTS":
     
     waitQuarterSecond()
     #Infected aura
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.isInfected), Effect.BAD_AURA, Color.BLACK if eventPlayer.enhancementId == Enhancement.ZOMBIE_HYBRID else Color.LIME_GREEN, eventPlayer, 0.1 if localPlayer == eventPlayer else 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if eventPlayer.isInfected else [], Effect.BAD_AURA, Color.BLACK if eventPlayer.enhancementId == Enhancement.ZOMBIE_HYBRID else Color.LIME_GREEN, eventPlayer, 0.1 if localPlayer == eventPlayer else 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Need revive text
-    createInWorldText(getAllPlayers().filter(lambda _: eventPlayer.isDead() and eventPlayer.rescueTimeRemaining > 0), "Reviving: {0}s".format(ceil(eventPlayer.reviveTimeRemaining)) if eventPlayer.isReviving else "Revive: {0}s".format(ceil(eventPlayer.rescueTimeRemaining)), eventPlayer.getPosition() + offsetUpOneAndHalfConst, 1.5, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if eventPlayer.isReviving else Color.RED)
+    createInWorldText(getPlayers(Team.1) if eventPlayer.isDead() and eventPlayer.rescueTimeRemaining > 0 else [], "Reviving: {0}s".format(ceil(eventPlayer.reviveTimeRemaining)) if eventPlayer.isReviving else "Revive: {0}s".format(ceil(eventPlayer.rescueTimeRemaining)), eventPlayer.getPosition() + offsetUpOneAndHalfConst, 1.5, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if eventPlayer.isReviving else Color.RED)
     #Reviving ring
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.isReviving), Effect.RING, Color.YELLOW, eventPlayer.getPosition(), REVIVE_RADIUS, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if eventPlayer.isReviving else [], Effect.RING, Color.YELLOW, eventPlayer.getPosition(), REVIVE_RADIUS, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     # One portrait card per player, matching OW2ZombieAndAbilities' two-line layout.
     # Keep live player reads in the HUD; no temporary slots may be captured here.
     hudText(
-        getAllPlayers().filter(lambda _: eventPlayer.rescueTimeRemaining > 0 and not eventPlayer.isAfk),
+        getPlayers(Team.1) if eventPlayer.rescueTimeRemaining > 0 and not eventPlayer.isAfk else [],
         heroIcon(eventPlayer.getHeroOfDuplication() if eventPlayer.isDuplicatingAHero() else eventPlayer.getHero()),
         padLeftHudText("<fgFFAA40FF>{0}</fg> <fg66FFFFFF>{1}</fg>{2}{3}".format(
             ENHANCEMENT_ICONS[eventPlayer.enhancementId],
@@ -187,7 +187,7 @@ rule "REVIVE PLAYER OR ADVANCE DEATH TIMER":
     if hasNearbyReviver():
         eventPlayer.isReviving = true
         # Anchor the revive pulse to the downed player's feet.
-        playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.YELLOW, eventPlayer.getPosition(), REVIVE_RADIUS * 2)
+        playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.YELLOW, eventPlayer.getPosition(), REVIVE_RADIUS * 2)
         eventPlayer.reviveTimeRemaining += -0.5
         if eventPlayer.rescueTimeRemaining < 70:
             eventPlayer.rescueTimeRemaining += 0.5
@@ -224,9 +224,9 @@ rule "REVIVE PLAYER OR ADVANCE DEATH TIMER":
         # Save row in ReconnectField order.
         reconnectStatusToSave = ReconnectStatus.DEAD
         savePlayerReconnectState()
-        bigMessage(getAllPlayers().exclude(eventPlayer), "{0} {1} died!".format(eventPlayer, heroIcon(eventPlayer.getHero())))
+        bigMessage(getPlayers(Team.1).exclude(eventPlayer), "{0} {1} died!".format(eventPlayer, heroIcon(eventPlayer.getHero())))
         if mustReviveTime == 60 and objectivesRemaining:
-            bigMessage(getAllPlayers().exclude(eventPlayer), "Save {0} by finishing the objective!".format(eventPlayer))
+            bigMessage(getPlayers(Team.1).exclude(eventPlayer), "Save {0} by finishing the objective!".format(eventPlayer))
         mustReviveTime -= 0 if mustReviveTime <= 30 else 10
         eventPlayer.teleport(offsetDownHundredConst)
         eventPlayer.setInvisibility(Invis.ALL)
@@ -235,7 +235,7 @@ rule "REVIVE PLAYER OR ADVANCE DEATH TIMER":
         teleportToClosestPlayer()
         waitUntil(eventPlayer.isAlive(), Math.INFINITY)
         eventPlayer.setInvisibility(Invis.NONE)
-        playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer, 100)
+        playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer, 100)
     reviveCleanup:
     if ruleCondition:
         loop()
@@ -292,7 +292,7 @@ rule "PLAYER AFK":
     
     if not eventPlayer.isAfk:
         wait(45, Wait.ABORT_WHEN_FALSE)
-        smallMessage(getAllPlayers().filter(lambda _: eventPlayer.isAlive()), "{0} {1} is afk".format(eventPlayer, heroIcon(eventPlayer.getHero())))
+        smallMessage(getPlayers(Team.1).filter(lambda _: eventPlayer.isAlive()), "{0} {1} is afk".format(eventPlayer, heroIcon(eventPlayer.getHero())))
         waitUntil(eventPlayer.isAlive(), Math.INFINITY)
         eventPlayer.isAfk = true
         eventPlayer.setInvisibility(Invis.ALL)
@@ -305,7 +305,7 @@ rule "PLAYER AFK":
     if eventPlayer.isAfk:
         eventPlayer.isAfk = false
         eventPlayer.setInvisibility(Invis.NONE)
-        smallMessage(getAllPlayers(), "{0} {1} is back!".format(eventPlayer, heroIcon(eventPlayer.getHero())))
+        smallMessage(getPlayers(Team.1), "{0} {1} is back!".format(eventPlayer, heroIcon(eventPlayer.getHero())))
         eventPlayer.clearStatusEffect(Status.PHASED_OUT)
 
 

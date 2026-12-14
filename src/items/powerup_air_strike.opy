@@ -13,12 +13,12 @@ def airStrike():
     @Name "airStrike (30-39)"
 
     wait()
-    smallMessage(getAllPlayers(), "{0} {1}: \"I've called in an air strike!\"".format(eventPlayer, heroIcon(eventPlayer.getHero())))
+    smallMessage(getPlayers(Team.1), "{0} {1}: \"I've called in an air strike!\"".format(eventPlayer, heroIcon(eventPlayer.getHero())))
     #Air Strike Location
     eventPlayer.powerUpAirStrikePosition = raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 40, null, null, false)
-    createEffect(getAllPlayers(), Effect.RING, Color.RED, eventPlayer.powerUpAirStrikePosition, 10, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1), Effect.RING, Color.RED, eventPlayer.powerUpAirStrikePosition, 10, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.powerUpAirStrikeRingId = getLastCreatedEntity()
-    createEffect(getAllPlayers(), Effect.CLOUD, Color.RED, eventPlayer.powerUpAirStrikePosition, 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1), Effect.CLOUD, Color.RED, eventPlayer.powerUpAirStrikePosition, 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.AIR_STRIKE_CLOUD] = getLastCreatedEntity()
     waitTwoSeconds()
     #Count up to max radius. Number of explosions = Max radius / step size
@@ -30,14 +30,14 @@ def airStrike():
         #Ray Cast downwards
         # airStrikeImpactPosition: ground impact position, shared by this explosion's effects and damage-radius check.
         #!define airStrikeImpactPosition tmp0
-        # Snapshot the players ignored by the raycast and shown the effects. Consume before damage or waits.
-        #!define airStrikePulsePlayers tmp2
-        airStrikePulsePlayers = getAllPlayers()
-        airStrikeImpactPosition = raycastHitPosition(airStrikeRayStartPosition, airStrikeRayStartPosition + -25 * Vector.UP, null, airStrikePulsePlayers, false)
-        playEffect(airStrikePulsePlayers, DynamicEffect.BAD_PICKUP_EFFECT, Color.ORANGE, airStrikeImpactPosition, 2.5)
-        playEffect(airStrikePulsePlayers, DynamicEffect.RING_EXPLOSION, Color.ORANGE, airStrikeImpactPosition, 5)
-        playEffect(airStrikePulsePlayers, DynamicEffect.RING_EXPLOSION_SOUND, null, airStrikeImpactPosition, 100)
-        playEffect(airStrikePulsePlayers, DynamicEffect.EXPLOSION_SOUND, null, airStrikeImpactPosition, 100)
+        airStrikeImpactPosition = raycastHitPosition(airStrikeRayStartPosition, airStrikeRayStartPosition + -25 * Vector.UP, null, null, false)
+        # Snapshot the viewers for this pulse only. Consume before damage or waits.
+        #!define airStrikeViewers tmp2
+        airStrikeViewers = getPlayers(Team.1)
+        playEffect(airStrikeViewers, DynamicEffect.BAD_PICKUP_EFFECT, Color.ORANGE, airStrikeImpactPosition, 2.5)
+        playEffect(airStrikeViewers, DynamicEffect.RING_EXPLOSION, Color.ORANGE, airStrikeImpactPosition, 5)
+        playEffect(airStrikeViewers, DynamicEffect.RING_EXPLOSION_SOUND, null, airStrikeImpactPosition, 100)
+        playEffect(airStrikeViewers, DynamicEffect.EXPLOSION_SOUND, null, airStrikeImpactPosition, 100)
         # airStrikeAffectedZombieList: zombies inside this explosion's radius, to damage them and set their respawn timers.
         #!define airStrikeAffectedZombieList tmp1
         airStrikeAffectedZombieList = getPlayersInRadius(airStrikeImpactPosition, 5, Team.2)

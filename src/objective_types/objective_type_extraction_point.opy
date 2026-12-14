@@ -84,22 +84,22 @@ rule "WIN/LOSS CONDITIONS":
         wait(5.5, Wait.ABORT_WHEN_FALSE)
     wait(DEFEAT_CONFIRMATION_DELAY, Wait.ABORT_WHEN_FALSE)
     isGameplayActive = false
-    # This snapshot is only for the immediate UI actions.
-    #!define finalePlayers tmp0
-    finalePlayers = getAllPlayers()
+    # Hide both teams' nameplates for the same viewers as the finale HUD.
+    #!define finaleViewers tmp0
+    finaleViewers = getPlayers(Team.1)
     enableAnnouncer()
-    finalePlayers.disableNameplatesFor(finalePlayers)
-    finalePlayers.disableGamemodeHud()
-    finalePlayers.disableKillFeed()
-    finalePlayers.disableHeroHud()
-    getAllPlayers().startForcingOutlineFor(getAllPlayers(), false, Color.WHITE)
+    getAllPlayers().disableNameplatesFor(finaleViewers)
+    finaleViewers.disableGamemodeHud()
+    finaleViewers.disableKillFeed()
+    finaleViewers.disableHeroHud()
+    getAllPlayers().startForcingOutlineFor(getPlayers(Team.1), false, Color.WHITE)
     destroyAllEffects()
     destroyAllIcons()
     destroyAllInWorldTexts()
     destroyAllProgressBarHuds()
     destroyAllProgressBarInWorldTexts()
     destroyAllHudTexts()
-    bigMessage(getPlayers(Team.1).filter(lambda player: playerTargetList > 0 and not player in objectivePlayerList), "You were left behind!")
+    bigMessage(finaleViewers.filter(lambda player: playerTargetList > 0 and not player in objectivePlayerList), "You were left behind!")
     getPlayers(Team.1).setStatusEffect(null, Status.ROOTED, Math.INFINITY)
     getPlayers(Team.1).setStatusEffect(null, Status.PHASED_OUT, Math.INFINITY)
     # Assign the winning team after each branch's final wait and consume it synchronously.
@@ -115,7 +115,7 @@ rule "WIN/LOSS CONDITIONS":
         extractionWinningTeam = Team.2
     else:
         getPlayers(Team.1).filter(lambda player: player.hasSpawned() and magnitude((currentObjectivePosition - player.getPosition()) * horizontalMaskConst) < objectiveRad).resurrect()
-        getAllPlayers().enableKillFeed()
+        getPlayers(Team.1).enableKillFeed()
         wait()
         extractionFlightDestination = currentObjectivePosition + 250 * Vector.UP + directionFromAngles(random.uniform(0, 360), 0) * 500
         extractionFlightSpeed = 2
@@ -138,8 +138,8 @@ rule "WIN/LOSS CONDITIONS":
     #!define extractionRoundVictoryIndex tmp1
     for extractionRoundVictoryIndex in range(5):
         declareRoundVictory(extractionWinningTeam)
-    getAllPlayers().enableHeroHud()
-    getAllPlayers().enableGamemodeHud()
+    getPlayers(Team.1).enableHeroHud()
+    getPlayers(Team.1).enableGamemodeHud()
 
 
 rule "AUTO RESTART COMPLETED MATCH":
@@ -161,11 +161,11 @@ def nukeMap():
     wait()
     chaseOverTime(nukeProjectilePosition, mapGridList, 5)
     while distance(nukeProjectilePosition, mapGridList) > 1:
-        playEffect(getAllPlayers(), DynamicEffect.GOOD_EXPLOSION, Color.SKY_BLUE, nukeProjectilePosition, 3)
+        playEffect(getPlayers(Team.1), DynamicEffect.GOOD_EXPLOSION, Color.SKY_BLUE, nukeProjectilePosition, 3)
         wait()
     for finaleExplosionIndex in range(400):
         kill(getPlayers(Team.1).exclude(evacSurvivorList))
-        playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, rgb(255, random.uniform(100, 255), 0), mapGridList + (directionFromAngles(random.uniform(0, 360), 0) * (random.randint(0, (finaleExplosionIndex / 20) ** 2 + 1))), (finaleExplosionIndex / 18) ** 2)
+        playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, rgb(255, random.uniform(100, 255), 0), mapGridList + (directionFromAngles(random.uniform(0, 360), 0) * (random.randint(0, (finaleExplosionIndex / 20) ** 2 + 1))), (finaleExplosionIndex / 18) ** 2)
         wait()
 
 

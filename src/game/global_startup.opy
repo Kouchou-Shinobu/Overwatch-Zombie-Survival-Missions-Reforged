@@ -82,7 +82,7 @@ rule "PREGAME QUICK TIPS FOR PLAYERS":
     @Condition isPregameSetup == true
     
     wait(10, Wait.ABORT_WHEN_FALSE)
-    smallMessage(getAllPlayers(), "Quick Tip: {0}".format(random.choice([f"Hold [{inputBindingString(Button.SECONDARY_FIRE)}] while voting to cycle backwards.", "Hold [{0}] for 5 seconds to switch heroes while in game.".format(inputBindingString(Button.RELOAD)), "Hacked zombies cannot infect players.", "Overheal abilities protect players from infection.", f"Third-person camera: [{inputBindingString(Button.CROUCH)}] + [{inputBindingString(Button.JUMP)}] + [{inputBindingString(Button.RELOAD)}]."])))
+    smallMessage(getPlayers(Team.1), "Quick Tip: {0}".format(random.choice([f"Hold [{inputBindingString(Button.SECONDARY_FIRE)}] while voting to cycle backwards.", "Hold [{0}] for 5 seconds to switch heroes while in game.".format(inputBindingString(Button.RELOAD)), "Hacked zombies cannot infect players.", "Overheal abilities protect players from infection.", f"Third-person camera: [{inputBindingString(Button.CROUCH)}] + [{inputBindingString(Button.JUMP)}] + [{inputBindingString(Button.RELOAD)}]."])))
     loop()
 
 
@@ -214,7 +214,7 @@ rule "VARIABLE ASSIGNMENT":
     while walkCenter == null:
         wait(1)
         walkCenter = (nearestWalkablePosition(vect(999, 999, 999)) + nearestWalkablePosition(vect(-999, -999, -999))) / 2
-        smallMessage(getAllPlayers(), "Map Grid is being made...")
+        smallMessage(getPlayers(Team.1), "Map Grid is being made...")
     if getCurrentGamemode() == Gamemode.CONTROL:
         walkCenter = getObjectivePosition(getCurrentObjective())
     startRule(generateMapGrid, StartRuleBehavior.NOOP)
@@ -309,7 +309,7 @@ rule "START GAME":
     #Disabled survivor spawn room healing zone
     startForcingSpawn(Team.1, Color.BLUE)
     #Objective Description
-    setObjectiveDescription(getAllPlayers(), objectiveDescription, HudReeval.VISIBILITY_AND_STRING)
+    setObjectiveDescription(getPlayers(Team.1), objectiveDescription, HudReeval.VISIBILITY_AND_STRING)
     wait(MATCH_START_REVIVE_TIME)
     disableMusic()
     revivePlayersAtMatchStart()

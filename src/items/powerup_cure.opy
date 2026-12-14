@@ -4,7 +4,7 @@
 
 
 macro useCurePowerUp():
-    playEffect(getAllPlayers(), DynamicEffect.GOOD_PICKUP_EFFECT, Color.GREEN, eventPlayer, 1)
+    playEffect(getPlayers(Team.1), DynamicEffect.GOOD_PICKUP_EFFECT, Color.GREEN, eventPlayer, 1)
     eventPlayer.setStatusEffect(null, Status.PHASED_OUT, 1)
     if eventPlayer.isInfected:
         eventPlayer.isInfected = false

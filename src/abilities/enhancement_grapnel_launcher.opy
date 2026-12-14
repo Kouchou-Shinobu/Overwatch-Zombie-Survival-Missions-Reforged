@@ -50,10 +50,10 @@ macro useGrapnelLauncher():
 
     eventPlayer.enhancementGrapnelReadyAt = getTotalTimeElapsed() + GRAPNEL_COOLDOWN
     # Both beam endpoints read the player-owned anchors across waits.
-    createBeam(getAllPlayers(), Beam.GRAPPLE, playerBodyCenter(eventPlayer), grapnelAnchorPosition(eventPlayer, eventPlayer.enhancementGrapnelTarget), Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createBeam(getPlayers(Team.1), Beam.GRAPPLE, playerBodyCenter(eventPlayer), grapnelAnchorPosition(eventPlayer, eventPlayer.enhancementGrapnelTarget), Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.enhancementGrapnelLaunchHero = eventPlayer.getHero()
     eventPlayer.enhancementAttackBeamEntity = getLastCreatedEntity()
-    playEffect(getAllPlayers(), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer, 25)
+    playEffect(getPlayers(Team.1), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer, 25)
     # Keep world/player collisions and attack inputs intact. Only an active pull
     # updates movement; every exit reaches cleanup.
     # Teams are fixed for the match, so the locked target's team cannot change.

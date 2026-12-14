@@ -48,8 +48,8 @@ rule "INCREASE OBJECTIVE CAPTURE PERCENTAGE":
         playShowdownRing()
         if showdownNextCheckpoint >= 100:
             goto lbl_0
-        playEffect(getAllPlayers(), DynamicEffect.BUFF_EXPLOSION_SOUND, null, currentObjectivePosition, 100)
-        smallMessage(getAllPlayers(), "  {0} Checkpoint Reached".format(iconString(Icon.FLAG)))
+        playEffect(getPlayers(Team.1), DynamicEffect.BUFF_EXPLOSION_SOUND, null, currentObjectivePosition, 100)
+        smallMessage(getPlayers(Team.1), "  {0} Checkpoint Reached".format(iconString(Icon.FLAG)))
         lbl_0:
     if ruleCondition:
         loop()

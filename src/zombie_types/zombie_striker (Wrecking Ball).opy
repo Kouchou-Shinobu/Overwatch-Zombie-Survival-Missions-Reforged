@@ -23,7 +23,7 @@ rule "STRIKER (WRECKING BALL) PILE DRIVER":
         while not eventPlayer.isJumping():
             eventPlayer.forceButtonPress(Button.JUMP)
             waitUntil(eventPlayer.isJumping(), 1)
-        playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.ORANGE, eventPlayer.getPosition(), 4 * eventPlayer.sizeScale)
+        playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.ORANGE, eventPlayer.getPosition(), 4 * eventPlayer.sizeScale)
         eventPlayer.applyImpulse(directionTowards(eventPlayer, eventPlayer.botTarget + (10 * eventPlayer.sizeScale) * Vector.UP), 25, Relativity.TO_WORLD, Impulse.CANCEL_CONTRARY_MOTION)
         waitQuarterSecond()
         waitUntil(eventPlayer.getVerticalSpeed() <= 0, 3)

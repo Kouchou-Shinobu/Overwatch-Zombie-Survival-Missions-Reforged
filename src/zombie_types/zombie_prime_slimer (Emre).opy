@@ -30,7 +30,7 @@ rule "PRIME SLIMER (EMRE) FLIGHT (BOSS)":
     waitUntil(eventPlayer.getVerticalSpeed() < 0, 3)
     pressUltimate()
     waitUntil(eventPlayer.isUsingUltimate(), 1)
-    playEffect(getAllPlayers(), DynamicEffect.BAD_PICKUP_EFFECT, Color.BLACK, eventPlayer, 5 * eventPlayer.sizeScale)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_PICKUP_EFFECT, Color.BLACK, eventPlayer, 5 * eventPlayer.sizeScale)
     while eventPlayer.isUsingUltimate():
         eventPlayer.botIsThrottleOverridden = true
         eventPlayer.botIsFacingOverridden = true

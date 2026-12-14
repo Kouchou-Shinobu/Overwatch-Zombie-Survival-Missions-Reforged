@@ -86,7 +86,7 @@ rule "BRUTE, GLADIATOR, SUCESSOR, ENSNARER AND PROTECTOR USE ABILITIY (MINIBOSS)
     @Condition eventPlayer.isActiveMiniboss == true
     @Condition eventPlayer.getHero() in [Hero.REINHARDT, Hero.JUNKER_QUEEN, Hero.KIRIKO, Hero.DOOMFIST, Hero.HAZARD] == true
 
-    playEffect(getAllPlayers(), DynamicEffect.BAD_PICKUP_EFFECT, Color.ORANGE, eventPlayer, 2.5)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_PICKUP_EFFECT, Color.ORANGE, eventPlayer, 2.5)
     wait(0.4)
     eventPlayer.botIsFacingOverridden = true
     eventPlayer.stopFacing()
@@ -197,9 +197,9 @@ def startBotThrottleAtTarget():
 def playReignitedWarningPair():
     @Name "playReignitedWarningPair"
 
-    playEffect(getAllPlayers(), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer, 200)
+    playEffect(getPlayers(Team.1), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer, 200)
     #Scaled
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, zombieDetonationWarningColor, eventPlayer, 0.5 * eventPlayer.sizeScale)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, zombieDetonationWarningColor, eventPlayer, 0.5 * eventPlayer.sizeScale)
 
 
 def beginBotOverride():

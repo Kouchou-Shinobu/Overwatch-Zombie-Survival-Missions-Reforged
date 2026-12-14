@@ -75,13 +75,13 @@ rule "EFFECT/TEXT (GLOBAL)":
     @Condition isGameplayActive == true
     
     #Closed supply drop orb
-    createEffect(getAllPlayers().filter(lambda _: hasSupplyDropLanding and not isSupplyDropOpen), Effect.ORB, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding and not isSupplyDropOpen), Effect.ORB, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Falling supply drop aura
-    createEffect(getAllPlayers().filter(lambda _: hasSupplyDropLanding and supplyDropPosition != null and distance(supplyDropLandingPosition, supplyDropPosition) > 1), Effect.BAD_AURA, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding and supplyDropPosition != null and distance(supplyDropLandingPosition, supplyDropPosition) > 1), Effect.BAD_AURA, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Open supply drop sphere
-    createEffect(getAllPlayers().filter(lambda _: hasSupplyDropLanding and isSupplyDropOpen), Effect.SPHERE, Color.AQUA, supplyDropPosition, 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding and isSupplyDropOpen), Effect.SPHERE, Color.AQUA, supplyDropPosition, 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Supply drop landing ring
-    createEffect(getAllPlayers().filter(lambda _: hasSupplyDropLanding), Effect.RING, Color.AQUA, supplyDropLandingPosition, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding), Effect.RING, Color.AQUA, supplyDropLandingPosition, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     # Check the crate state before filtering viewers by range and aim.
     createInWorldText(
         getLivingPlayers(Team.1).filter(lambda player: (
@@ -93,9 +93,9 @@ rule "EFFECT/TEXT (GLOBAL)":
         2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.BLUE
     )
     #Supply drop landing icon
-    createIcon(getAllPlayers().filter(lambda player: hasSupplyDropLanding and distance(player, supplyDropPosition) > 5), supplyDropPosition + Vector.UP, Icon.PLUS, IconReeval.VISIBILITY_AND_POSITION, Color.AQUA)
+    createIcon(getPlayers(Team.1).filter(lambda player: hasSupplyDropLanding and distance(player, supplyDropPosition) > 5), supplyDropPosition + Vector.UP, Icon.PLUS, IconReeval.VISIBILITY_AND_POSITION, Color.AQUA)
     #Supply drop distance
-    createInWorldText(getAllPlayers().filter(lambda player: hasSupplyDropLanding and distance(player, supplyDropPosition) > 5), "Supply Drop: {0}m".format(distance(localPlayer, supplyDropPosition)), supplyDropPosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.AQUA, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: hasSupplyDropLanding and distance(player, supplyDropPosition) > 5), "Supply Drop: {0}m".format(distance(localPlayer, supplyDropPosition)), supplyDropPosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.AQUA, SpecVisibility.NEVER)
 
 
 macro canOpenSupplyDrop():

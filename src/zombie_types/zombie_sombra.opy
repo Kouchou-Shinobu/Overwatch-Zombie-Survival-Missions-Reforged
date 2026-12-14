@@ -79,7 +79,7 @@ rule "SOMBRA HACKS SURVIVOR AFTER MELEE HIT":
     eventPlayer.botAbilityTarget = victim
     eventPlayer.botSombraHackEndsAt = getTotalTimeElapsed() + 6
     smallMessage(victim, "Sombra hacked you! Damage her to break free!")
-    createBeam(getAllPlayers(), Beam.BAD, eventPlayer, victim, Color.RED, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createBeam(getPlayers(Team.1), Beam.BAD, eventPlayer, victim, Color.RED, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.botSombraHackBeam = getLastCreatedEntity()
     # Keep the barrier-aware line-of-sight check outside the array.
     while [

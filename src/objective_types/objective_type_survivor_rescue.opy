@@ -56,10 +56,10 @@ rule "INITIALIZE SURVIVOR TO BE RESCUED":
     rescueSurvivor.setStatusEffect(null, Status.UNKILLABLE, Math.INFINITY)
     rescueSurvivor.setHealingReceived(110)
     #Objective/Survivor distance
-    createInWorldText(getAllPlayers().filter(lambda _: not eventPlayer.rescueIsExtracting and distance(localPlayer, currentObjectivePosition) > 5), "Distance: {0}m".format(distance(localPlayer, eventPlayer if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition)), eventPlayer.getPosition() if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.VIOLET, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda _: not eventPlayer.rescueIsExtracting and distance(localPlayer, currentObjectivePosition) > 5), "Distance: {0}m".format(distance(localPlayer, eventPlayer if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition)), eventPlayer.getPosition() if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.VIOLET, SpecVisibility.NEVER)
     # Reuse the starting distance within each live progress update.
     progressBarHud(
-        getAllPlayers(),
+        getPlayers(Team.1),
         100 if eventPlayer.rescueIsExtracting else [magnitude(
             (currentObjectivePosition - eventPlayer.rescueStartPosition) * horizontalMaskConst
         )].map(lambda startDistance: (
@@ -70,17 +70,17 @@ rule "INITIALIZE SURVIVOR TO BE RESCUED":
         ProgressHudReeval.VISIBILITY_AND_VALUES
     )
     #Survivor icon
-    createInWorldText(getAllPlayers(), eventPlayer.rescueFollowMessage if eventPlayer.rescueFollowMessage else eventPlayer.rescueMoodIcon, eventPlayer, 2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.WHITE, SpecVisibility.ALWAYS)
+    createInWorldText(getPlayers(Team.1), eventPlayer.rescueFollowMessage if eventPlayer.rescueFollowMessage else eventPlayer.rescueMoodIcon, eventPlayer, 2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.WHITE, SpecVisibility.ALWAYS)
     eventPlayer.rescueMoodIcon = iconString(Icon.HALO)
     #Survivor activation ring
-    createEffect(getAllPlayers(), Effect.RING, Color.VIOLET if eventPlayer.rescueLeader else Color.RED, eventPlayer, objectiveRad)
+    createEffect(getPlayers(Team.1), Effect.RING, Color.VIOLET if eventPlayer.rescueLeader else Color.RED, eventPlayer, objectiveRad)
     #Zombie slowing ring
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.getNormalizedHealth() < 1), Effect.BAD_AURA, Color.PURPLE, eventPlayer, 1)
+    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.getNormalizedHealth() < 1), Effect.BAD_AURA, Color.PURPLE, eventPlayer, 1)
     # rescuePathMarkerIndex: survivor path-marker index, to create rings every three path points using evalOnce.
     #!define rescuePathMarkerIndex tmp0
     for rescuePathMarkerIndex in range(0, 30, 3):
         #Path Markers
-        createEffect(getAllPlayers().filter(lambda _: len(eventPlayer.rescuePathList) > evalOnce(rescuePathMarkerIndex)), Effect.RING, Color.VIOLET, eventPlayer.rescuePathList[evalOnce(rescuePathMarkerIndex)], 0.2)
+        createEffect(getPlayers(Team.1).filter(lambda _: len(eventPlayer.rescuePathList) > evalOnce(rescuePathMarkerIndex)), Effect.RING, Color.VIOLET, eventPlayer.rescuePathList[evalOnce(rescuePathMarkerIndex)], 0.2)
     eventPlayer.startFacing([directionTowards(eventPlayer.getEyePosition(), eventPlayer.rescueLeader.getEyePosition())].map(lambda facing: directionFromAngles(horizontalAngleOfDirection(facing), 80 if not eventPlayer.rescueLeader else verticalAngleOfDirection(facing)))[0], 100)
     # Prepend the leader as a fallback so one live filter selects the last nearby point.
     eventPlayer.startThrottleInDirection(
@@ -206,7 +206,7 @@ rule "SURVIVOR REACHES EXTRACTION SITE":
     @Condition rescueSurvivor.hasSpawned() == true
     @Condition distance(rescueSurvivor, currentObjectivePosition) < 5
     
-    playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, rescueSurvivor, 200)
+    playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, rescueSurvivor, 200)
     rescueSurvivor.rescueMoodIcon = random.choice([iconString(Icon.HAPPY), iconString(Icon.HEART)])
     rescueSurvivor.startThrottleInDirection(directionTowards(rescueSurvivor, currentObjectivePosition), 0.75 if distance(rescueSurvivor, currentObjectivePosition) > 1 else 0, Relativity.TO_WORLD)
     rescueSurvivor.startFacing(Vector.UP, 100)

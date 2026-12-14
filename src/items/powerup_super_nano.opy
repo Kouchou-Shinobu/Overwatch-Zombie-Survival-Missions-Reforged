@@ -5,7 +5,7 @@ macro activateSuperNano():
     if not eventPlayer.powerUpSuperNanoEndsAt:
         eventPlayer.movementSpeedScale *= 1.5
         applyScaledMoveSpeed()
-        createEffect(getAllPlayers(), Effect.BAD_AURA, Color.RED, eventPlayer, PLAYER_BUFF_AURA_RADIUS, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1), Effect.BAD_AURA, Color.RED, eventPlayer, PLAYER_BUFF_AURA_RADIUS, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         eventPlayer.powerUpSuperNanoAuraId = getLastCreatedEntity()
         powerUpTimerHudIndex = PowerUpTimerHud.SUPER_NANO
         createTimedPowerUpHud()
@@ -19,8 +19,8 @@ macro activateSuperNano():
     # The aura handle above gates this resist in the shared recompute, which
     # keeps an active Dash window at 0 instead of overwriting it.
     applyDamageReceivedModifier()
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.RED, eventPlayer.getPosition(), distance(eventPlayer.getEyePosition(), eventPlayer) * 0.95)
-    playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.getPosition(), 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.RED, eventPlayer.getPosition(), distance(eventPlayer.getEyePosition(), eventPlayer) * 0.95)
+    playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.getPosition(), 50)
     startRule(superNano, StartRuleBehavior.NOOP)
 
 

@@ -8,7 +8,7 @@ rule "EFFECTS/TEXTS":
     wait(1)
     # Reuse the seconds remainder for both digits and zero padding in the live HUD.
     hudSubtext(
-        getAllPlayers(),
+        getPlayers(Team.1),
         "<fgD7D7D7FF>{0}{1}</fg>".format(
             objectiveDescription,
             " | {0}".format(
@@ -25,7 +25,7 @@ rule "EFFECTS/TEXTS":
     #Nearest health pack icon
     createIcon(getPlayers(Team.1).filter(lambda player: player.enhancementId != Enhancement.ZOMBIE_HYBRID and healthpackPositionList and player.isInfected and getMatchTime() > matchEndTime), sorted(healthpackPositionList, lambda x: angleBetweenVectors(localPlayer.getFacingDirection(), directionTowards(localPlayer.getEyePosition(), x)))[0] + 1.25 * Vector.UP, Icon.POISON, IconReeval.VISIBILITY_AND_POSITION, Color.GREEN)
     hudSubheader(
-        getAllPlayers(),
+        getPlayers(Team.1),
         f"3P camera: {cameraHotkeyText()}\nworkshop.codes/45N5D\n<fgFFAA40FF>Mode: {challengeNameListConst[challengeSetting]} ({zombieModeNameListConst[zombieSetting]})</fg>",
         HudPosition.RIGHT, 0.1, Color.TEAM_1, HudReeval.VISIBILITY_AND_STRING
     )
@@ -76,7 +76,7 @@ rule "ZOMBIE SHUFFLE":
     
     # Shuffle the eligible heroes and restore the fixed Doomfist and Kiriko weights.
     botSpawnRateList = random.shuffle(botSpawnRateList.slice(0, NL_ZOMBIE_SHUFFLE_WEIGHT_COUNT)).concat(NL_ZOMBIE_SHUFFLE_FIXED_WEIGHTS)
-    bigMessage(getAllPlayers(), "The spawn rates have been shuffled!")
+    bigMessage(getPlayers(Team.1), "The spawn rates have been shuffled!")
     #1 min 30 sec wait
     wait(90)
     if ruleCondition:

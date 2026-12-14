@@ -96,7 +96,7 @@ rule "ZOMBIES SPAWN AT REIGNITED":
     eventPlayer.botReigniteDestination = random.choice(getPlayersOnHero(Hero.ANRAN, Team.2).filter(lambda player: player.botReigniteSpawnPoints)[0].botReigniteSpawnPoints)
     if eventPlayer.botReigniteDestination == null:
         return
-    playEffect(getAllPlayers(), DynamicEffect.BAD_PICKUP_EFFECT, Color.ORANGE, eventPlayer, 0.5)
+    playEffect(getPlayers(Team.1), DynamicEffect.BAD_PICKUP_EFFECT, Color.ORANGE, eventPlayer, 0.5)
     eventPlayer.setStatusEffect(null, Status.PHASED_OUT, 2)
     eventPlayer.setStatusEffect(null, Status.BURNING, 2.3)
     eventPlayer.botReigniteRisePosition = eventPlayer.botReigniteDestination - 2 * Vector.UP

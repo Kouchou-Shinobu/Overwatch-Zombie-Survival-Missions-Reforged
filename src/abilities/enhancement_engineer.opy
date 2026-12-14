@@ -55,8 +55,8 @@ macro transferEngineerArmor():
     # partial top-up near the cap still announces ENGINEER_ARMOR_STACK armor;
     # an ally transfer names the donor, self-armor stays nameless.
     smallMessage(scrapArmorGrantTarget, f"+{ENGINEER_ARMOR_STACK} armor" if scrapArmorGrantTarget == eventPlayer else f"+{ENGINEER_ARMOR_STACK} armor from {eventPlayer}")
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.ORANGE, scrapArmorGrantTarget, 4)
-    playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, scrapArmorGrantTarget, ENGINEER_TRANSFER_RANGE)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.ORANGE, scrapArmorGrantTarget, 4)
+    playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, scrapArmorGrantTarget, ENGINEER_TRANSFER_RANGE)
     # Self-armor creates no beam. A transfer moves the single beam to the new
     # ally and resets its ENGINEER_BEAM_DURATION lifetime; the endpoint must be a stable player
     # variable, never scratch, because the reevaluating beam reads it every frame.
@@ -65,7 +65,7 @@ macro transferEngineerArmor():
         eventPlayer.enhancementScrapBeamTarget = scrapArmorGrantTarget
         if eventPlayer.enhancementScrapBeamEntity:
             destroyEffect(eventPlayer.enhancementScrapBeamEntity)
-        createBeam(getAllPlayers(), Beam.BAD, eventPlayer, eventPlayer.enhancementScrapBeamTarget, Color.ORANGE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createBeam(getPlayers(Team.1), Beam.BAD, eventPlayer, eventPlayer.enhancementScrapBeamTarget, Color.ORANGE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         eventPlayer.enhancementScrapBeamEntity = getLastCreatedEntity()
         eventPlayer.enhancementScrapBeamDeadline = getTotalTimeElapsed() + ENGINEER_BEAM_DURATION
 

@@ -79,7 +79,7 @@ def advanceSpawnRoomIndex():
 def playShowdownRing():
     @Name "playShowdownRing"
 
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.ORANGE, currentObjectivePosition, objectiveRad * 2)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.ORANGE, currentObjectivePosition, objectiveRad * 2)
 
 
 macro slimerTentacleOrigin():
@@ -150,10 +150,10 @@ macro minibossMutationMacro():
     eventPlayer.startForcingHero(botHeroList[numbersList[NL_MINIBOSS_HERO_OFFSET + random.randint(0, 1 if zombieSetting == ZombieMode.HAM_N_HAMMER else NL_MINIBOSS_HERO_LEN - 1)]])
     eventPlayer.botBaseHealth = 2500
     eventPlayer.sizeScale *= 1.55
-    eventPlayer.startForcingOutlineFor(getAllPlayers(), true, Color.ORANGE)
+    eventPlayer.startForcingOutlineFor(getPlayers(Team.1), true, Color.ORANGE)
     eventPlayer.startForcingName("Contestor")
     #Skull Icon
-    createIcon(getAllPlayers().filter(lambda _: not eventPlayer.botIsInitializing and not eventPlayer.isMissionBoss), eventPlayer.getEyePosition() + Vector.UP, Icon.SKULL, IconReeval.VISIBILITY_AND_POSITION, Color.ORANGE)
+    createIcon(getPlayers(Team.1) if not eventPlayer.botIsInitializing and not eventPlayer.isMissionBoss else [], eventPlayer.getEyePosition() + Vector.UP, Icon.SKULL, IconReeval.VISIBILITY_AND_POSITION, Color.ORANGE)
     eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
 
 
@@ -260,12 +260,12 @@ macro mutationsMacro():
         # Index 0 is reserved for unmutated bots.
         eventPlayer.startForcingName(["None", "SPEED", "XL", "XS", "Radioactive", "Heavy"][eventPlayer.botMutationId])
         #Capture the color so later scratch writes cannot change this persistent outline.
-        eventPlayer.startForcingOutlineFor(getAllPlayers(), true, evalOnce(botMutationOutlineColor))
+        eventPlayer.startForcingOutlineFor(getPlayers(Team.1), true, evalOnce(botMutationOutlineColor))
     else:
         eventPlayer.botMutationId = 0
 
         #Default ouline for players
-        eventPlayer.stopForcingOutlineFor(getAllPlayers())
+        eventPlayer.stopForcingOutlineFor(getPlayers(Team.1))
         eventPlayer.stopForcingName()
 
 
@@ -283,24 +283,24 @@ macro botEntityManagementMacro():
             eventPlayer.setHealingReceived(30)
             if eventPlayer.isMissionBoss:
                 #Gas Projectile 1
-                createEffect(getAllPlayers().filter(lambda _: eventPlayer.botGasProjectilePosition != null), Effect.BAD_AURA, Color.LIME_GREEN, eventPlayer.botGasProjectilePosition, 0.4 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1) if eventPlayer.botGasProjectilePosition != null else [], Effect.BAD_AURA, Color.LIME_GREEN, eventPlayer.botGasProjectilePosition, 0.4 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
                 #Gas Projectile 2
-                createEffect(getAllPlayers().filter(lambda _: eventPlayer.botGasProjectilePosition != null), Effect.GOOD_AURA, Color.LIME_GREEN, eventPlayer.botGasProjectilePosition, 0.2 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1) if eventPlayer.botGasProjectilePosition != null else [], Effect.GOOD_AURA, Color.LIME_GREEN, eventPlayer.botGasProjectilePosition, 0.2 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
                 #Gas Clouds
                 # botGasVisualIndex: gas-cloud visual index, to create each cloud and ring with a captured array index.
                 #!define botGasVisualIndex tmp0
                 for botGasVisualIndex in range(3):
                     #Cloud Effect
-                    createEffect(getAllPlayers().filter(lambda _: eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)] != null), Effect.CLOUD, Color.LIME_GREEN, eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)], eventPlayer.botGasRadiusList[evalOnce(botGasVisualIndex)] + 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                    createEffect(getPlayers(Team.1) if eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)] != null else [], Effect.CLOUD, Color.LIME_GREEN, eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)], eventPlayer.botGasRadiusList[evalOnce(botGasVisualIndex)] + 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                     eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
                     #Cloud Effect ring
-                    createEffect(getAllPlayers().filter(lambda _: eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)] != null), Effect.RING, Color.LIME_GREEN, eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)], eventPlayer.botGasRadiusList[evalOnce(botGasVisualIndex)] + 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                    createEffect(getPlayers(Team.1) if eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)] != null else [], Effect.RING, Color.LIME_GREEN, eventPlayer.botGasPositionList[evalOnce(botGasVisualIndex)], eventPlayer.botGasRadiusList[evalOnce(botGasVisualIndex)] + 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                     eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
             else:
                 #Roadhog toxic cloud
-                createEffect(getAllPlayers().filter(lambda _: eventPlayer.botGasCloudTimeRemaining), Effect.CLOUD, Color.LIME_GREEN, eventPlayer, 10 * eventPlayer.sizeScale + 2.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1) if eventPlayer.botGasCloudTimeRemaining else [], Effect.CLOUD, Color.LIME_GREEN, eventPlayer, 10 * eventPlayer.sizeScale + 2.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.RAMATTRA:
             createEffect(playerTargetList if not eventPlayer.botNanomancerPhase and eventPlayer.isAlive() and eventPlayer.botTarget and distance(eventPlayer, eventPlayer.botTarget) < NANOMANCER_NEMESIS_RADIUS * eventPlayer.sizeScale else [], Effect.BAD_AURA, Color.PURPLE, eventPlayer, eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
@@ -309,23 +309,23 @@ macro botEntityManagementMacro():
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.MERCY:
             #Mercy tentacle
-            createBeam(getAllPlayers().filter(lambda _: eventPlayer.botTentacleTargetPosition != 0), Beam.BAD, slimerTentacleOrigin(), eventPlayer.botTentaclePosition, Color.LIME_GREEN, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createBeam(getPlayers(Team.1) if eventPlayer.botTentacleTargetPosition != 0 else [], Beam.BAD, slimerTentacleOrigin(), eventPlayer.botTentaclePosition, Color.LIME_GREEN, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
             #Tentacle sound effect
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.botTentacleTargetPosition != 0), Effect.ENERGY_SOUND, null, eventPlayer.botTentaclePosition, 400, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.botTentacleTargetPosition != 0 else [], Effect.ENERGY_SOUND, null, eventPlayer.botTentaclePosition, 400, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
             #Tentacle end visual effect
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.botTentacleTargetPosition != 0), Effect.GOOD_AURA, Color.LIME_GREEN, eventPlayer.botTentaclePosition, 0.1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.botTentacleTargetPosition != 0 else [], Effect.GOOD_AURA, Color.LIME_GREEN, eventPlayer.botTentaclePosition, 0.1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
             #Boss only
             if eventPlayer.isMissionBoss:
                 #Ultimate lift aura
-                createEffect(getAllPlayers().filter(lambda player: eventPlayer.isUsingUltimate() and player.isInViewAngle(eventPlayer.getPosition(), 60)), Effect.GOOD_AURA, Color.BLACK, eventPlayer.getPosition(), 12 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1).filter(lambda player: eventPlayer.isUsingUltimate() and player.isInViewAngle(eventPlayer.getPosition(), 60)), Effect.GOOD_AURA, Color.BLACK, eventPlayer.getPosition(), 12 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
                 eventPlayer.startForcingHero(Hero.EMRE)
         elif eventPlayer.getHero() == Hero.WRECKING_BALL:
             #Ground strike location
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.botIsStrikerStrikeActive), Effect.RING, Color.TEAM_2, raycastHitPosition(eventPlayer.getPosition(), eventPlayer.getPosition() + offsetDownHundredConst, null, null, false) if eventPlayer.botIsStrikerStrikeActive else offsetDownHundredConst, 1 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.botIsStrikerStrikeActive else [], Effect.RING, Color.TEAM_2, raycastHitPosition(eventPlayer.getPosition(), eventPlayer.getPosition() + offsetDownHundredConst, null, null, false) if eventPlayer.botIsStrikerStrikeActive else offsetDownHundredConst, 1 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
             eventPlayer.setMaxAmmo(0, 40)
         elif eventPlayer.getHero() == Hero.REAPER:
@@ -336,32 +336,32 @@ macro botEntityManagementMacro():
             #Boss Only
             if eventPlayer.isMissionBoss:
                 #Using Wraith Form
-                createEffect(getAllPlayers().filter(lambda player: eventPlayer.isUsingAbility1() and player.isInViewAngle(eventPlayer.getPosition(), 60)), Effect.BAD_AURA, Color.GRAY, eventPlayer.getPosition(), 12 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1).filter(lambda player: eventPlayer.isUsingAbility1() and player.isInViewAngle(eventPlayer.getPosition(), 60)), Effect.BAD_AURA, Color.GRAY, eventPlayer.getPosition(), 12 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
                 #Using Wraith Form
-                createEffect(getAllPlayers().filter(lambda _: eventPlayer.isUsingAbility1()), Effect.CLOUD, Color.WHITE, eventPlayer, 12 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1) if eventPlayer.isUsingAbility1() else [], Effect.CLOUD, Color.WHITE, eventPlayer, 12 * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() in [Hero.PHARAH, Hero.ILLARI]:
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.botChargeVisualScale), Effect.GOOD_AURA, Color.BLUE if eventPlayer.getHero() == Hero.PHARAH else Color.ORANGE, eventPlayer, eventPlayer.botChargeVisualScale * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.botChargeVisualScale else [], Effect.GOOD_AURA, Color.BLUE if eventPlayer.getHero() == Hero.PHARAH else Color.ORANGE, eventPlayer, eventPlayer.botChargeVisualScale * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.SIGMA:
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.isUsingAbility1()), Effect.CLOUD, Color.TURQUOISE, eventPlayer.botTarget.getEyePosition(), 4, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.isUsingAbility1() else [], Effect.CLOUD, Color.TURQUOISE, eventPlayer.botTarget.getEyePosition(), 4, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.WINSTON:
             #Charging attack effect
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.isAlive() and not eventPlayer.isMissionBoss and eventPlayer.botSmolderState <= 1), Effect.GOOD_AURA, Color.RED, eventPlayer, eventPlayer.botSmolderAnger * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.isAlive() and not eventPlayer.isMissionBoss and eventPlayer.botSmolderState <= 1 else [], Effect.GOOD_AURA, Color.RED, eventPlayer, eventPlayer.botSmolderAnger * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
             #Boss only
             if eventPlayer.isMissionBoss:
                 #Darkness visual
-                createEffect(getAllPlayers().filter(lambda _: isSmolderEventActive), Effect.BAD_AURA, Color.BLACK, localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 30, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1) if isSmolderEventActive else [], Effect.BAD_AURA, Color.BLACK, localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 30, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
                 #Darkness visual
-                createEffect(getAllPlayers().filter(lambda _: isSmolderEventActive), Effect.BAD_AURA, Color.RED, localPlayer.getEyePosition() + (localPlayer.getFacingDirection() * (33 + evalOnce(random.uniform(-0.5, 0.5)))), 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                createEffect(getPlayers(Team.1) if isSmolderEventActive else [], Effect.BAD_AURA, Color.RED, localPlayer.getEyePosition() + (localPlayer.getFacingDirection() * (33 + evalOnce(random.uniform(-0.5, 0.5)))), 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.DOOMFIST:
             #Meteor strike/Seismic Slam location
-            createEffect(getAllPlayers().filter(lambda _: eventPlayer.isUsingUltimate() or eventPlayer.isUsingAbility1()), Effect.RING, Color.ORANGE, raycastHitPosition(eventPlayer.getPosition(), eventPlayer.getPosition() + offsetDownHundredConst, null, null, false) if eventPlayer.isUsingUltimate() or eventPlayer.isUsingAbility1() else offsetDownHundredConst, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1) if eventPlayer.isUsingUltimate() or eventPlayer.isUsingAbility1() else [], Effect.RING, Color.ORANGE, raycastHitPosition(eventPlayer.getPosition(), eventPlayer.getPosition() + offsetDownHundredConst, null, null, false) if eventPlayer.isUsingUltimate() or eventPlayer.isUsingAbility1() else offsetDownHundredConst, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
 
 
@@ -389,7 +389,7 @@ macro globalObjectiveEntityManagementMacro():
         #Extraction Point
         if not objectivesRemaining:
             #Extraction distance
-            createInWorldText(getAllPlayers().exclude(objectivePlayerList), "Distance: {0}m".format(magnitude((currentObjectivePosition - localPlayer) * vect(1, currentObjectivePosition.y - localPlayer.getEyePosition().y >= 2, 1))), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_AND_STRING, Color.SKY_BLUE, SpecVisibility.NEVER)
+            createInWorldText(getPlayers(Team.1).exclude(objectivePlayerList), "Distance: {0}m".format(magnitude((currentObjectivePosition - localPlayer) * vect(1, currentObjectivePosition.y - localPlayer.getEyePosition().y >= 2, 1))), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_AND_STRING, Color.SKY_BLUE, SpecVisibility.NEVER)
             objectiveEntityIdList.append(getLastCreatedText())
             #Extraction zone dome
             createEffect(getLivingPlayers(Team.1).filter(lambda _: extractionZoneRad < 200), Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, extractionZoneRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
@@ -397,55 +397,55 @@ macro globalObjectiveEntityManagementMacro():
             # Capture the three extraction light-shaft heights in their original order.
             #!define extractionLightShaftHeight tmp0
             for extractionLightShaftHeight in range(-2, 70, 24):
-                createEffect(getAllPlayers(), Effect.LIGHT_SHAFT, Color.SKY_BLUE, currentObjectivePosition + extractionLightShaftHeight * Vector.UP, objectiveRad, EffectReeval.VISIBILITY)
+                createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, Color.SKY_BLUE, currentObjectivePosition + extractionLightShaftHeight * Vector.UP, objectiveRad, EffectReeval.VISIBILITY)
                 objectiveEntityIdList.append(getLastCreatedEntity())
             #Extraction icon
-            createIcon(getAllPlayers().exclude(objectivePlayerList), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.SKY_BLUE)
+            createIcon(getPlayers(Team.1).exclude(objectivePlayerList), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.SKY_BLUE)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Extraction text
-            createInWorldText(getAllPlayers().exclude(objectivePlayerList), "GET TO THE EXTRACTION POINT", currentObjectivePosition + 5 * Vector.UP, 3, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.SKY_BLUE)
+            createInWorldText(getPlayers(Team.1).exclude(objectivePlayerList), "GET TO THE EXTRACTION POINT", currentObjectivePosition + 5 * Vector.UP, 3, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.SKY_BLUE)
             objectiveEntityIdList.append(getLastCreatedText())
         #Standoff
         else:
             #Objective distance
-            createInWorldText(getAllPlayers().exclude(objectivePlayerList), "Distance: {0}m".format(distance(localPlayer, currentObjectivePosition)), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_STRING_AND_COLOR, objectiveColor, SpecVisibility.NEVER)
+            createInWorldText(getPlayers(Team.1).exclude(objectivePlayerList), "Distance: {0}m".format(distance(localPlayer, currentObjectivePosition)), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_STRING_AND_COLOR, objectiveColor, SpecVisibility.NEVER)
             objectiveEntityIdList.append(getLastCreatedText())
             #Zone Ring
             createEffect(localPlayer.filter(lambda _: localPlayer.getPosition().y > currentObjectivePosition.y + 4), Effect.RING, objectiveColor, currentObjectivePosition, objectiveRad)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Zone Ring
-            createEffect(getAllPlayers(), Effect.RING, objectiveColor, vect(currentObjectivePosition.x, localPlayer.getPosition().y, currentObjectivePosition.z), objectiveRad)
+            createEffect(getPlayers(Team.1), Effect.RING, objectiveColor, vect(currentObjectivePosition.x, localPlayer.getPosition().y, currentObjectivePosition.z), objectiveRad)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Objective boundary (Light Shaft)
             createEffect(objectivePlayerList, Effect.LIGHT_SHAFT, objectiveColor, currentObjectivePosition + -30 * Vector.UP, objectiveRad)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Objective beacon
-            createEffect(getAllPlayers().filter(lambda _: objectivePlayerList), Effect.LIGHT_SHAFT, objectiveColor, currentObjectivePosition + -10 * Vector.UP, objectiveRad / 20)
+            createEffect(getPlayers(Team.1).filter(lambda _: objectivePlayerList), Effect.LIGHT_SHAFT, objectiveColor, currentObjectivePosition + -10 * Vector.UP, objectiveRad / 20)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Objective icon
-            createIcon(getAllPlayers().exclude(objectivePlayerList), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY_AND_COLOR, objectiveColor)
+            createIcon(getPlayers(Team.1).exclude(objectivePlayerList), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY_AND_COLOR, objectiveColor)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Capture percentage text
             createInWorldText(objectivePlayerList, "CAPTURE PERCENTAGE: {0}%".format(floor(showdownCapturePercent)), currentObjectivePosition + Vector.UP, 2, Clip.NONE, WorldTextReeval.VISIBILITY_STRING_AND_COLOR, objectiveColor)
             objectiveEntityIdList.append(getLastCreatedText())
             #Capture percentage hud text
-            hudText(getAllPlayers(), "Capture Percentage: {0}%".format(floor(showdownCapturePercent)), "Objectives remaining: {0}".format(objectivesRemaining), "{0} {2}".format("Allies: {0}".format(len(objectivePlayerList)) if objectivePlayerList else [], null, "Foes: {0}".format(len(showdownContestingZombieList)) if showdownContestingZombieList else []), HudPosition.TOP, 1, objectiveColor, objectiveColor, objectiveColor, HudReeval.VISIBILITY_STRING_AND_COLOR)
+            hudText(getPlayers(Team.1), "Capture Percentage: {0}%".format(floor(showdownCapturePercent)), "Objectives remaining: {0}".format(objectivesRemaining), "{0} {2}".format("Allies: {0}".format(len(objectivePlayerList)) if objectivePlayerList else [], null, "Foes: {0}".format(len(showdownContestingZombieList)) if showdownContestingZombieList else []), HudPosition.TOP, 1, objectiveColor, objectiveColor, objectiveColor, HudReeval.VISIBILITY_STRING_AND_COLOR)
             objectiveEntityIdList.append(getLastCreatedText())
     #Bosses
     elif objectiveValue == ObjectiveType.BOSSES:
         #Objectives remaining hud text
-        hudSubheader(getAllPlayers(), "Objectives Remaining: {0}".format(objectivesRemaining) if objectiveTypeSetting != ObjectiveType.BIOMORPHING else "Giant Zombies Remaining: {0}".format(objectivesRemaining), HudPosition.TOP, 1, Color.RED, HudReeval.VISIBILITY)
+        hudSubheader(getPlayers(Team.1), "Objectives Remaining: {0}".format(objectivesRemaining) if objectiveTypeSetting != ObjectiveType.BIOMORPHING else "Giant Zombies Remaining: {0}".format(objectivesRemaining), HudPosition.TOP, 1, Color.RED, HudReeval.VISIBILITY)
         objectiveEntityIdList.append(getLastCreatedText())
         #Boss icon
-        createIcon(getAllPlayers().filter(lambda _: not isObjectiveComplete), missionBossActor.getEyePosition() + Vector.UP if bossesStateList else currentObjectivePosition, Icon.SKULL, IconReeval.VISIBILITY_AND_POSITION, Color.RED)
+        createIcon(getPlayers(Team.1).filter(lambda _: not isObjectiveComplete), missionBossActor.getEyePosition() + Vector.UP if bossesStateList else currentObjectivePosition, Icon.SKULL, IconReeval.VISIBILITY_AND_POSITION, Color.RED)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Boss Distance
-        createInWorldText(getAllPlayers().filter(lambda player: not isObjectiveComplete and (not bossesStateList or not player in missionBossActor.botPotentialTargetList)), "Distance: {0}m".format(distance(localPlayer, missionBossActor if bossesStateList else currentObjectivePosition)), missionBossActor.getPosition() if bossesStateList else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.RED, SpecVisibility.NEVER)
+        createInWorldText(getPlayers(Team.1).filter(lambda player: not isObjectiveComplete and (not bossesStateList or not player in missionBossActor.botPotentialTargetList)), "Distance: {0}m".format(distance(localPlayer, missionBossActor if bossesStateList else currentObjectivePosition)), missionBossActor.getPosition() if bossesStateList else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.RED, SpecVisibility.NEVER)
         objectiveEntityIdList.append(getLastCreatedText())
     #Biomoprhing
     elif objectiveValue == ObjectiveType.BIOMORPHING:
         #Global progress bar
-        hudText(getAllPlayers(), "{0} | {1}%".format(biomorphingGoalText, floor(biomorphingCapturePercent)), "Objectives remaining: {0}".format(objectivesRemaining), null, HudPosition.TOP, 1, biomorphingGoalColor, objectiveColor, null, HudReeval.VISIBILITY_STRING_AND_COLOR)
+        hudText(getPlayers(Team.1), "{0} | {1}%".format(biomorphingGoalText, floor(biomorphingCapturePercent)), "Objectives remaining: {0}".format(objectivesRemaining), null, HudPosition.TOP, 1, biomorphingGoalColor, objectiveColor, null, HudReeval.VISIBILITY_STRING_AND_COLOR)
         objectiveEntityIdList.append(getLastCreatedText())
         #Collection type text
         hudSubheader(localPlayer.filter(lambda _: localPlayer.biomorphingResourceAmount > 0), "Turn in your health at the deposit area" if biomorphingGoalQueueList[0] == 3 else "You have a zombie {0}".format(biomorphingResourceNameList[localPlayer.biomorphingResourceType]), HudPosition.TOP, 2, biomorphingResourceColorList[localPlayer.biomorphingResourceType], HudReeval.VISIBILITY_STRING_AND_COLOR)
@@ -468,36 +468,36 @@ macro globalObjectiveEntityManagementMacro():
     #Survivor Rescue
     elif objectiveValue == ObjectiveType.SURVIVOR_RESCUE:
         #Extraction site light shaft 2
-        createEffect(getAllPlayers(), Effect.LIGHT_SHAFT, Color.VIOLET, currentObjectivePosition + -2 * Vector.UP, 5, EffectReeval.VISIBILITY)
+        createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, Color.VIOLET, currentObjectivePosition + -2 * Vector.UP, 5, EffectReeval.VISIBILITY)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Objectives remaining text
-        hudSubheader(getPlayers(Team.1), "Objectives Remaining: {0}".format(objectivesRemaining), HudPosition.TOP, 1, Color.VIOLET, HudReeval.VISIBILITY)
-        objectiveEntityIdList.append(getLastCreatedText())
+        remainingObjectivesHudColor = Color.VIOLET
+        createRemainingObjectivesHud()
         #Objective icon
-        createIcon(getAllPlayers().filter(lambda player: distance(player, rescueSurvivor[0]) < objectiveRad and distance(player, currentObjectivePosition) > 5), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY_AND_POSITION, Color.VIOLET)
+        createIcon(getPlayers(Team.1).filter(lambda player: distance(player, rescueSurvivor[0]) < objectiveRad and distance(player, currentObjectivePosition) > 5), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY_AND_POSITION, Color.VIOLET)
         objectiveEntityIdList.append(getLastCreatedEntity())
     #Killzone
     elif objectiveValue == ObjectiveType.KILL_ZONE:
         #Kill Zone Progress Bar
-        progressBarHud(getAllPlayers(), killZoneEliminationScore / ELIMINATIONS_NEEDED_PER_OBJECTIVE * 100, "Kill Zone Elimination Progress", HudPosition.TOP, 2, Color.RED, Color.RED, ProgressHudReeval.VISIBILITY_AND_VALUES)
+        progressBarHud(getPlayers(Team.1), killZoneEliminationScore / ELIMINATIONS_NEEDED_PER_OBJECTIVE * 100, "Kill Zone Elimination Progress", HudPosition.TOP, 2, Color.RED, Color.RED, ProgressHudReeval.VISIBILITY_AND_VALUES)
         objectiveEntityIdList.append(getLastCreatedText())
         #Objectives Remaining Hud Text
         remainingObjectivesHudColor = Color.RED
         createRemainingObjectivesHud()
         #Objective distance
-        createInWorldText(getAllPlayers().filter(lambda player: distance(player, killZoneCenter) > objectiveRad), "Distance: {0}m".format(distance(localPlayer, killZoneCenter) - objectiveRad), killZoneCenter, 1, Clip.NONE, WorldTextReeval.VISIBILITY_AND_STRING, Color.RED, SpecVisibility.NEVER)
+        createInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, killZoneCenter) > objectiveRad), "Distance: {0}m".format(distance(localPlayer, killZoneCenter) - objectiveRad), killZoneCenter, 1, Clip.NONE, WorldTextReeval.VISIBILITY_AND_STRING, Color.RED, SpecVisibility.NEVER)
         objectiveEntityIdList.append(getLastCreatedText())
         #Objective icon
-        createIcon(getAllPlayers().filter(lambda player: distance(player, killZoneCenter) > objectiveRad), killZoneCenter + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.RED)
+        createIcon(getPlayers(Team.1).filter(lambda player: distance(player, killZoneCenter) > objectiveRad), killZoneCenter + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.RED)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Kill Zone Sphere
-        createEffect(getAllPlayers().filter(lambda player: distance(player, killZoneCenter) > objectiveRad), Effect.SPHERE, Color.GRAY, killZoneCenter, objectiveRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1).filter(lambda player: distance(player, killZoneCenter) > objectiveRad), Effect.SPHERE, Color.GRAY, killZoneCenter, objectiveRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
         # Build the boundary at the viewer's feet using their explicit world position.
-        createEffect(getAllPlayers(), Effect.RING, Color.RED, vect(killZoneCenter.x, localPlayer.getPosition().y, killZoneCenter.z), sqrt(objectiveRad ** 2 - (localPlayer.getPosition().y - killZoneCenter.y) ** 2), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1), Effect.RING, Color.RED, vect(killZoneCenter.x, localPlayer.getPosition().y, killZoneCenter.z), sqrt(objectiveRad ** 2 - (localPlayer.getPosition().y - killZoneCenter.y) ** 2), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Kill Zone light shaft
-        createEffect(getAllPlayers().filter(lambda player: distance(player, killZoneCenter) < objectiveRad), Effect.LIGHT_SHAFT, Color.RED, vect(killZoneCenter.x, localPlayer.getPosition().y - 29, killZoneCenter.z), sqrt(objectiveRad ** 2 - (localPlayer.getPosition().y - killZoneCenter.y) ** 2), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1).filter(lambda player: distance(player, killZoneCenter) < objectiveRad), Effect.LIGHT_SHAFT, Color.RED, vect(killZoneCenter.x, localPlayer.getPosition().y - 29, killZoneCenter.z), sqrt(objectiveRad ** 2 - (localPlayer.getPosition().y - killZoneCenter.y) ** 2), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
     #Zombie Egg
     elif objectiveValue == ObjectiveType.ZOMBIE_EGG:
@@ -505,21 +505,21 @@ macro globalObjectiveEntityManagementMacro():
         remainingObjectivesHudColor = Color.LIME_GREEN
         createRemainingObjectivesHud()
         #Objective distance
-        createInWorldText(getAllPlayers(), "Destroy: {0}m".format(distance(localPlayer, currentObjectivePosition)), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.LIME_GREEN, SpecVisibility.NEVER)
+        createInWorldText(getPlayers(Team.1), "Destroy: {0}m".format(distance(localPlayer, currentObjectivePosition)), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.LIME_GREEN, SpecVisibility.NEVER)
         objectiveEntityIdList.append(getLastCreatedText())
         #Objective icon
-        createIcon(getAllPlayers(), currentObjectivePosition + Vector.UP, Icon.RADIOACTIVE, IconReeval.VISIBILITY_AND_POSITION, Color.LIME_GREEN)
+        createIcon(getPlayers(Team.1), currentObjectivePosition + Vector.UP, Icon.RADIOACTIVE, IconReeval.VISIBILITY_AND_POSITION, Color.LIME_GREEN)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Egg visual
-        createEffect(getAllPlayers().filter(lambda _: missionBossActor), Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, 2.5 + abs(0.5 * (sin(0.5 * getTotalTimeElapsed()))), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1).filter(lambda _: missionBossActor), Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, 2.5 + abs(0.5 * (sin(0.5 * getTotalTimeElapsed()))), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Egg toxic gas visual (stationary)
-        createEffect(getAllPlayers(), Effect.CLOUD, Color.LIME_GREEN, currentObjectivePosition + Vector.DOWN, 25, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1), Effect.CLOUD, Color.LIME_GREEN, currentObjectivePosition + Vector.DOWN, 25, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
     #Satellite Uplink
     elif objectiveValue == ObjectiveType.SATELLITE_UPLINK:
         #Capture percentage hud text
-        hudText(getAllPlayers(), "{0}% | {1}% | {2}%".format(floor(satelliteTerminalProgressList[0]), floor(satelliteTerminalProgressList[1]), floor(satelliteTerminalProgressList[2])), "Objectives remaining: {0}".format(objectivesRemaining), [], HudPosition.TOP, 1, objectiveColor, objectiveColor, objectiveColor, HudReeval.VISIBILITY_AND_STRING)
+        hudText(getPlayers(Team.1), "{0}% | {1}% | {2}%".format(floor(satelliteTerminalProgressList[0]), floor(satelliteTerminalProgressList[1]), floor(satelliteTerminalProgressList[2])), "Objectives remaining: {0}".format(objectivesRemaining), [], HudPosition.TOP, 1, objectiveColor, objectiveColor, objectiveColor, HudReeval.VISIBILITY_AND_STRING)
         objectiveEntityIdList.append(getLastCreatedText())
         #Fixing terminal light shaft
         createEffect(objectivePlayerList, Effect.LIGHT_SHAFT, objectiveColor, sorted(satelliteTerminalPositionList, lambda x: distance(localPlayer, x))[0] + -2 * Vector.UP, objectiveRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
@@ -535,20 +535,20 @@ macro globalObjectiveEntityManagementMacro():
             createIcon(getPlayers(Team.1).filter(lambda player: distance(player, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)]) > objectiveRad and satelliteTerminalProgressList[evalOnce(satelliteTerminalVisualIndex)] < 100), satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)] + Vector.UP, Icon.BOLT, IconReeval.VISIBILITY_AND_POSITION, objectiveColor)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Terminal repair area ring
-            createEffect(getAllPlayers(), Effect.RING, objectiveColor, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], objectiveRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1), Effect.RING, objectiveColor, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], objectiveRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Terminal "screen" light shaft
-            createEffect(getAllPlayers(), Effect.LIGHT_SHAFT, objectiveColor, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)] + directionTowards(satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], currentObjectivePosition) * objectiveRad * 0.8 - offsetUpOneAndHalfConst, 0.25, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, objectiveColor, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)] + directionTowards(satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], currentObjectivePosition) * objectiveRad * 0.8 - offsetUpOneAndHalfConst, 0.25, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Objective distance
-            createInWorldText(getAllPlayers().filter(lambda player: satelliteTerminalProgressList[evalOnce(satelliteTerminalVisualIndex)] < 100 and distance(player, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)]) > objectiveRad), "Distance: {0}m".format(distance(localPlayer, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)])), satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, objectiveColor, SpecVisibility.NEVER)
+            createInWorldText(getPlayers(Team.1).filter(lambda player: satelliteTerminalProgressList[evalOnce(satelliteTerminalVisualIndex)] < 100 and distance(player, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)]) > objectiveRad), "Distance: {0}m".format(distance(localPlayer, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)])), satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, objectiveColor, SpecVisibility.NEVER)
             objectiveEntityIdList.append(getLastCreatedText())
 
 
 def createRemainingObjectivesHud():
     # Synchronous only: register this HUD's ID immediately, without waits or other text creation.
     # Reevaluate visibility only; the initial scratch color must never become a live HUD dependency.
-    hudSubheader(getAllPlayers(), "Objectives Remaining: {0}".format(objectivesRemaining), HudPosition.TOP, 1, remainingObjectivesHudColor, HudReeval.VISIBILITY)
+    hudSubheader(getPlayers(Team.1), "Objectives Remaining: {0}".format(objectivesRemaining), HudPosition.TOP, 1, remainingObjectivesHudColor, HudReeval.VISIBILITY)
     objectiveEntityIdList.append(getLastCreatedText())
 
 
@@ -557,7 +557,7 @@ def setDifficulty():
 
     difficultySetting = len(getPlayers(Team.1).filter(lambda player: player.hasSpawned()))
     if challengeSetting < Challenge.INSANITY and getTotalTimeElapsed() >= 100:
-        smallMessage(getAllPlayers(), " Difficulty adjusted for player count, change affects new zombies. ")
+        smallMessage(getPlayers(Team.1), " Difficulty adjusted for player count, change affects new zombies. ")
     # Player counts 0, 3 and 4 use Expert. The last entry covers all counts from 5 upward.
     botDifficultyStatList = numbersList.slice(
         NL_BOT_STATS_INSANITY_OFFSET if challengeSetting >= Challenge.INSANITY else [
@@ -621,7 +621,7 @@ def enableDisableAbilities():
 def playObjectiveCompletionSound():
     # Kill Zone's center can move during the objective.
     playEffect(
-        getAllPlayers(), DynamicEffect.RING_EXPLOSION_SOUND, null,
+        getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null,
         killZoneCenter if currentObjectiveType == ObjectiveType.KILL_ZONE else currentObjectivePosition,
         200
     )
@@ -650,20 +650,20 @@ def objectivesManagement():
             playShowdownRing()
             playObjectiveCompletionSound()
         elif currentObjectiveType in [ObjectiveType.BIOMORPHING, ObjectiveType.SURVIVOR_RESCUE]:
-            playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.GREEN if currentObjectiveType == ObjectiveType.BIOMORPHING else Color.VIOLET, currentObjectivePosition, objectiveRad)
+            playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.GREEN if currentObjectiveType == ObjectiveType.BIOMORPHING else Color.VIOLET, currentObjectivePosition, objectiveRad)
             playObjectiveCompletionSound()
         elif currentObjectiveType == ObjectiveType.KILL_ZONE:
             playObjectiveCompletionSound()
-            playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.RED, killZoneCenter, objectiveRad * 2)
+            playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.RED, killZoneCenter, objectiveRad * 2)
         elif currentObjectiveType == ObjectiveType.ZOMBIE_EGG:
             playObjectiveCompletionSound()
-            playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, objectiveRad * 2)
-            playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, 3)
+            playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, objectiveRad * 2)
+            playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, 3)
         elif currentObjectiveType == ObjectiveType.SATELLITE_UPLINK:
             playObjectiveCompletionSound()
         # Objective IDs 1..7 are contiguous; unsupported IDs previously produced no completion message.
         if isStandardMissionObjective():
-            bigMessage(getAllPlayers(), ["Showdown Conquered!", "Giant zombie eliminated!", "Biomorphing completed!", "The survivors have been rescued!", "The kill zone has been cleared!", "The egg has been destroyed!", "Firing sequence complete!"][currentObjectiveType - 1])
+            bigMessage(getPlayers(Team.1), ["Showdown Conquered!", "Giant zombie eliminated!", "Biomorphing completed!", "The survivors have been rescued!", "The kill zone has been cleared!", "The egg has been destroyed!", "Firing sequence complete!"][currentObjectiveType - 1])
         wait()
         del objectivePositionList[0]
         refreshCurrentObjectivePosition()
@@ -680,12 +680,12 @@ def objectivesManagement():
         #Shrink extraction zone radius down to size of extraction point
         chaseAtRate(extractionZoneRad, 0, extractionSpeedUp)
         objectiveRad = 10
-        bigMessage(getAllPlayers(), "Get to the extraction point!")
+        bigMessage(getPlayers(Team.1), "Get to the extraction point!")
     else:
         # Unsupported objective IDs keep the previous description and skip the start message.
         if isStandardMissionObjective():
             objectiveDescription = ["Keep zombies away in the Showdown!", "Eliminate the boss", "Convert biowaste into powerups!", "Rescue survivors", "Clear the kill zone", "Destroy the egg", "Repair satellite control terminals"][currentObjectiveType - 1]
-            bigMessage(getAllPlayers(), ["Proceed to the Showdown!", "Eliminate the giant zombie!", "Find the indicated material and deposit it!", "Locate survivors and bring them to the extraction site!", "Get to the kill zone and clear zombies!", "Destroy the zombie egg!", "Repair the satellite control terminals!"][currentObjectiveType - 1])
+            bigMessage(getPlayers(Team.1), ["Proceed to the Showdown!", "Eliminate the giant zombie!", "Find the indicated material and deposit it!", "Locate survivors and bring them to the extraction site!", "Get to the kill zone and clear zombies!", "Destroy the zombie egg!", "Repair the satellite control terminals!"][currentObjectiveType - 1])
         if currentObjectiveType == ObjectiveType.SHOWDOWN:
             showdownCapturePercent = 0
             chaseAtRate(objectiveRad, max(5, showdownCapturePercent / 4), 1)
@@ -824,13 +824,13 @@ def botRespawnInitialization():
     eventPlayer.botIsInitializing = true
     eventPlayer.botDisorientEndsAt = 0
     if eventPlayer.isMissionBoss:
-        eventPlayer.disableNameplatesFor(getAllPlayers())
+        eventPlayer.disableNameplatesFor(getPlayers(Team.1))
         eventPlayer.botBaseHealth = 0
         eventPlayer.initialMaxHealth = eventPlayer.getMaxHealth()
         # Snapshot the player-count difficulty tier for this objective actor.
         eventPlayer.botObjectiveResistFraction = numbersList[NL_OBJECTIVE_RESIST_OFFSET + min(difficultySetting, Difficulty.LEGENDARY)] + ZOMBIE_EGG_BONUS_RESIST_FRACTION * (incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG)
     else:
-        eventPlayer.enableNameplatesFor(getAllPlayers())
+        eventPlayer.enableNameplatesFor(getPlayers(Team.1))
         eventPlayer.sizeScale = ZOMBIE_BASE_SIZE
         eventPlayer.botBaseHealth = botDifficultyStatList[(botHeroList.index(eventPlayer.getHero()) + 1) * BOT_STAT_ROW_SIZE + BOT_STAT_HEALTH]
         #Scale zombie voice lines with size
@@ -902,7 +902,7 @@ def explosionSequence():
         eventPlayer.damageOverTimeRemaining = max(eventPlayer.damageOverTimeRemaining, 3)
     # Snapshot the audience after damage and consume it before the wait.
     #!define explosionAudience tmp2
-    explosionAudience = getAllPlayers()
+    explosionAudience = getPlayers(Team.1)
     playEffect(explosionAudience, DynamicEffect.BAD_EXPLOSION, eventPlayer.explosionOuterColor, eventPlayer.getPosition(), 6 * eventPlayer.explosionScale)
     playEffect(explosionAudience, DynamicEffect.BAD_EXPLOSION, eventPlayer.explosionInnerColor, eventPlayer.getPosition(), 3 * eventPlayer.explosionScale)
     # Both synchronous sounds use the same radius before the wait.

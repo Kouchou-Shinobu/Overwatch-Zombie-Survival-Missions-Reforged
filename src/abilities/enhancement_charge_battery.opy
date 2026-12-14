@@ -12,13 +12,13 @@ macro initializeChargeBatteryMacro():
     #Battery placement visual
     createEffect(eventPlayer.filter(lambda _: eventPlayer.isHoldingButton(Button.MELEE) and not eventPlayer.enhancementBatteryPlacementCooldown and distance(eventPlayer.getEyePosition(), raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 31, null, null, false)) <= 30), Effect.RING, Color.GREEN, worldVector(0.1 * Vector.UP, eventPlayer, Transform.ROTATION) + (raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 30, null, null, false)), 0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Battery ring
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.hasChargeBatteryPosition), Effect.RING, Color.YELLOW, eventPlayer.enhancementBatteryPosition, 0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.hasChargeBatteryPosition), Effect.RING, Color.YELLOW, eventPlayer.enhancementBatteryPosition, 0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Battery sphere
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0), Effect.ORB, Color.GRAY, eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 0.3, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0), Effect.ORB, Color.GRAY, eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 0.3, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Charge battery text
-    createInWorldText(getAllPlayers().filter(lambda player: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0 and distance(player, eventPlayer.enhancementBatteryPosition) < 6), "Charge Battery", eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 1, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0 and distance(player, eventPlayer.enhancementBatteryPosition) < 6), "Charge Battery", eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 1, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING)
     #Charge battery progress bar
-    createProgressBarInWorldText(getAllPlayers().filter(lambda player: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown > 0 and distance(player, eventPlayer.enhancementBatteryPosition) < 6), 100 - eventPlayer.enhancementBatteryReuseCooldown / CHARGE_BATTERY_RECHARGE_DURATION * 100, [], eventPlayer.enhancementBatteryPosition + 0.4 * Vector.UP, 0.5, Clip.SURFACES, Color.WHITE, Color.WHITE, ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES)
+    createProgressBarInWorldText(getPlayers(Team.1).filter(lambda player: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown > 0 and distance(player, eventPlayer.enhancementBatteryPosition) < 6), 100 - eventPlayer.enhancementBatteryReuseCooldown / CHARGE_BATTERY_RECHARGE_DURATION * 100, [], eventPlayer.enhancementBatteryPosition + 0.4 * Vector.UP, 0.5, Clip.SURFACES, Color.WHITE, Color.WHITE, ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES)
 
 
 rule "[CHARGE_BATTERY] PLACE BATTERY":
@@ -41,8 +41,8 @@ rule "[CHARGE_BATTERY] PLACE BATTERY":
     eventPlayer.hasChargeBatteryPosition = eventPlayer.enhancementBatteryPosition != 0
     #Charge Battery cooldown
     eventPlayer.enhancementBatteryPlacementCooldown = CHARGE_BATTERY_PLACEMENT_COOLDOWN
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.YELLOW, eventPlayer.enhancementBatteryPosition, 2)
-    playEffect(getAllPlayers(), DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer.enhancementBatteryPosition, 50)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.YELLOW, eventPlayer.enhancementBatteryPosition, 2)
+    playEffect(getPlayers(Team.1), DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer.enhancementBatteryPosition, 50)
     smallMessage(eventPlayer, "  Battery placed!")
     eventPlayer.enhancementBatteryReuseCooldown = 0
     while eventPlayer.enhancementBatteryPlacementCooldown:
@@ -69,7 +69,7 @@ rule "[CHARGE_BATTERY] USAGE AND COOLDOWNS":
         return
     playEffect(batteryChargeRecipient, DynamicEffect.BUFF_IMPACT_SOUND, null, batteryChargeRecipient, 50)
     playEffect(batteryChargeRecipient, DynamicEffect.GOOD_EXPLOSION, Color.GRAY, eventPlayer.enhancementBatteryPosition, 3)
-    playEffect(getAllPlayers(), DynamicEffect.GOOD_PICKUP_EFFECT, Color.YELLOW, batteryChargeRecipient, 1)
+    playEffect(getPlayers(Team.1), DynamicEffect.GOOD_PICKUP_EFFECT, Color.YELLOW, batteryChargeRecipient, 1)
     batteryChargeRecipient.setUltCharge(batteryChargeRecipient.getUltCharge() + CHARGE_BATTERY_ULT_CHARGE_PCT)
     eventPlayer.enhancementBatteryReuseCooldown = CHARGE_BATTERY_RECHARGE_DURATION
     while eventPlayer.enhancementBatteryReuseCooldown > 0:

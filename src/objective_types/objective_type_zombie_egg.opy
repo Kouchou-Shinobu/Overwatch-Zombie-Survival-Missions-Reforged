@@ -40,7 +40,7 @@ rule "BOT BECOMES ZOMBIE EGG":
     if isGameplayActive and incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG and missionBossActor == eventPlayer:
         zombieEggHealthPercent = 100
         progressBarHud(
-            getAllPlayers().filter(lambda _: not isObjectiveComplete and entityExists(missionBossActor) and missionBossActor == evalOnce(eventPlayer)),
+            getPlayers(Team.1).filter(lambda _: not isObjectiveComplete and entityExists(missionBossActor) and missionBossActor == evalOnce(eventPlayer)),
             zombieEggHealthPercent, "Zombie Egg Health",
             HudPosition.TOP, 2, Color.LIME_GREEN, Color.LIME_GREEN, ProgressHudReeval.VISIBILITY_AND_VALUES
         )
@@ -88,7 +88,7 @@ rule "BOTS TELEPORT TO THE EGG":
     eventPlayer.botTeleportPosition = currentObjectivePosition
     eventPlayer.botTeleportCenter = eventPlayer.botTeleportPosition
     eventPlayer.botRespawnDelay = 1
-    playEffect(getAllPlayers(), DynamicEffect.RING_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, 7)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, 7)
     eventPlayer.teleport(eventPlayer.botTeleportPosition)
 
 

@@ -56,7 +56,7 @@ rule "P.U.P. CONTROL":
             #Freeze aura visibility
             eventPlayer.enhancementIsPupFreezeAuraActive = true
             waitQuarterSecondWhileActive()
-            playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.SKY_BLUE, eventPlayer.enhancementPupTarget, 0.1)
+            playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.SKY_BLUE, eventPlayer.enhancementPupTarget, 0.1)
             #Time to freeze dependent on max health of target
             wait(min(15, eventPlayer.enhancementPupTarget.getMaxHealth() / 300), Wait.ABORT_WHEN_FALSE)
             #Freeze cooldown
@@ -81,9 +81,9 @@ rule "P.U.P. CONTROL":
             eventPlayer.enhancementIsPupBeamActive = true
             pupLaserTarget.startDamageOverTime(eventPlayer, 3, 30)
             #Beam from P.U.P.
-            playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.RED, eventPlayer.enhancementPupPosition, 0.25)
+            playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.RED, eventPlayer.enhancementPupPosition, 0.25)
             #Beam hits P.U.P.'s target
-            playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.RED, pupLaserTarget, 1)
+            playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.RED, pupLaserTarget, 1)
             pupLaserTarget.setStatusEffect(eventPlayer, Status.BURNING, 3)
             # Synchronous direction shared by the horizontal and vertical angles.
             #!define pupImpulseDirection tmp0
@@ -124,13 +124,13 @@ macro initializePupMacro():
     #P.U.P. ability cooldown
     chaseAtRate(eventPlayer.enhancementPupCooldown, 0, not eventPlayer.enhancementIsPupBeamActive)
     #P.U.P. visual
-    createEffect(getAllPlayers(), Effect.SPHERE, eventPlayer.enhancementPupColor, eventPlayer.enhancementPupPosition, 0.25)
+    createEffect(getPlayers(Team.1), Effect.SPHERE, eventPlayer.enhancementPupColor, eventPlayer.enhancementPupPosition, 0.25)
     #P.U.P. Beam
-    createBeam(getAllPlayers().filter(lambda _: eventPlayer.enhancementIsPupBeamActive and eventPlayer.enhancementPupTarget), Beam.GOOD, eventPlayer.enhancementPupPosition, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupColor)
+    createBeam(getPlayers(Team.1).filter(lambda _: eventPlayer.enhancementIsPupBeamActive and eventPlayer.enhancementPupTarget), Beam.GOOD, eventPlayer.enhancementPupPosition, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupColor)
     #P.U.P using beam sound
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.enhancementIsPupBeamActive), Effect.BEACON_SOUND, null, eventPlayer.enhancementPupPosition, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.enhancementIsPupBeamActive), Effect.BEACON_SOUND, null, eventPlayer.enhancementPupPosition, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Freeze aura
-    createEffect(getAllPlayers().filter(lambda _: eventPlayer.enhancementIsPupFreezeAuraActive), Effect.BAD_AURA, Color.SKY_BLUE, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupTarget.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.enhancementIsPupFreezeAuraActive), Effect.BAD_AURA, Color.SKY_BLUE, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupTarget.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     resetPupColorAndBeam()
     #P.U.P. target null
     eventPlayer.enhancementPupTarget = null

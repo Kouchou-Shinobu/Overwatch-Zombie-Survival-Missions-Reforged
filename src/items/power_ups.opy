@@ -192,8 +192,8 @@ macro powerUpAssignmentMacro():
     groundPowerUpItemId = supplyPowerUpIdList[len(supplyPowerUpEffectIdList)]
     if isStandardPowerUpId(groundPowerUpItemId):
         groundPowerUpVisualPosition = supplyPowerUpPositionList[len(supplyPowerUpEffectIdList)]
-        createEffect(getAllPlayers(), Effect.ORB, powerUpColorListConst[groundPowerUpItemId], groundPowerUpVisualPosition, 1, EffectReeval.VISIBILITY)
-        createInWorldText(getAllPlayers(), [" ", "Cure++", "Revive", "Force Field", "No Cooldowns", "Air Strike", "Beacon of Healing", "Sentry Turret", "Cloaking Device", "Super Nano", "Ultimate Charger", "Stun"][groundPowerUpItemId], groundPowerUpVisualPosition, 1, Clip.SURFACES, WorldTextReeval.VISIBILITY)
+        createEffect(getPlayers(Team.1), Effect.ORB, powerUpColorListConst[groundPowerUpItemId], groundPowerUpVisualPosition, 1, EffectReeval.VISIBILITY)
+        createInWorldText(getPlayers(Team.1), [" ", "Cure++", "Revive", "Force Field", "No Cooldowns", "Air Strike", "Beacon of Healing", "Sentry Turret", "Cloaking Device", "Super Nano", "Ultimate Charger", "Stun"][groundPowerUpItemId], groundPowerUpVisualPosition, 1, Clip.SURFACES, WorldTextReeval.VISIBILITY)
 
 
 rule "POWER UP EFFECT/TEXT MANAGEMENT":
