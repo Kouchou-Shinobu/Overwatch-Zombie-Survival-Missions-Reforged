@@ -119,6 +119,7 @@ rule "SKIP ASSEMBLING HEROES":
     @Condition (isAssemblingHeroes() or isPregameSetup and not getPlayers(Team.1).any(lambda player: player.isPlayerActive)) == true
     
     wait(0.016, Wait.ABORT_WHEN_FALSE)
+    pregamePreparationDuration = createWorkshopSettingInt("General", "Pregame Preparation Time in Seconds", DEFAULT_PREGAME_PREPARATION_DURATION, 15, 60, 6)
     isVoting = true
     enableEnhancementsMacro()
     #Set difficulty votes empty
@@ -157,7 +158,7 @@ rule "SKIP ASSEMBLING HEROES":
         waitQuarterSecond()
     setMatchTime(3599)
     waitUntil(getPlayers(Team.1).any(lambda player: player.hasSpawned()) and mapGridList != [], Math.INFINITY)
-    setMatchTime(PREGAME_VOTING_DURATION + PREGAME_PREPARATION_DURATION)
+    setMatchTime(createWorkshopSettingInt("General", "Pregame Voting Time in Seconds", DEFAULT_PREGAME_VOTING_DURATION, 15, 60, 5) + pregamePreparationDuration)
     wait()
     pregameCountdown = getMatchTime()
     chaseAtRate(pregameCountdown, 0, 1, ChaseRateReeval.NONE)

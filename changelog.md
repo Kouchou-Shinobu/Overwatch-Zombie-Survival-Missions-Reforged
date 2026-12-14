@@ -4,6 +4,7 @@
 
 ### New
 
+- Lobby hosts can set the voting and preparation durations separately in Workshop Settings. Each defaults to 30 seconds and can be set from 15 to 60 seconds.
 - Hudson's Lights Out makes zombies lose their current target and prevents them from picking a target by sight for 3 seconds after each hit.
 
 ### Changes

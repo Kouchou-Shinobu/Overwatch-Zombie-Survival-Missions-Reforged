@@ -575,10 +575,10 @@ def setPrematchTimer():
     if not pregameCountdown:
         return
     if isVoting and not eventPlayer.isPregameVoting:
-        if getMatchTime() > 5 + PREGAME_PREPARATION_DURATION and getPlayers(Team.1).all(lambda player: not player.isPregameVoting and player.pregameState > PregameState.SELECTING_HERO):
-            setMatchTime(5 + PREGAME_PREPARATION_DURATION)
-        elif getMatchTime() > 20 + PREGAME_PREPARATION_DURATION and len(getPlayers(Team.1).filter(lambda player: not player.isPregameVoting and player.pregameState > PregameState.SELECTING_HERO)) == len(getPlayers(Team.1).filter(lambda player: player.isPlayerActive)):
-            setMatchTime(20 + PREGAME_PREPARATION_DURATION)
+        if getMatchTime() > 5 + pregamePreparationDuration and getPlayers(Team.1).all(lambda player: not player.isPregameVoting and player.pregameState > PregameState.SELECTING_HERO):
+            setMatchTime(5 + pregamePreparationDuration)
+        elif getMatchTime() > 20 + pregamePreparationDuration and len(getPlayers(Team.1).filter(lambda player: not player.isPregameVoting and player.pregameState > PregameState.SELECTING_HERO)) == len(getPlayers(Team.1).filter(lambda player: player.isPlayerActive)):
+            setMatchTime(20 + pregamePreparationDuration)
     elif isVoting or eventPlayer.pregameState < PregameState.READY:
         setMatchTime(pregameCountdown)
     else:

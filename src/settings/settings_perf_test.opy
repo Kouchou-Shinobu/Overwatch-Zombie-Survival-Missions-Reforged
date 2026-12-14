@@ -6,8 +6,6 @@
 #!define SETTINGS_TEAM1_SLOTS 7
 ##!define SETTINGS_TEAM1_HEROES {"general": {"damageDealt%": 50}}
 #!define SETTINGS_WORKSHOP PERF_WORKSHOP_SETTINGS
-##!define PREGAME_VOTING_DURATION 5
-##!define PREGAME_PREPARATION_DURATION 5
 
 # Leave Biomorphing as the only objective in the mixed pool.
 macro PERF_WORKSHOP_SETTINGS = {

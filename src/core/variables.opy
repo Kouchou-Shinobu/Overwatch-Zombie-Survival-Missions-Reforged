@@ -110,7 +110,10 @@ globalvar phaseSlot6  # Menu challenge title palette -> extraction flight destin
 #!define startMenuChallengeTitleColorList phaseSlot6
 #!define extractionFlightDestination phaseSlot6
 
-globalvar phaseSlot7  # Extraction flight speed (2/10/50); WIN/LOSS CONDITIONS initializes it before evacSurvivorList.
+globalvar phaseSlot7  # Pregame preparation duration -> extraction flight speed.
+# Startup caches the Workshop setting for timer checks and reevaluated menu text.
+#!define pregamePreparationDuration phaseSlot7
+# WIN/LOSS CONDITIONS initializes the speed before evacSurvivorList.
 #!define extractionFlightSpeed phaseSlot7
 
 globalvar phaseSlot8  # Mixed objective pool (startup/generation) -> nukeMap explosion counter, on victory or defeat AFTER generation.
