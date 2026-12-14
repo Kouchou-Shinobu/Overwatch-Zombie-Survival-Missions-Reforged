@@ -10,7 +10,7 @@ macro isAimingWithScope():
 
 # String conversion preserves the Workshop distinction between idle 0 and an active emote.
 macro shouldPausePlayerCamera():
-    f"{eventPlayer.isCommunicatingEmote()}" != "0" or (
+    eventPlayer.isDead() or f"{eventPlayer.isCommunicatingEmote()}" != "0" or (
         eventPlayer.isUsingUltimate() and eventPlayer.getHero() in [Hero.BASTION, Hero.JUNKRAT, Hero.DOOMFIST]
     ) or (
         eventPlayer.getHero() in [Hero.ANA, Hero.ASHE, Hero.WIDOWMAKER, Hero.EMRE, Hero.FREJA] and isAimingWithScope()
