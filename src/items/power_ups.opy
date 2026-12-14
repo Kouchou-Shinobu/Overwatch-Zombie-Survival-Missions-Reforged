@@ -112,7 +112,7 @@ rule "PLAYER INTERACT (1: OPEN SUPPLY DROP, 2: PICK UP POWER UP, 3: USE POWER UP
     # Query aimed items only on interaction; reuse this scratch slot for the chosen
     # position below after sorting. No reader retains the candidate array across waits.
     #!define aimedPowerUpPositions tmp0
-    aimedPowerUpPositions = supplyPowerUpPositionList.filter(lambda x: distance(x, eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * distance(eventPlayer.getEyePosition(), x)) < 0.5 and distance(eventPlayer, x) <= 6)
+    aimedPowerUpPositions = supplyPowerUpPositionList.filter(lambda x: isAimingAtNearbyItem(eventPlayer, x))
 
     # Snapshot the Scavenger chord for the synchronous pickup and backpack branches.
     #!define isScavengerCrouchHeld tmp3
@@ -229,7 +229,15 @@ rule "EFFECT/TEXT (PERMANENT)":
     @Condition isGameplayActive == true
 
     # Show the Interact prompt on the aimed ground powerup.
-    createInWorldText(localPlayer if supplyPowerUpPositionList.any(lambda x: distance(x, localPlayer.getEyePosition() + localPlayer.getFacingDirection() * distance(localPlayer.getEyePosition(), x)) < 0.5 and distance(localPlayer, x) <= 6) else null, "[{0}]".format(inputBindingString(Button.INTERACT)), offsetUpHalfConst + ((sorted(supplyPowerUpPositionList.filter(lambda x: distance(x, localPlayer.getEyePosition() + localPlayer.getFacingDirection() * distance(localPlayer.getEyePosition(), x)) < 0.5 and distance(localPlayer, x) <= 6), lambda x: angleBetweenVectors(localPlayer.getFacingDirection(), directionTowards(localPlayer.getEyePosition(), x))))[0]), 2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.GREEN)
+    createInWorldText(
+        localPlayer if supplyPowerUpPositionList.any(lambda x: isAimingAtNearbyItem(localPlayer, x)) else null,
+        "[{0}]".format(inputBindingString(Button.INTERACT)),
+        offsetUpHalfConst + sorted(
+            supplyPowerUpPositionList.filter(lambda x: isAimingAtNearbyItem(localPlayer, x)),
+            lambda x: angleBetweenVectors(localPlayer.getFacingDirection(), directionTowards(localPlayer.getEyePosition(), x))
+        )[0],
+        2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.GREEN
+    )
     
     # One HUD for all viewers. Text and colors follow each viewer's active item.
     hudText(

@@ -71,6 +71,18 @@ rule "GENERATE SUPPLY DROPS":
         loop()
 
 
+# Keep the range check ahead of the aim calculation for both prompts and Interact.
+macro isAimingAtNearbyItem(player, itemPosition):
+    (
+        distance(player, itemPosition) <= 6
+        and distance(itemPosition, player.getEyePosition() + player.getFacingDirection() * distance(player.getEyePosition(), itemPosition)) < 0.5
+    )
+
+
+macro isSupplyDropReady():
+    hasSupplyDropLanding and not isSupplyDropOpen and distance(supplyDropLandingPosition, supplyDropPosition) < 1
+
+
 rule "EFFECT/TEXT (GLOBAL)":
     @Condition isGameplayActive == true
     
@@ -84,10 +96,7 @@ rule "EFFECT/TEXT (GLOBAL)":
     createEffect(getPlayers(Team.1) if hasSupplyDropLanding else [], Effect.RING, Color.AQUA, supplyDropLandingPosition, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     # Check the crate state before filtering viewers by range and aim.
     createInWorldText(
-        getLivingPlayers(Team.1).filter(lambda player: (
-            distance(player, supplyDropLandingPosition) <= 6
-            and distance(supplyDropLandingPosition, player.getEyePosition() + player.getFacingDirection() * distance(player.getEyePosition(), supplyDropLandingPosition)) < 0.5
-        )) if hasSupplyDropLanding and distance(supplyDropLandingPosition, supplyDropPosition) < 1 and not isSupplyDropOpen else [],
+        getLivingPlayers(Team.1).filter(lambda player: isAimingAtNearbyItem(player, supplyDropLandingPosition)) if isSupplyDropReady() else [],
         "[{0}]".format(inputBindingString(Button.INTERACT)),
         supplyDropPosition + Vector.UP,
         2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.BLUE
@@ -99,7 +108,7 @@ rule "EFFECT/TEXT (GLOBAL)":
 
 
 macro canOpenSupplyDrop():
-    distance(supplyDropLandingPosition, eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * distance(eventPlayer.getEyePosition(), supplyDropLandingPosition)) < 0.5 and not isSupplyDropOpen and distance(eventPlayer, supplyDropLandingPosition) <= 6 and hasSupplyDropLanding and distance(supplyDropLandingPosition, supplyDropPosition) < 1
+    isSupplyDropReady() and isAimingAtNearbyItem(eventPlayer, supplyDropLandingPosition)
 
 
 macro openSupplyDrop():
