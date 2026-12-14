@@ -142,6 +142,14 @@ rule "WIN/LOSS CONDITIONS":
     getAllPlayers().enableGamemodeHud()
 
 
+rule "AUTO RESTART COMPLETED MATCH":
+    @Condition isMatchComplete() == true
+    @Condition createWorkshopSettingBool("General", "Auto Restart Match", DEFAULT_AUTO_RESTART_MATCH, 7) == true
+
+    wait(2.5, Wait.ABORT_WHEN_FALSE)
+    restartMatch()
+
+
 def nukeMap():
     @Name "nukeMap"
     
