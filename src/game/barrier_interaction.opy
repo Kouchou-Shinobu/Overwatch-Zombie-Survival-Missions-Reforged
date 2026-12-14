@@ -3,8 +3,7 @@
 
 macro canHandleBotBarrierContact():
     (
-        createWorkshopSettingBool("General", "Barrier Knockback - Disabling may reduce server load", DEFAULT_ZOMBIE_BARRIER_KNOCKBACK, 4)
-        and not (eventPlayer.isMissionBoss or eventPlayer.botIsAttached or eventPlayer.botIsThrottleOverridden)
+        not (eventPlayer.isMissionBoss or eventPlayer.botIsAttached or eventPlayer.botIsThrottleOverridden)
         # and not eventPlayer.botIsCrowdControlled
         # and not eventPlayer.hasStatus(Status.ROOTED)
         and magnitude(eventPlayer.getThrottle())

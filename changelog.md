@@ -9,6 +9,7 @@
 
 ### Changes
 
+- Barrier knockback is now always enabled. The Workshop Settings toggle has been removed.
 - The Control rotation previously included only Antarctic Peninsula (Morning), Oasis, and Samoa. It now uses the default Control map pool with four exclusions: Ilios, Lijiang Tower, Lijiang Tower Lunar New Year, and Nepal.
 - Watchpoint: Gibraltar returns to Escort, and Eichenwalde and Paraíso return to Hybrid. Busan Downtown Lunar New Year is disabled in Capture the Flag.
 - Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If no target is available, the hook can attach to a surface 5–45 m away under the crosshair. Hold Crouch until arrival to launch upward. All hero roles can roll it, and Plague Doctor and Vital Charge remain support-only random rolls.
