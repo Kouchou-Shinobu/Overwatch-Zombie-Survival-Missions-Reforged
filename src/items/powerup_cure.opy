@@ -1,5 +1,7 @@
 #!mainFile "../../main.opy"
 
+#!define CURE_BONUS_HP 100
+
 
 macro useCurePowerUp():
     playEffect(getAllPlayers(), DynamicEffect.GOOD_PICKUP_EFFECT, Color.GREEN, eventPlayer, 1)
@@ -11,5 +13,7 @@ macro useCurePowerUp():
     else:
         eventPlayer.infectionLevel -= 1.5
         smallMessage(eventPlayer, "Your resistance to infection increased!")
+    # Each use adds a separate pool that shrinks as it takes damage.
+    eventPlayer.addHealthPool(Health.NORMAL, CURE_BONUS_HP, false, false)
     eventPlayer.startHealingOverTime(eventPlayer, 5, 20)
     playPersonalBuffSound()

@@ -57,7 +57,7 @@ Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Je
 - **Take 35% less damage while using your ultimate.** Zombie bites can't add infection stacks or apply damage over time, and zombie attacks can't ignite you. Existing effects stay active.
 - Tanks deal **86%** of their base damage, and Damage heroes deal **94%**.
 - **Heroes’ built-in barriers** knock zombies back and take damage on contact only if the zombie can see its target through the barrier. Otherwise, the zombie ignores the barrier. Each knockback triggers a plasma shot that deals **75 damage** if it hits the barrier. Zombies can also shoot or melee barriers. Plasma bursts can hurt players. Fast zombies and objective bosses can slip through.
-- **Cure+ combines Cure and Vaccine.** It clears active infection. If you're uninfected, it grants **1.5 levels of protection** against future bites.
+- **Cure++ combines Cure and Vaccine.** It clears active infection. If you're uninfected, it grants **1.5 levels of protection** against future bites. Each use adds **100 temporary HP** that stack and are depleted by damage.
 - **Bounce Pad** has been removed from the power-up pool.
 - **Super Nano** increases damage dealt to zombies by **75%** for **20 seconds**. In the original **ZSMM (786TW)**, the damage bonus is **100%**. Activating Super Nano again refreshes the duration.
 - The default zombie count increased from **6 to 7**.

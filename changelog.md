@@ -24,6 +24,7 @@
 
 ### Balance
 
+- Cure++ grants 100 temporary HP per use. The bonus stacks and is depleted by damage.
 - Objective bosses and the Zombie Egg take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary and in Insanity or Pandora's Box. The reduction is set when they spawn and stays fixed if survivors join or leave.
 - The Zombie Egg has 5,000 more HP.
 - Grapnel Launcher now pulls at 37.5 m/s, down from 50 m/s.

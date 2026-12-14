@@ -193,7 +193,7 @@ macro powerUpAssignmentMacro():
     if isStandardPowerUpId(groundPowerUpItemId):
         groundPowerUpVisualPosition = supplyPowerUpPositionList[len(supplyPowerUpEffectIdList)]
         createEffect(getAllPlayers(), Effect.ORB, powerUpColorListConst[groundPowerUpItemId], groundPowerUpVisualPosition, 1, EffectReeval.VISIBILITY)
-        createInWorldText(getAllPlayers(), [" ", "Cure+", "Revive", "Force Field", "No Cooldowns", "Air Strike", "Beacon of Healing", "Sentry Turret", "Cloaking Device", "Super Nano", "Ultimate Charger", "Stun"][groundPowerUpItemId], groundPowerUpVisualPosition, 1, Clip.SURFACES, WorldTextReeval.VISIBILITY)
+        createInWorldText(getAllPlayers(), [" ", "Cure++", "Revive", "Force Field", "No Cooldowns", "Air Strike", "Beacon of Healing", "Sentry Turret", "Cloaking Device", "Super Nano", "Ultimate Charger", "Stun"][groundPowerUpItemId], groundPowerUpVisualPosition, 1, Clip.SURFACES, WorldTextReeval.VISIBILITY)
 
 
 rule "POWER UP EFFECT/TEXT MANAGEMENT":
@@ -236,7 +236,7 @@ rule "EFFECT/TEXT (PERMANENT)":
         localPlayer if localPlayer.getTeam() == Team.1 and localPlayer.isAlive() and isStandardPowerUpId(localPlayer.powerUpItemId) else null,
         [
             " ",
-            "Cure+",
+            "Cure++",
             "REVIVE",
             "Force Field",
             "No Cooldowns",
@@ -254,7 +254,7 @@ rule "EFFECT/TEXT (PERMANENT)":
             inputBindingString(Button.INTERACT),
             [
                 " ",
-                "to stop dmg over time and cure infection or vaccinate",
+                f"to stop dmg over time, cure or vaccinate, and gain {CURE_BONUS_HP} temp HP",
                 "to revive them",
                 "to place a force field",
                 "to get fast cooldowns",
