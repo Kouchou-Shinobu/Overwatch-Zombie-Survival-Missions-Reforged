@@ -11,9 +11,6 @@ def playAugmentPushRing():
 #!include "augment_laser_barricade.opy"
 #!include "augment_hitchhiker.opy"
 
-macro augmentMovementBlocked = eventPlayer.isAttached or eventPlayer.hasStatus(Status.ROOTED) or eventPlayer.isCrowdControlled
-
-
 rule "PLAYER MENU CONTROLS (INTERACT, AUGMENT SELECTION)":
     @Event eachPlayer
     @Team 1
@@ -39,9 +36,6 @@ rule "CROUCH + INTERACT (LASER BARRICADE)":
 #!include "augment_kevlar.opy"
 
 
-#!include "augment_grapnel_launcher.opy"
-
-
 rule "DOUBLE TAP JUMP (DASH / HIGHRISE)":
     @Event eachPlayer
     @Team 1
@@ -57,7 +51,7 @@ rule "DOUBLE TAP JUMP (DASH / HIGHRISE)":
     if not ruleCondition:
         return
 
-    if not augmentMovementBlocked:
+    if not survivorMovementBlocked:
         if eventPlayer.augmentId == Augment.DASH:
             useDashAirActionMacro()
         else:
@@ -76,8 +70,6 @@ rule "CROUCH + JUMP (AUGMENTS)":
 
     if eventPlayer.augmentId == Augment.TELEKINESIS:
         useTelekinesisPushMacro()
-    elif eventPlayer.augmentId == Augment.GRAPNEL_LAUNCHER and not augmentMovementBlocked:
-        useGrapnelLauncherMacro()
     elif eventPlayer.augmentId == Augment.HITCHHIKER:
         toggleHitchhikerAttachment()
 

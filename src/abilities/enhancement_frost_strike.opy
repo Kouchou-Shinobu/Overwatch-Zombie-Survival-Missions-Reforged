@@ -21,7 +21,7 @@ macro useFrostStrike():
     # Capture the audience for the static beam and both immediate effects before damage.
     #!define frostStrikeAudience tmp2
     frostStrikeAudience = getAllPlayers()
-    createBeam(frostStrikeAudience, Beam.GOOD, augmentGrapnelCenter(eventPlayer), augmentGrapnelCenter(frostStrikeTarget), Color.SKY_BLUE, EffectReeval.NONE)
+    createBeam(frostStrikeAudience, Beam.GOOD, playerBodyCenter(eventPlayer), playerBodyCenter(frostStrikeTarget), Color.SKY_BLUE, EffectReeval.NONE)
     eventPlayer.enhancementAttackBeamEntity = getLastCreatedEntity()
     playEffect(frostStrikeAudience, DynamicEffect.RING_EXPLOSION, Color.YELLOW, frostStrikeTarget, FROST_STRIKE_WAVE_RADIUS)
     # Play the cue near the caster so a distant target does not muffle it.

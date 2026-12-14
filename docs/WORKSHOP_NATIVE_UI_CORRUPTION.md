@@ -214,7 +214,6 @@ Event/Team/Hero остаются прежними. Native event запускае
 | enhancements.opy | `ENHANCEMENT ATTACK BEAM DISCONNECT CLEANUP` | Event guard |
 | enhancement_engineer.opy | `ENGINEER BEAM DISCONNECT CLEANUP` | Event guard |
 | enhancement_engineer.opy | `ENGINEER SCRAP ARMOR DEPLETION` | Event guard |
-| [augment_grapnel_launcher.opy](../src/abilities/augment_grapnel_launcher.opy) | `GRAPNEL LAUNCHER DISCONNECT CLEANUP` | Event guard |
 | [player_events.opy](../src/abilities/player_events.opy) | `PLAYER PICKS UP HEALTH PACK` | Event guard |
 
 `KEVLAR RANGED DAMAGE COMPENSATION` и `BRIGITTE SHIELD BASH STUN` оставлены с исходными Conditions. Не следует считать все event guards или все phase/ID пары обязательным архитектурным правилом для всего проекта.

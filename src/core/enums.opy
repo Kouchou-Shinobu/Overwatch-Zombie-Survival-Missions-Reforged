@@ -48,8 +48,9 @@ enum Enhancement:
     FROST_STRIKE = 9,
     ENGINEER = 10,
     AUSPEX_SCAN = 11,
-    PLAGUE_DOCTOR = 12,
-    VITAL_CHARGE = 13,
+    GRAPNEL_LAUNCHER = 12,
+    PLAGUE_DOCTOR = 13,
+    VITAL_CHARGE = 14,
 
 # Wrestler holds until Knocked Down ends; manual throws request release.
 enum WrestlerCarryState:
@@ -73,11 +74,10 @@ enum Augment:
     HIGHRISE = 3,
     TELEKINESIS = 4,
     AMMO_PACK = 5,
-    GRAPNEL_LAUNCHER = 6,
-    LASER_BARRICADE = 7,
-    SCAVENGER = 8,
-    SURVIVALIST = 9,
-    HITCHHIKER = 10,
+    LASER_BARRICADE = 6,
+    SCAVENGER = 7,
+    SURVIVALIST = 8,
+    HITCHHIKER = 9,
 
 # Objective IDs also index objectiveTypeVoteList and identify entries in objectiveTypeList.
 # Biomorphing and Survivor Rescue are only selectable through the mixed pool.
@@ -164,7 +164,6 @@ enum AugmentIcon:
     HIGHRISE = iconString(Icon.ARROW_UP),
     TELEKINESIS = abilityIconString(Hero.DOOMFIST, Button.SECONDARY_FIRE),
     AMMO_PACK = "<TX C0000000004F73A>",
-    GRAPNEL_LAUNCHER = iconString(Icon.DIZZY),
     LASER_BARRICADE = iconString(Icon.DIAMOND),
     SCAVENGER = iconString(Icon.RECYCLE),
     SURVIVALIST = iconString(Icon.ASTERISK),
@@ -183,5 +182,6 @@ enum EnhancementIcon:
     WRESTLER = iconString(Icon.TRASHCAN),
     FROST_STRIKE = iconString(Icon.BOLT),
     ENGINEER = "<TX C0000000005FA7F>",
+    GRAPNEL_LAUNCHER = iconString(Icon.DIZZY),
     PLAGUE_DOCTOR = iconString(Icon.PLUS),
     VITAL_CHARGE = iconString(Icon.MOON),

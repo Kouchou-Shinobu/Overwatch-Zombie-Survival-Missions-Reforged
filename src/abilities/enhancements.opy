@@ -35,12 +35,13 @@ rule "ENHANCEMENT ATTACK BEAM DISCONNECT CLEANUP":
     @Team 1
 
     # Event eligibility stays synchronous; WORKSHOP_NATIVE_UI_CORRUPTION.md.
-    if eventPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.FROST_STRIKE, Enhancement.AUSPEX_SCAN] and eventPlayer.enhancementAttackBeamEntity:
+    if eventPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.FROST_STRIKE, Enhancement.AUSPEX_SCAN, Enhancement.GRAPNEL_LAUNCHER] and eventPlayer.enhancementAttackBeamEntity:
         destroyEffect(eventPlayer.enhancementAttackBeamEntity)
 
 #!include "enhancement_wrestler.opy"
 #!include "enhancement_engineer.opy"
 #!include "enhancement_auspex_scan.opy"
+#!include "enhancement_grapnel_launcher.opy"
 
 rule "ENHANCEMENT DOUBLE CROUCH":
     @Event eachPlayer
@@ -61,6 +62,8 @@ rule "ENHANCEMENT DOUBLE CROUCH":
         transferEngineerArmor()
     elif eventPlayer.enhancementId == Enhancement.AUSPEX_SCAN:
         useAuspexScan()
+    elif eventPlayer.enhancementId == Enhancement.GRAPNEL_LAUNCHER:
+        useGrapnelLauncher()
     elif eventPlayer.enhancementId == Enhancement.VITAL_CHARGE:
         armVitalCharge()
     elif eventPlayer.enhancementId == Enhancement.ZOMBIE_HYBRID:
@@ -79,7 +82,7 @@ macro initializePlayerEnhancement():
         # Hybrid/Bulking Season are tank-only and Plague Doctor/Vital Charge are support-only.
         eventPlayer.enhancementId = random.randint(
             Enhancement.ZOMBIE_HYBRID if eventPlayer.getHero() in getTankHeroes() else Enhancement.BRAIN_KILLER,
-            Enhancement.VITAL_CHARGE if eventPlayer.getHero() in getSupportHeroes() else Enhancement.AUSPEX_SCAN
+            Enhancement.VITAL_CHARGE if eventPlayer.getHero() in getSupportHeroes() else Enhancement.GRAPNEL_LAUNCHER
         )
     #Zombie Hybrid
     if eventPlayer.enhancementId == Enhancement.ZOMBIE_HYBRID:

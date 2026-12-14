@@ -65,10 +65,10 @@ const numbers = [
   },
 ];
 
-// Augment IDs index the first eleven colors directly.
+// Augment IDs index the first ten colors directly.
 const sharedColorPalette = [
   "AQUA", "LIGHT_GRAY", "YELLOW", "SKY_BLUE", "ORANGE", "WHITE",
-  "TURQUOISE", "BLUE", "LIME_GREEN", "RED", "PURPLE", "GREEN", "GRAY", "ROSE", null,
+  "BLUE", "LIME_GREEN", "RED", "PURPLE", "TURQUOISE", "GREEN", "GRAY", "ROSE", null, "LIGHT_PURPLE",
 ];
 
 // Rows follow item ID or the raw menu selection ID. Keep the gaps in Objective.
@@ -76,7 +76,7 @@ const colorPalettes = {
   POWERUP: [null, "GREEN", "YELLOW", "BLUE", "RED", "ORANGE", "YELLOW", "ORANGE", "BLUE", "RED", "RED", "WHITE"],
   ZOMBIE_MENU: ["AQUA", "ORANGE", "YELLOW", "RED", "PURPLE", "LIME_GREEN", "BLUE", "GRAY"],
   OBJECTIVE_MENU: ["AQUA", "ORANGE", "RED", null, null, "RED", "LIME_GREEN", "TURQUOISE", null, "PURPLE"],
-  ENHANCEMENT_MENU: ["AQUA", "GRAY", "LIME_GREEN", "RED", "ORANGE", "GRAY", "WHITE", "BLUE", "YELLOW", "SKY_BLUE", "ROSE", "SKY_BLUE", "GREEN", "TURQUOISE"],
+  ENHANCEMENT_MENU: ["AQUA", "GRAY", "LIME_GREEN", "RED", "ORANGE", "LIGHT_GRAY", "WHITE", "BLUE", "YELLOW", "SKY_BLUE", "ROSE", "SKY_BLUE", "LIGHT_PURPLE", "GREEN", "TURQUOISE"],
   CHALLENGE_TITLE: ["AQUA", "YELLOW", "LIME_GREEN", "ORANGE", "TURQUOISE", "PURPLE"],
 };
 

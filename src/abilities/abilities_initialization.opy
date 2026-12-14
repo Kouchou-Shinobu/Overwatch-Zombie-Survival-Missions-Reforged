@@ -8,7 +8,7 @@
 
 rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
     @Condition isGameplayActive == true
-    # One table-driven call replaces the thirteen per-enhancement HUD cases; the
+    # One table-driven call replaces the per-enhancement HUD cases; the
     # subtitle and color entries hold the same conditional expressions, which
     # reevaluate per viewer exactly as the previous per-player calls did.
     hudText(
@@ -29,6 +29,7 @@ rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
             f"Frost Strike: {ceil(localPlayer.enhancementFrostStrikeReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementFrostStrikeReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: Frost Strike",
             f"Scrap: {floor(localPlayer.enhancementScrap)}/{ENGINEER_SCRAP_MAX} | 2x [{inputBindingString(Button.CROUCH)}]: +{ENGINEER_ARMOR_STACK} armor ({ENGINEER_ARMOR_ALLY_COST} ally/{ENGINEER_ARMOR_SELF_COST} self) | Hold [{inputBindingString(Button.MELEE)}]: turret ({ENGINEER_TURRET_COST})",
             f"Scan: {ceil(localPlayer.enhancementAuspexReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementAuspexReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: scan",
+            f"Grapple: {ceil(localPlayer.enhancementGrapnelReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementGrapnelReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: grapple | {GRAPNEL_RANGE}m max",
             f"Infection removed: {round(localPlayer.enhancementPlagueCureTotal)}",
             "{0} | {1}".format(f"Energy: {floor(localPlayer.vitalChargeEnergy)}", f"Armed: +{floor(localPlayer.vitalChargeArmedDamage)} dmg/hit" if localPlayer.vitalChargeArmedDamage else f"2x [{inputBindingString(Button.CROUCH)}]: arm")
         ][localPlayer.enhancementId]),
@@ -49,9 +50,10 @@ rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
             # when scrap also covers a turret. Keep thresholds tied to costs.
             Color.WHITE if localPlayer.enhancementScrap < ENGINEER_ARMOR_ALLY_COST else Color.SKY_BLUE if localPlayer.enhancementScrap < ENGINEER_TURRET_COST else Color.GREEN,
             null, # Auspex uses the Frost Strike color because they share a deadline slot.
+            null, # Grapnel also uses that deadline slot.
             Color.WHITE,
             Color.YELLOW if localPlayer.vitalChargeArmedDamage else Color.GREEN if localPlayer.vitalChargeEnergy >= VITAL_CHARGE_MAX_CHARGE else Color.SKY_BLUE if localPlayer.vitalChargeEnergy >= 50 else Color.WHITE
-        ][Enhancement.FROST_STRIKE if localPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.AUSPEX_SCAN] else localPlayer.enhancementId],
+        ][Enhancement.FROST_STRIKE if localPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.AUSPEX_SCAN, Enhancement.GRAPNEL_LAUNCHER] else localPlayer.enhancementId],
         HudReeval.VISIBILITY_STRING_AND_COLOR
     )
 
@@ -70,7 +72,6 @@ rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
             (f"Launch: {ceil(localPlayer.augmentMovementReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.augmentMovementReadyAt else f"2x [{inputBindingString(Button.JUMP)}]: launch"),
             f"Extended melee reach | [{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.JUMP)}]: push forward",
             f"{AMMO_PACK_CAPACITY_MULTIPLIER}x magazine | Reload or ult to refill",
-            f"[{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.JUMP)}]: grapple | {AUGMENT_GRAPNEL_MIN_RANGE}-{AUGMENT_GRAPNEL_RANGE}m",
             "{0}{1}{2}".format(
                 f"Hold [{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.INTERACT)}]: aim; release [{inputBindingString(Button.INTERACT)}]: place | " if not localPlayer.augmentBarrierPlacementCooldown else "",
                 f"{ceil(localPlayer.augmentBarrierHealth)} HP | " if localPlayer.augmentBarrierHealth else "",
@@ -81,20 +82,19 @@ rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
             f"[{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.JUMP)}]: {'detach' if localPlayer.hitchhikerAttached else 'attach near ally'}",
         ][localPlayer.augmentId],
             (f" | {ceil(localPlayer.augmentMovementReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.augmentMovementReadyAt else f" | {iconString(Icon.CHECKMARK)}")
-            if localPlayer.augmentId in [Augment.TELEKINESIS, Augment.GRAPNEL_LAUNCHER] else "",
+            if localPlayer.augmentId == Augment.TELEKINESIS else "",
             leftHudPaddingConst
         ),
         AUGMENT_NAMES[localPlayer.augmentId],
         HudPosition.LEFT, 98, Color.WHITE, Color.WHITE,
         (Color.RED if getTotalTimeElapsed() < localPlayer.augmentMovementReadyAt else Color.GREEN)
-        if localPlayer.augmentId in [Augment.HIGHRISE, Augment.TELEKINESIS, Augment.GRAPNEL_LAUNCHER] else [
+        if localPlayer.augmentId in [Augment.HIGHRISE, Augment.TELEKINESIS] else [
             Color.WHITE,
             Color.WHITE,
             [Color.RED, Color.SKY_BLUE, Color.GREEN][localPlayer.augmentDashCharges],
             null,
             null,
             Color.WHITE,
-            null,
             Color.RED if localPlayer.augmentBarrierPlacementCooldown else Color.GREEN,
             [Color.WHITE, Color.SKY_BLUE, Color.GREEN][len(localPlayer.augmentScavengerBackpack)],
             Color.WHITE,

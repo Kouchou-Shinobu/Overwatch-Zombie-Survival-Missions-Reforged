@@ -8,8 +8,8 @@
 
 #!define healthpacksCureNormally (difficultySetting < Difficulty.EXPERT or getMatchTime() > matchEndTime)
 
-# Shared Grapnel/Wrestler targeting geometry. Vector addition uses the player's feet.
-#!define augmentGrapnelCenter(player) ((player + player.getEyePosition()) * 0.5)
+# Shared targeting geometry. Vector addition uses the player's feet.
+#!define playerBodyCenter(player) ((player + player.getEyePosition()) * 0.5)
 # Native offensive + defensive assist count for Vital Charge's earned-energy formula.
 #!define earnedAssists(player) (player.getStatistic(Stat.OFFENSIVE_ASSISTS) + player.getStatistic(Stat.DEFENSIVE_ASSISTS))
 
@@ -59,20 +59,20 @@ globalvar hasSupplyDropLanding  # Mirrors the landing position sentinel. Both wr
 #!define enhancementHitDamage tmp2
 #!define enhancementHitVictim tmp3
 
-# Synchronous ring center. Grapnel reuses its tmp2 arrival anchor.
+# Synchronous push ring center, consumed before callers reuse tmp2.
 #!define augmentPushRingCenter tmp2
 
 # Synchronous selectPullAimTarget contract: tmp1 inputs PullAimMode;
 # tmp0 returns the selected player (or Null), tmp2/tmp3 are clobbered.
-# tmp1 becomes the eye position only after mode-dependent filtering finishes.
+# tmp1 becomes the body origin after mode-dependent filtering. tmp3 holds the eye position.
 # The helper has no waits or nested calls. Consume/copy the result before waits;
 # reevaluated visuals must use persistent storage or snapshot the result.
 #!define pullAimCandidates tmp0
 #!define pullAimTarget tmp0
 #!define pullAimMode tmp1
 #!define pullAimRange tmp2
-#!define pullAimEyePosition tmp1
-#!define pullAimOrigin tmp3
+#!define pullAimEyePosition tmp3
+#!define pullAimOrigin tmp1
 
 # Phase-owned storage, NOT scratch: values may survive waits and reevaluation.
 # START GAME removes all pregame HUD/world text before mission generation can resume.
@@ -311,7 +311,7 @@ playervar augmentState0
 #!define augmentScavengerBackpack augmentState0
 # Laser Barricade placement facing direction; persists for collision checks.
 #!define augmentBarrierFacing augmentState0
-# HIGHRISE / Grapnel Launcher next allowed activation time; persists across landing and death, read by the HUD.
+# Highrise and Telekinesis next allowed activation time, read by the HUD.
 #!define augmentMovementReadyAt augmentState0
 # Telekinesis: next allowed Melee-button push; persists across death/hero changes.
 # Only a press with eligible targets writes it; the augment HUD reads it live.
@@ -352,10 +352,6 @@ playervar augmentState2
 # Dash's current charges; refilled by the recharge rule, spent only in the dash
 # action. Reset to full on augment initialization (each non-hero-switch spawn).
 #!define augmentDashCharges augmentState2
-# Grapnel Launcher owns the target and launch hero across waits. The beam reads
-# the target live until cleanup destroys the beam and clears these slots.
-#!define augmentGrapnelTarget augmentState1
-#!define augmentGrapnelLaunchHero augmentState2
 
 playervar augmentState3
 # Team 2 Wrestler: throw damage credit retained across the 0.75s wait.
@@ -466,6 +462,8 @@ playervar isAttached  # Actor is attached to a host; zombie attachment and Team 
 #!define botIsAttached isAttached
 # Hitchhiker passenger is attached; shared Team 1 carrier queries use isAttached.
 #!define hitchhikerAttached isAttached
+
+macro survivorMovementBlocked = eventPlayer.isAttached or eventPlayer.hasStatus(Status.ROOTED) or eventPlayer.isCrowdControlled
 
 playervar candidateTargetList  # Boss target-visibility snapshot, Rescue leader candidates or barricade collision targets; downed-player cleanup removes invalid candidates.
 # Final selectTarget candidate snapshot, retained for reevaluated boss-distance-text visibility; cleared on bot death/boss initialization.
@@ -699,6 +697,8 @@ playervar actorTeamSlot22  # Boss gas positions on Team 2 or enhancement state o
 #!define enhancementFrostStrikeReadyAt actorTeamSlot22
 # Auspex: absolute cooldown deadline with the same lifetime as Frost Strike.
 #!define enhancementAuspexReadyAt actorTeamSlot22
+# Grapnel Launcher: absolute cooldown deadline, independent of Augment cooldowns.
+#!define enhancementGrapnelReadyAt actorTeamSlot22
 # Born to Battle unspent ability resets (0-2, including partial progress); retained through ability waits and reevaluated by its HUD.
 #!define enhancementBattleResetCharges actorTeamSlot22
 # Placed Charge Battery position; zero clears it.
@@ -734,13 +734,15 @@ playervar actorTeamSlot23  # Team 2: botGasRadiusList; Team 1: enhancementStateS
 # Engineer's transfer beam entity; null after BEAM FADE, death and
 # disconnect cleanup. Beam state re-cleans on every non-hero-switch spawn.
 #!define enhancementScrapBeamEntity actorTeamSlot23
+# Grapnel Launcher: caster's hero at launch, retained through movement waits.
+#!define enhancementGrapnelLaunchHero actorTeamSlot23
 
 playervar actorTeamSlot24  # Team 2: botSpawnWaypoint; Team 1: enhancementStateSlot3. Receivers, not rule teams, own the storage.
 # Movement waypoint associated with the accepted zombie spawn point.
 #!define botSpawnWaypoint actorTeamSlot24
-# Wrestler / Frost Strike / Auspex: short-lived attack beam handle, retained through the
+# Wrestler / Frost Strike / Auspex / Grapnel: attack beam handle, retained through the
 # unconditional cleanup wait; departure cleanup also destroys it. No spawn reset.
-# Beam endpoints are snapshots, so the global target scratch is never captured.
+# Grapnel reevaluates its endpoint from its player-owned target; other beams snapshot both ends.
 #!define enhancementAttackBeamEntity actorTeamSlot24
 # Vital Charge: absolute burst deadline; zero means armed but waiting for its first hit.
 # Set once by the first hit, read by later hits, cleared with the charge on expiry/death.
@@ -767,6 +769,8 @@ playervar actorTeamSlot25  # Team 1: enhancementStateSlot4. Receivers, not rule 
 # Engineer beam deadline; refreshed on every armor transfer and read live
 # by BEAM FADE. No other Engineer use of this slot.
 #!define enhancementScrapBeamDeadline actorTeamSlot25
+# Grapnel Launcher: target retained across movement waits and read by the live beam until cleanup.
+#!define enhancementGrapnelTarget actorTeamSlot25
 
 playervar actorTeamSlot26  # Teleport permission on Team 2 or first barrier corner on Team 1.
 # Zombie initialization has enabled teleport processing.
@@ -881,8 +885,6 @@ playervar isActiveMiniboss  # Set with miniBossList; cleared when that actor lea
 playervar barrierPushThrottle  # Contact-loop scratch. Written and consumed before any wait.
 
 playervar isBarricadeAiming  # Laser Barricade placement owns the aim latch through release, death or cancellation.
-
-playervar grapnelBeamEntity  # Grapnel beam remains owned by the player until cleanup.
 
 # Scratch for synchronous vote counting and tie resolution.
 globalvar modeVoteMargin
