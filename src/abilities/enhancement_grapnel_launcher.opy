@@ -45,7 +45,7 @@ macro useGrapnelLauncher():
         grapnelSurfaceDistance = distance(pullAimEyePosition, grapnelSurfaceHit)
         if grapnelSurfaceDistance < GRAPNEL_SURFACE_MIN_RANGE or grapnelSurfaceDistance > GRAPNEL_RANGE:
             return
-        # Stop just short of the geometry so the pull's LOS check can see its anchor.
+        # Place the anchor just short of the geometry.
         eventPlayer.enhancementGrapnelSurface = grapnelSurfaceHit - 0.2 * grapnelSurfaceDirection
 
     eventPlayer.enhancementGrapnelReadyAt = getTotalTimeElapsed() + GRAPNEL_COOLDOWN
@@ -57,7 +57,11 @@ macro useGrapnelLauncher():
     # Keep world/player collisions and attack inputs intact. Only an active pull
     # updates movement; every exit reaches cleanup.
     # Teams are fixed for the match, so the locked target's team cannot change.
-    while isGameplayActive and getTotalTimeElapsed() < eventPlayer.enhancementGrapnelReadyAt - (GRAPNEL_COOLDOWN - GRAPNEL_TIMEOUT):
+    while (
+        isGameplayActive
+        and not eventPlayer.isHoldingButton(Button.JUMP)
+        and getTotalTimeElapsed() < eventPlayer.enhancementGrapnelReadyAt - (GRAPNEL_COOLDOWN - GRAPNEL_TIMEOUT)
+    ):
         checkGrapnelCaster()
         # The target slot remains owned by this pull across its waits.
         #!define currentGrapnelTarget tmp0
@@ -72,19 +76,20 @@ macro useGrapnelLauncher():
         #!define grapnelPullAnchor tmp2
         grapnelPullOrigin = playerBodyCenter(eventPlayer)
         grapnelPullAnchor = grapnelAnchorPosition(eventPlayer, currentGrapnelTarget)
-        if not isInLoS(grapnelPullOrigin, grapnelPullAnchor):
-            break
         if distance(grapnelPullOrigin, grapnelPullAnchor) <= 1.5 * eventPlayer.sizeScale + (0.5 * currentGrapnelTarget.sizeScale if currentGrapnelTarget else 0):
             # Keep the launch speed through the wave and cleanup, without a wait.
             #!define grapnelExitUpSpeed tmp3
             grapnelExitUpSpeed = GRAPNEL_JUMP_IMPULSE if eventPlayer.isHoldingButton(Button.CROUCH) else 0
             goto grapnelCleanup
+        # Give the first impulse time to take effect. Check arrival before treating low speed as a stall.
+        if getTotalTimeElapsed() >= eventPlayer.enhancementGrapnelReadyAt - (GRAPNEL_COOLDOWN - GRAPNEL_UPDATE_INTERVAL) and eventPlayer.getSpeed() < GRAPNEL_MIN_PULL_SPEED:
+            break
         # Synchronous scratch: correct current velocity to the desired velocity,
         # with one corrective impulse per pull update. Consumed before wait.
         #!define grapnelVelocityDelta tmp0
         grapnelVelocityDelta = directionTowards(grapnelPullOrigin, grapnelPullAnchor) * GRAPNEL_SPEED - eventPlayer.getVelocity()
         applyVelocityImpulse()
-        wait(0.05, Wait.IGNORE_CONDITION)
+        wait(GRAPNEL_UPDATE_INTERVAL, Wait.IGNORE_CONDITION)
     grapnelExitUpSpeed = 0
     grapnelCleanup:
     clearEnhancementAttackBeam()

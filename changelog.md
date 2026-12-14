@@ -13,10 +13,12 @@
 - The Control rotation previously included only Antarctic Peninsula (Morning), Oasis, and Samoa. It now uses the default Control map pool with four exclusions: Ilios, Lijiang Tower, Lijiang Tower Lunar New Year, and Nepal.
 - Watchpoint: Gibraltar returns to Escort, and Eichenwalde and Paraíso return to Hybrid. Busan Downtown Lunar New Year is disabled in Capture the Flag.
 - Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If no target is available, the hook can attach to a surface 5–45 m away under the crosshair. Hold Crouch until arrival to launch upward. All hero roles can roll it, and Plague Doctor and Vital Charge remain support-only random rolls.
+- Press Jump to cancel a Grapnel Launcher pull early.
 - Bolt Strike was removed from the Enhancement menu and the random selection pool.
 
 ### Fixes
 
+- Grapnel Launcher keeps pulling if the target passes out of sight after launch. After the first impulse, falling below 3 m/s ends the pull early.
 - Zombie Sombra retries a blocked Translocator throw about once per second instead of four times per second. Breaking line of sight can give survivors a little more time before her next throw.
 - Ammo Pack gives Hudson 20 rounds after reloading or activating Lights Out.
 
@@ -24,6 +26,7 @@
 
 - Objective bosses and the Zombie Egg take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary and in Insanity or Pandora's Box. The reduction is set when they spawn and stays fixed if survivors join or leave.
 - The Zombie Egg has 5,000 more HP.
+- Grapnel Launcher now pulls at 37.5 m/s, down from 50 m/s.
 - Grapnel Launcher can now grapple targets closer than 7 m. When the pull ends, its wave deals 120 damage and knocks down all zombies it hits for 2 seconds, including the grapple target and objective boss. The wave pushes susceptible zombies, including the grapple target, and objective bosses are immune to the push. Hold Crouch at arrival to launch upward at 15 m/s. The cooldown is now 16 seconds, up from 12.
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
 - Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
