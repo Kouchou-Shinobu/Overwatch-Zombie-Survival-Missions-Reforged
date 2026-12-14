@@ -5,6 +5,7 @@
 ### Changes
 
 - Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If no target is available, the hook can attach to a surface 5–45 m away under the crosshair. Hold Crouch until arrival to launch upward. All hero roles can roll it, and Plague Doctor and Vital Charge remain support-only random rolls.
+- Bolt Strike was removed from the Enhancement menu and the random selection pool.
 
 ### Fixes
 
@@ -14,7 +15,6 @@
 ### Balance
 
 - Grapnel Launcher can now grapple targets closer than 7 m. When the pull ends, its wave deals 120 damage and knocks down all zombies it hits for 2 seconds, including the grapple target and objective boss. The wave pushes susceptible zombies, including the grapple target, and objective bosses are immune to the push. Hold Crouch at arrival to launch upward at 15 m/s. The cooldown is now 16 seconds, up from 12.
-- Frost Strike (formerly Bolt Strike) now freezes zombies it hits for 2 seconds, or 1 second for the objective boss. Its cooldown is now 16 seconds, down from 17.
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
 - Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
 
@@ -87,7 +87,7 @@
 
 #### Buffs
 
-- Frost Strike's cooldown is now 17 seconds, down from 20.
+- Bolt Strike's cooldown is now 17 seconds, down from 20.
 - Touching a charged Charge Battery now grants 17% ultimate charge, up from 15%.
 - Telekinesis fires forward even with no targets, pushes minibosses and bosses, reaches 25 m (up from 20 m), and deals 40 damage per target (up from 35).
 - The wave from Wrestler's throw deals 40 damage per target, up from 35.

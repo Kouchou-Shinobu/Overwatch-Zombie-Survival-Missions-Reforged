@@ -26,7 +26,6 @@ rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
             f"Place: {ceil(localPlayer.enhancementBatteryPlacementCooldown)}s CD" if localPlayer.enhancementBatteryPlacementCooldown else f"Hold [{inputBindingString(Button.MELEE)}]: aim | Release: place",
             "Attacking" if localPlayer.enhancementIsPupBeamActive else "Drone idle",
             "{1} | {0}".format(f"Pull: {ceil(localPlayer.enhancementPullReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementPullReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: pull", f"[{inputBindingString(Button.INTERACT)}]: {'throw' if localPlayer.enhancementCarryState else 'grab'}"),
-            f"Frost Strike: {ceil(localPlayer.enhancementFrostStrikeReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementFrostStrikeReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: Frost Strike",
             f"Scrap: {floor(localPlayer.enhancementScrap)}/{ENGINEER_SCRAP_MAX} | 2x [{inputBindingString(Button.CROUCH)}]: +{ENGINEER_ARMOR_STACK} armor ({ENGINEER_ARMOR_ALLY_COST} ally/{ENGINEER_ARMOR_SELF_COST} self) | Hold [{inputBindingString(Button.MELEE)}]: turret ({ENGINEER_TURRET_COST})",
             f"Scan: {ceil(localPlayer.enhancementAuspexReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementAuspexReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: scan",
             f"Grapple: {ceil(localPlayer.enhancementGrapnelReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < localPlayer.enhancementGrapnelReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: grapple",
@@ -44,16 +43,15 @@ rule "ENHANCEMENT HUD and AUGMENT HUD (PERMANENT TABLES)":
             [Color.WHITE, Color.SKY_BLUE, Color.GREEN][floor(localPlayer.enhancementBattleResetCharges)],
             Color.RED if localPlayer.enhancementBatteryPlacementCooldown else Color.GREEN,
             Color.RED if localPlayer.enhancementIsPupBeamActive else Color.WHITE,
-            null, # Wrestler shares the cooldown slot with Frost Strike and Auspex.
-            Color.RED if getTotalTimeElapsed() < localPlayer.enhancementFrostStrikeReadyAt else Color.GREEN,
+            Color.RED if getTotalTimeElapsed() < localPlayer.enhancementPullReadyAt else Color.GREEN,
             # White below ally armor cost; sky blue when ally armor is affordable; green
             # when scrap also covers a turret. Keep thresholds tied to costs.
             Color.WHITE if localPlayer.enhancementScrap < ENGINEER_ARMOR_ALLY_COST else Color.SKY_BLUE if localPlayer.enhancementScrap < ENGINEER_TURRET_COST else Color.GREEN,
-            null, # Auspex uses the Frost Strike color because they share a deadline slot.
+            null, # Auspex shares Wrestler's cooldown slot and HUD color.
             null, # Grapnel also uses that deadline slot.
             Color.WHITE,
             Color.YELLOW if localPlayer.vitalChargeArmedDamage else Color.GREEN if localPlayer.vitalChargeEnergy >= VITAL_CHARGE_MAX_CHARGE else Color.SKY_BLUE if localPlayer.vitalChargeEnergy >= 50 else Color.WHITE
-        ][Enhancement.FROST_STRIKE if localPlayer.enhancementId in [Enhancement.WRESTLER, Enhancement.AUSPEX_SCAN, Enhancement.GRAPNEL_LAUNCHER] else localPlayer.enhancementId],
+        ][Enhancement.WRESTLER if localPlayer.enhancementId in [Enhancement.AUSPEX_SCAN, Enhancement.GRAPNEL_LAUNCHER] else localPlayer.enhancementId],
         HudReeval.VISIBILITY_STRING_AND_COLOR
     )
 

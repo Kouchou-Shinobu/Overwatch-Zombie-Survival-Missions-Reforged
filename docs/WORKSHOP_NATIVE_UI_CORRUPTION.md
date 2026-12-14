@@ -164,11 +164,11 @@ createInWorldText(...)  # Enhancement/Augment.
 
 ```csharp
 And(Global.isGameplayActive,
-    Compare((Event Player).enhancementId, ==, 10)) == 1;
+    Compare((Event Player).enhancementId, ==, 9)) == 1;
 Is Alive(Event Player) == True;
 ```
 
-В этом экспорте `Enhancement.ENGINEER` имеет ID 10. В исходниках используется именованный enum.
+В этом экспорте `Enhancement.ENGINEER` имеет ID 9. В исходниках используется именованный enum.
 
 Все остальные Conditions сохраняются, как и Actions. Поэтому полной конъюнкцией по-прежнему управляются запуск, `Abort When False`, `ruleCondition` и циклы. Это существенно безопаснее механического переноса фазы/ID в тело ongoing-правила.
 

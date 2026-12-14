@@ -693,9 +693,7 @@ playervar actorTeamSlot22  # Boss gas positions on Team 2 or enhancement state o
 # Exclusive primary enhancement; its selected human owns the native-stat earnings,
 # charge spending and persistent balance; never write it on an enemy target.
 #!define vitalChargeEnergy actorTeamSlot22
-# Frost Strike: absolute cooldown deadline, retained across deaths and hero switches.
-#!define enhancementFrostStrikeReadyAt actorTeamSlot22
-# Auspex: absolute cooldown deadline with the same lifetime as Frost Strike.
+# Auspex: absolute cooldown deadline, retained across deaths and hero switches.
 #!define enhancementAuspexReadyAt actorTeamSlot22
 # Grapnel Launcher: absolute cooldown deadline, independent of Augment cooldowns.
 #!define enhancementGrapnelReadyAt actorTeamSlot22
@@ -744,7 +742,7 @@ playervar actorTeamSlot23  # Team 2: botGasRadiusList; Team 1: enhancementStateS
 playervar actorTeamSlot24  # Team 2: botSpawnWaypoint; Team 1: enhancementStateSlot3. Receivers, not rule teams, own the storage.
 # Movement waypoint associated with the accepted zombie spawn point.
 #!define botSpawnWaypoint actorTeamSlot24
-# Wrestler / Frost Strike / Auspex / Grapnel: attack beam handle, retained through the
+# Wrestler / Auspex / Grapnel: attack beam handle, retained through the
 # unconditional cleanup wait; departure cleanup also destroys it. No spawn reset.
 # Grapnel reevaluates its endpoint from its player-owned target; other beams snapshot both ends.
 #!define enhancementAttackBeamEntity actorTeamSlot24

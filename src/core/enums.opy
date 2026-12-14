@@ -45,12 +45,11 @@ enum Enhancement:
     CHARGE_BATTERY = 6,
     PUP = 7,
     WRESTLER = 8,
-    FROST_STRIKE = 9,
-    ENGINEER = 10,
-    AUSPEX_SCAN = 11,
-    GRAPNEL_LAUNCHER = 12,
-    PLAGUE_DOCTOR = 13,
-    VITAL_CHARGE = 14,
+    ENGINEER = 9,
+    AUSPEX_SCAN = 10,
+    GRAPNEL_LAUNCHER = 11,
+    PLAGUE_DOCTOR = 12,
+    VITAL_CHARGE = 13,
 
 # Wrestler holds until Knocked Down ends; manual throws request release.
 enum WrestlerCarryState:
@@ -63,7 +62,6 @@ enum PullAimMode:
     GRAPNEL = 0,
     WRESTLER_PULL = 1,
     WRESTLER_GRAB = 2,
-    FROST_STRIKE = 3,
 
 # Independent secondary enhancement slot. IDs index the augment name, icon and color tables.
 # Hitchhiker is last in the menu and outside the random range.
@@ -180,7 +178,6 @@ enum EnhancementIcon:
     AUSPEX_SCAN = iconString(Icon.EYE),
     PUP = iconString(Icon.HAPPY),
     WRESTLER = iconString(Icon.TRASHCAN),
-    FROST_STRIKE = iconString(Icon.BOLT),
     ENGINEER = "<TX C0000000005FA7F>",
     GRAPNEL_LAUNCHER = iconString(Icon.DIZZY),
     PLAGUE_DOCTOR = iconString(Icon.PLUS),

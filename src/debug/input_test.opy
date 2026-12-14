@@ -9,7 +9,7 @@
 # A double-tap row contains one button. Damage, healing and proximity passives
 # still rely on the hero, targets and combat events during the test.
 macro DEBUG_BUTTON_CASES = [
-    # Double Crouch exercises Hybrid, Bulking, Wrestler pull, Frost Strike,
+    # Double Crouch exercises Hybrid, Bulking, Wrestler pull,
     # Engineer armor, Auspex Scan, Grapnel Launcher and Vital Charge.
     ["Crouch (double tap)", DEBUG_BUTTON_PULSE, true, Button.CROUCH],
     # Double Jump activates Dash or Highrise.
