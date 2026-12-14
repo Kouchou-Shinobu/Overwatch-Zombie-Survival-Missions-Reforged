@@ -827,10 +827,8 @@ def botRespawnInitialization():
         eventPlayer.disableNameplatesFor(getAllPlayers())
         eventPlayer.botBaseHealth = 0
         eventPlayer.initialMaxHealth = eventPlayer.getMaxHealth()
-        # Match the zombie stat tiers. Snapshot once for this objective actor.
-        eventPlayer.botObjectiveResistFraction = 0.35 if challengeSetting >= Challenge.INSANITY else [
-            0.25, 0, 0.15, 0.25, 0.25, 0.35,
-        ][min(difficultySetting, Difficulty.LEGENDARY)]
+        # Snapshot the player-count difficulty tier for this objective actor.
+        eventPlayer.botObjectiveResistFraction = numbersList[NL_OBJECTIVE_RESIST_OFFSET + min(difficultySetting, Difficulty.LEGENDARY)] + ZOMBIE_EGG_BONUS_RESIST_FRACTION * (incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG)
     else:
         eventPlayer.enableNameplatesFor(getAllPlayers())
         eventPlayer.sizeScale = ZOMBIE_BASE_SIZE

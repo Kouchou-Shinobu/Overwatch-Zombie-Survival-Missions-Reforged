@@ -25,8 +25,7 @@
 ### Balance
 
 - Cure++ grants 100 temporary HP per use. The bonus stacks and is depleted by damage.
-- Objective bosses and the Zombie Egg take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary and in Insanity or Pandora's Box. The reduction is set when they spawn and stays fixed if survivors join or leave.
-- The Zombie Egg has 5,000 more HP.
+- Objective bosses take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary. The Zombie Egg takes 15% less damage on Normal, 30% less on Hard, 40% less on Expert, and 50% less on Legendary. In every challenge, these reductions use the player-count difficulty when the targets spawn and stay fixed if survivors join or leave.
 - Grapnel Launcher now pulls at 37.5 m/s, down from 50 m/s.
 - Grapnel Launcher can now grapple targets closer than 7 m. When the pull ends, its wave deals 120 damage and knocks down all zombies it hits for 2 seconds, including the grapple target and objective boss. The wave pushes susceptible zombies, including the grapple target, and objective bosses are immune to the push. Hold Crouch at arrival to launch upward at 15 m/s. The cooldown is now 16 seconds, up from 12.
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.

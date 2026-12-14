@@ -218,6 +218,9 @@ const botStatTableLength = (zombieSpawnHeroes.length + 1) * botStatFields.length
 result += `  #!define BOT_STAT_ROW_SIZE ${botStatFields.length}\n`;
 result += `  #!define NL_BOT_STAT_TABLE_LEN ${botStatTableLength}\n`;
 
+// Objective resistance by player count. The zero-count fallback uses Expert.
+numbers.push({ offset: "NL_OBJECTIVE_RESIST_OFFSET", list: [0.25, 0, 0.15, 0.25, 0.25, 0.35] });
+
 const spawnModeOffsets = [0];
 const spawnModeWeightTotals = [0];
 let numberIndex = 0;

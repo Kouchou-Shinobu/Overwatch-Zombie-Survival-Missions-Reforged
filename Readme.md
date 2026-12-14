@@ -113,6 +113,17 @@ The five mutations work as they did in the original ZSMM (786TW).
 - **Five seconds after the match timer starts, all dead players are moved to their nearest walkable ground and revived together.** A team wipe cannot end the match in the first six seconds.
 - **Completing an objective gives the team more time to rescue downed players.** It adds the full current rescue allowance, between **30 and 60 seconds**, to each downed player's active timer. For example, **12 seconds** remaining with a **60-second** allowance becomes **72 seconds**.
 
+#### Objective boss and Zombie Egg damage resistance
+
+| Difficulty | Objective boss | Zombie Egg |
+| --- | ---: | ---: |
+| Normal | 0% | 15% |
+| Hard | 15% | 30% |
+| Expert | 25% | 40% |
+| Legendary | 35% | 50% |
+
+Resistance is set when the boss or Egg spawns, based on the difficulty for the current number of survivors. The same table applies in every challenge, including **Insanity** and **Pandora’s Box**. Players joining or leaving after the spawn do not change that target’s resistance.
+
 ### Camera and HUD
 
 - **Reload + Crouch + Jump** cycles through **1P**, **3P**, and **3P HM**. A small message confirms the selected mode. Third-person camera distance scales with hero size. Aiming temporarily restores first-person view for **Ana, Ashe, Widowmaker, Emre, and Freja**.
