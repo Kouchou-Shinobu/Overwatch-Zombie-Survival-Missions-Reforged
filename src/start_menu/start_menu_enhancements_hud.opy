@@ -16,7 +16,7 @@ macro createStartMenuEnhancementHud():
             f"Final blow grants 1 ability reset. {ceil(1 / BORN_TO_BATTLE_SECOND_RESET_PER_FINAL_BLOW)} more for 2nd. Spending clears partial progress",
             f"Place battery (+{CHARGE_BATTERY_ULT_CHARGE_PCT}% ult on touch, {CHARGE_BATTERY_RECHARGE_DURATION}s recharge, {CHARGE_BATTERY_PLACEMENT_COOLDOWN}s CD). No Cooldowns ({CHARGE_BATTERY_NO_COOLDOWNS_DURATION}s) at ult start",
             f"Drone: ignite + knockdown (≤{PUP_IGNITE_RANGE}m from owner), area freeze (>{PUP_IGNITE_RANGE}m)",
-            f"Grab CC’d zombies. Throw ({WRESTLER_THROW_DAMAGE} dmg): push ahead in {WRESTLER_THROW_PUSH_RANGE}m ({ZOMBIE_CONE_PUSH_DAMAGE} dmg). Pull & knock down ({WRESTLER_PULL_DAMAGE} dmg, {WRESTLER_PULL_COOLDOWN}s CD)",
+            f"Grab CC’d zombies. Throw ({WRESTLER_THROW_DAMAGE} dmg): push ahead in {WRESTLER_THROW_PUSH_RANGE}m ({WRESTLER_THROW_PUSH_DAMAGE} dmg). Pull & knock down ({WRESTLER_PULL_DAMAGE} dmg, {WRESTLER_PULL_COOLDOWN}s CD)",
             f"Scrap: +{ENGINEER_COLLECTION_REWARD}/zombie death in {ENGINEER_COLLECTION_RANGE}m, +{ENGINEER_SCRAP_PASSIVE_RATE}/s. Craft team armor ({ENGINEER_ARMOR_MAX} max/target, +{ENGINEER_ARMOR_ALLY_ULT_PCT}% ult/ally grant) & freezing turrets",
             f"Hack & amplify dmg taken ({AUSPEX_MARK_DURATION}s): +{AUSPEX_BONUS_DAMAGE * 100}% (+{AUSPEX_BOSS_BONUS_DAMAGE * 100}% objective bosses & Egg). {AUSPEX_RADIUS}m pulse through walls. {AUSPEX_COOLDOWN}s CD",
             f"Grapple ally/foe, else surface ({GRAPNEL_RANGE}m). When pull ends, a {GRAPNEL_PUSH_RADIUS}m wave around you hits zombies for {GRAPNEL_PUSH_DAMAGE} dmg, \nknocks down ({GRAPNEL_KNOCKDOWN_DURATION}s) & pushes back (except boss). Hold Crouch on arrival to launch up. {GRAPNEL_COOLDOWN}s CD",

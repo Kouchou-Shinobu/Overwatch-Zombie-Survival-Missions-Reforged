@@ -137,9 +137,9 @@ def pushZombiesInAimCone():
             conePushTarget.applyImpulse(directionFromAngles(eventPlayer.conePushSource.getHorizontalFacingAngle(), -15), ZOMBIE_CONE_PUSH_IMPULSE * conePushTarget.botKnockbackScale, Relativity.TO_WORLD, Impulse.CANCEL_CONTRARY_MOTION)
             conePushTarget.setEnvironmentalKillCreditor(eventPlayer.conePushSource)
         if eventPlayer.conePushSource == eventPlayer:
-            damageWithEnhancements(ZOMBIE_CONE_PUSH_DAMAGE, conePushTarget)
+            damageWithEnhancements(TELEKINESIS_PUSH_DAMAGE, conePushTarget)
         else:
-            damage(conePushTarget, eventPlayer.conePushSource, ZOMBIE_CONE_PUSH_DAMAGE)
+            damage(conePushTarget, eventPlayer.conePushSource, WRESTLER_THROW_PUSH_DAMAGE)
 
 
 macro minibossMutationMacro():

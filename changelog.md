@@ -33,6 +33,7 @@
 - Grapnel Launcher can now grapple targets closer than 7 m. When the pull ends, its wave deals 120 damage and knocks down all zombies it hits for 2 seconds, including the grapple target and objective boss. The wave pushes susceptible zombies, including the grapple target, and objective bosses are immune to the push. Hold Crouch at arrival to launch upward at 15 m/s. The cooldown is now 16 seconds, up from 12.
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
 - Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
+- Wrestler's throw now deals 150 damage to the thrown zombie, up from 100. Its wave deals 75 damage to each zombie it hits, up from 40.
 
 ## 4.2 - 2026-12-11
 
