@@ -993,10 +993,15 @@ def applyBotBossHealth():
 def selectPullAimTarget():
     @Name "selectPullAimTarget"
 
-    # Indexed by PullAimMode; one small array per input avoids nested range branches.
+    # Range and view angle tables follow PullAimMode order.
     pullAimRange = [GRAPNEL_RANGE, WRESTLER_PULL_RANGE, WRESTLER_RANGE, GRAPNEL_RANGE][pullAimMode]
     pullAimEyePosition = eventPlayer.getEyePosition()
-    pullAimCandidates = getPlayersInRadius(pullAimEyePosition, pullAimRange + 2, Team.2 if pullAimMode else Team.ALL, LosCheck.SURFACES).filter(lambda target: target.isAlive() and (target.getTeam() == Team.1 or not target.botIsTeleporting) and (target.isDummy() and not target.botIsInitializing and not target.botIsAttached if pullAimMode else target != eventPlayer) and eventPlayer.isInViewAngle(playerBodyCenter(target), WRESTLER_GRAB_ANGLE if pullAimMode == PullAimMode.WRESTLER_GRAB else 35))
+    pullAimCandidates = getPlayersInRadius(pullAimEyePosition, pullAimRange + 2, Team.2 if pullAimMode else Team.ALL, LosCheck.SURFACES).filter(
+        lambda target: target.isAlive()
+        and (target.getTeam() == Team.1 or not target.botIsTeleporting)
+        and (target.isDummy() and not target.botIsInitializing and not target.botIsAttached if pullAimMode else target != eventPlayer)
+        and eventPlayer.isInViewAngle(playerBodyCenter(target), [GRAPNEL_AIM_ANGLE, 35, WRESTLER_GRAB_ANGLE, 35][pullAimMode])
+    )
     if pullAimMode == PullAimMode.WRESTLER_GRAB:
         # Filter before aim sorting so an ineligible bot cannot hide a valid one.
         # Preserve both live CC and the bot tracker's up-to-0.125s exit grace.

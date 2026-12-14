@@ -4,7 +4,7 @@
 
 ### Changes
 
-- Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple and hold Crouch until arrival to launch upward. All hero roles can roll it, and Plague Doctor and Vital Charge remain support-only random rolls.
+- Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If no target is available, the hook can attach to a surface 5–45 m away under the crosshair. Hold Crouch until arrival to launch upward. All hero roles can roll it, and Plague Doctor and Vital Charge remain support-only random rolls.
 
 ### Fixes
 

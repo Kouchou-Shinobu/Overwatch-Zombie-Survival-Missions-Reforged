@@ -14,6 +14,10 @@ def checkGrapnelCaster():
     )
 
 
+macro grapnelAnchorPosition(caster, target):
+    playerBodyCenter(target) if target else caster.enhancementGrapnelSurface
+
+
 macro useGrapnelLauncher():
     # Double Crouch already gates activation on a living player with Grapnel selected.
     # A miss does not consume the cooldown.
@@ -26,13 +30,27 @@ macro useGrapnelLauncher():
     # Shared selection consumes scratch synchronously; persist/capture its result before waits.
     pullAimMode = PullAimMode.GRAPNEL
     selectPullAimTarget()
-    if not pullAimTarget:
-        return
     eventPlayer.enhancementGrapnelTarget = pullAimTarget
+    if not pullAimTarget:
+        # Cast past the limit so a miss fails the range check. The selector's
+        # eye position is still in tmp3, and its player result has been consumed.
+        #!define grapnelSurfaceDirection tmp0
+        #!define grapnelSurfaceDistance tmp1
+        #!define grapnelSurfaceHit tmp2
+        grapnelSurfaceDirection = eventPlayer.getFacingDirection()
+        grapnelSurfaceHit = raycastHitPosition(
+            pullAimEyePosition, pullAimEyePosition + grapnelSurfaceDirection * (GRAPNEL_RANGE + 1),
+            null, null, false
+        )
+        grapnelSurfaceDistance = distance(pullAimEyePosition, grapnelSurfaceHit)
+        if grapnelSurfaceDistance < GRAPNEL_SURFACE_MIN_RANGE or grapnelSurfaceDistance > GRAPNEL_RANGE:
+            return
+        # Stop just short of the geometry so the pull's LOS check can see its anchor.
+        eventPlayer.enhancementGrapnelSurface = grapnelSurfaceHit - 0.2 * grapnelSurfaceDirection
+
     eventPlayer.enhancementGrapnelReadyAt = getTotalTimeElapsed() + GRAPNEL_COOLDOWN
-    # Same white Grapple beam as the sentry turret. Its two endpoints reevaluate
-    # body centers, retaining the target in its enhancement slot across the pull.
-    createBeam(getAllPlayers(), Beam.GRAPPLE, playerBodyCenter(eventPlayer), playerBodyCenter(eventPlayer.enhancementGrapnelTarget), Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    # Both beam endpoints read the player-owned anchors across waits.
+    createBeam(getAllPlayers(), Beam.GRAPPLE, playerBodyCenter(eventPlayer), grapnelAnchorPosition(eventPlayer, eventPlayer.enhancementGrapnelTarget), Color.WHITE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     eventPlayer.enhancementGrapnelLaunchHero = eventPlayer.getHero()
     eventPlayer.enhancementAttackBeamEntity = getLastCreatedEntity()
     playEffect(getAllPlayers(), DynamicEffect.DEBUFF_IMPACT_SOUND, null, eventPlayer, 25)
@@ -44,16 +62,19 @@ macro useGrapnelLauncher():
         # The target slot remains owned by this pull across its waits.
         #!define currentGrapnelTarget tmp0
         currentGrapnelTarget = eventPlayer.enhancementGrapnelTarget
-        if not grapnelCasterCanMove or not currentGrapnelTarget.isAlive() or (currentGrapnelTarget.getTeam() != Team.1 and currentGrapnelTarget.botIsTeleporting):
+        if not grapnelCasterCanMove or (
+            eventPlayer.enhancementGrapnelSurface == null
+            and (not currentGrapnelTarget.isAlive() or (currentGrapnelTarget.getTeam() != Team.1 and currentGrapnelTarget.botIsTeleporting))
+        ):
             break
         # These endpoints are used only in this iteration, before damage or a wait.
         #!define grapnelPullOrigin tmp1
         #!define grapnelPullAnchor tmp2
         grapnelPullOrigin = playerBodyCenter(eventPlayer)
-        grapnelPullAnchor = playerBodyCenter(currentGrapnelTarget)
+        grapnelPullAnchor = grapnelAnchorPosition(eventPlayer, currentGrapnelTarget)
         if not isInLoS(grapnelPullOrigin, grapnelPullAnchor):
             break
-        if distance(grapnelPullOrigin, grapnelPullAnchor) <= 1.5 * eventPlayer.sizeScale + 0.5 * currentGrapnelTarget.sizeScale:
+        if distance(grapnelPullOrigin, grapnelPullAnchor) <= 1.5 * eventPlayer.sizeScale + (0.5 * currentGrapnelTarget.sizeScale if currentGrapnelTarget else 0):
             # Keep the launch speed through the wave and cleanup, without a wait.
             #!define grapnelExitUpSpeed tmp3
             grapnelExitUpSpeed = GRAPNEL_JUMP_IMPULSE if eventPlayer.isHoldingButton(Button.CROUCH) else 0
@@ -89,4 +110,5 @@ macro useGrapnelLauncher():
         grapnelVelocityDelta = vect(0, grapnelExitUpSpeed, 0) - eventPlayer.getVelocity()
         applyVelocityImpulse()
     eventPlayer.enhancementGrapnelTarget = null
+    eventPlayer.enhancementGrapnelSurface = null
     eventPlayer.enhancementGrapnelLaunchHero = null

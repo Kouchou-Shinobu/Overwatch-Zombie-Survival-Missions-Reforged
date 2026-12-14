@@ -52,6 +52,7 @@
 
 # Shared Grapnel/Wrestler targeting ranges and Wrestler HUD/menu constants.
 #!define GRAPNEL_RANGE 45
+#!define GRAPNEL_AIM_ANGLE 15
 #!define WRESTLER_RANGE 5
 #!define WRESTLER_GRAB_ANGLE 90
 #!define WRESTLER_PULL_RANGE 20
@@ -75,6 +76,7 @@
 #!define AUGMENT_KEVLAR_RANGED_DMG_RESIST 50
 #!define AUGMENT_KEVLAR_KNOCKBACK_RESIST 50
 #!define GRAPNEL_SPEED 50
+#!define GRAPNEL_SURFACE_MIN_RANGE 5
 #!define GRAPNEL_JUMP_IMPULSE 15
 #!define GRAPNEL_COOLDOWN 16
 #!define GRAPNEL_TIMEOUT 1.5

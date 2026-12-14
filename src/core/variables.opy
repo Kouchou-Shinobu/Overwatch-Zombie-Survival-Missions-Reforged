@@ -63,7 +63,7 @@ globalvar hasSupplyDropLanding  # Mirrors the landing position sentinel. Both wr
 #!define augmentPushRingCenter tmp2
 
 # Synchronous selectPullAimTarget contract: tmp1 inputs PullAimMode;
-# tmp0 returns the selected player (or Null), tmp2/tmp3 are clobbered.
+# tmp0 returns the selected player (or Null), tmp2 is clobbered, tmp3 returns the eye position.
 # tmp1 becomes the body origin after mode-dependent filtering. tmp3 holds the eye position.
 # The helper has no waits or nested calls. Consume/copy the result before waits;
 # reevaluated visuals must use persistent storage or snapshot the result.
@@ -703,7 +703,11 @@ playervar actorTeamSlot22  # Boss gas positions on Team 2 or enhancement state o
 #!define enhancementBattleResetCharges actorTeamSlot22
 # Placed Charge Battery position; zero clears it.
 #!define enhancementBatteryPosition actorTeamSlot22
-playervar hasChargeBatteryPosition  # Mirrors the placed position sentinel. Team 1 Charge Battery only.
+playervar enhancementAnchorState  # Team 1 only. Charge Battery and Grapnel are mutually exclusive.
+# Charge Battery owns its placement flag for live HUD and effects.
+#!define hasChargeBatteryPosition enhancementAnchorState
+# Grapnel owns its surface anchor through the pull and live beam reevaluation.
+#!define enhancementGrapnelSurface enhancementAnchorState
 # P.U.P. mode color.
 #!define enhancementPupColor actorTeamSlot22
 # Engineer: scrap balance up to ENGINEER_SCRAP_MAX, earned from nearby zombie deaths and the income
