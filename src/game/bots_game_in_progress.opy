@@ -272,6 +272,7 @@ rule "BOT TARGET VISIBLE":
     @Condition eventPlayer.isAlive() == true
     @Condition eventPlayer.hasSpawned() == true
     @Condition playerTargetList != []
+    @Condition getTotalTimeElapsed() >= eventPlayer.botDisorientEndsAt
     @Condition (not eventPlayer.botTarget or playerTargetList.exclude(eventPlayer.botTarget).any(lambda x: not x.invisibilityCount and distance(x, eventPlayer) < 7.5)) == true
 
     # Stagger visibility probes across bots. Consume the lists before the next wait.

@@ -545,9 +545,9 @@ playervar actorTeamSlot1  # Team 2: botIsSelectingTarget; Team 1: powerUpReviveT
 # Dead Team 1 target retained across instantRevive waits.
 #!define powerUpReviveTarget actorTeamSlot1
 
-playervar actorTeamSlot2  # Boss return snapshot on Team 2 or carried item ID on Team 1.
-# Boss eye-position snapshot written and cleared during return; currently not read.
-#!define botReturnPosition actorTeamSlot2
+playervar actorTeamSlot2  # Team 2: botDisorientEndsAt; Team 1: powerUpItemId.
+# Hudson's disorient deadline in elapsed seconds, reset on zombie respawn.
+#!define botDisorientEndsAt actorTeamSlot2
 # Active PowerUpItem ID; PowerUpItem.NONE means empty. Scavenger reserves never occupy this slot.
 #!define powerUpItemId actorTeamSlot2
 

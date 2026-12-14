@@ -822,6 +822,7 @@ def botRespawnInitialization():
     @Name "botRespawnInitialization"
     
     eventPlayer.botIsInitializing = true
+    eventPlayer.botDisorientEndsAt = 0
     if eventPlayer.isMissionBoss:
         eventPlayer.disableNameplatesFor(getAllPlayers())
         eventPlayer.botBaseHealth = 0

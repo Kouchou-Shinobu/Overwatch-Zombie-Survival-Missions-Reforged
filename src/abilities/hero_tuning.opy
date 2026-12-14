@@ -113,3 +113,15 @@ rule "CASSIDY FLASHBANG STUN":
     # Event eligibility stays synchronous; WORKSHOP_NATIVE_UI_CORRUPTION.md.
     if (eventAbility == Button.ABILITY_2) and (victim != attacker):
         victim.setStatusEffect(attacker, Status.STUNNED, 0.8)
+
+
+rule "HUDSON LIGHTS OUT DISORIENT":
+    @Event playerDealtDamage
+    @Team 1
+    @Hero hudson
+    @Condition eventAbility == Button.ULTIMATE
+    @Condition victim.getTeam() == Team.2
+
+    # Each hit refreshes the deadline on the zombie, without delayed cleanup.
+    victim.botDisorientEndsAt = getTotalTimeElapsed() + 3
+    victim.botTarget = null

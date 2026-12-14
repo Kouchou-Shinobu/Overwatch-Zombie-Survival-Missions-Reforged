@@ -219,7 +219,6 @@ def bossReturn():
     
     stopChasing(eventPlayer.botReturnTime)
     eventPlayer.enableEnvironmentCollision()
-    eventPlayer.botReturnPosition = eventPlayer.getEyePosition()
     eventPlayer.teleport(nearestWalkablePosition(eventPlayer.getPosition()))
     waitTenthSecond()
     # Select after the wait so a dead, despawned or departed previous target is replaced.
@@ -237,7 +236,6 @@ def bossReturn():
             eventPlayer.teleport(Vector.UP + random.choice(bossReturnCandidateList))
     wait()
     playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.BLACK, eventPlayer, 3)
-    eventPlayer.botReturnPosition = 0
     eventPlayer.botReturnTarget = null
 
 
