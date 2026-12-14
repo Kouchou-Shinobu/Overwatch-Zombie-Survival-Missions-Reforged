@@ -75,13 +75,13 @@ rule "EFFECT/TEXT (GLOBAL)":
     @Condition isGameplayActive == true
     
     #Closed supply drop orb
-    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding and not isSupplyDropOpen), Effect.ORB, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if hasSupplyDropLanding and not isSupplyDropOpen else [], Effect.ORB, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Falling supply drop aura
-    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding and supplyDropPosition != null and distance(supplyDropLandingPosition, supplyDropPosition) > 1), Effect.BAD_AURA, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if hasSupplyDropLanding and supplyDropPosition != null and distance(supplyDropLandingPosition, supplyDropPosition) > 1 else [], Effect.BAD_AURA, Color.AQUA, supplyDropPosition, 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Open supply drop sphere
-    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding and isSupplyDropOpen), Effect.SPHERE, Color.AQUA, supplyDropPosition, 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if hasSupplyDropLanding and isSupplyDropOpen else [], Effect.SPHERE, Color.AQUA, supplyDropPosition, 0.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Supply drop landing ring
-    createEffect(getPlayers(Team.1).filter(lambda _: hasSupplyDropLanding), Effect.RING, Color.AQUA, supplyDropLandingPosition, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if hasSupplyDropLanding else [], Effect.RING, Color.AQUA, supplyDropLandingPosition, 2, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     # Check the crate state before filtering viewers by range and aim.
     createInWorldText(
         getLivingPlayers(Team.1).filter(lambda player: (

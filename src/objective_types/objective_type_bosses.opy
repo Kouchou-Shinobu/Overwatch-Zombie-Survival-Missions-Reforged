@@ -74,7 +74,7 @@ rule "BOT BECOMES BOSS":
     # Create the HUD only after this boss has its health. Read that player's live health directly.
     if isGameplayActive and incompleteObjectiveType == ObjectiveType.BOSSES and missionBossActor == eventPlayer:
         progressBarHud(
-            getPlayers(Team.1).filter(lambda _: not isObjectiveComplete and missionBossActor == eventPlayer and entityExists(eventPlayer)),
+            getPlayers(Team.1) if not isObjectiveComplete and missionBossActor == eventPlayer and entityExists(eventPlayer) else [],
             eventPlayer.getNormalizedHealth() * 100, f"Boss Health {heroIcon(eventPlayer.getHero())}",
             HudPosition.TOP, 2, Color.RED, Color.RED, ProgressHudReeval.VISIBILITY_AND_VALUES
         )

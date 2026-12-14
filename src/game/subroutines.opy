@@ -392,7 +392,7 @@ macro globalObjectiveEntityManagementMacro():
             createInWorldText(getPlayers(Team.1).exclude(objectivePlayerList), "Distance: {0}m".format(magnitude((currentObjectivePosition - localPlayer) * vect(1, currentObjectivePosition.y - localPlayer.getEyePosition().y >= 2, 1))), currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_AND_STRING, Color.SKY_BLUE, SpecVisibility.NEVER)
             objectiveEntityIdList.append(getLastCreatedText())
             #Extraction zone dome
-            createEffect(getLivingPlayers(Team.1).filter(lambda _: extractionZoneRad < 200), Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, extractionZoneRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+            createEffect(getLivingPlayers(Team.1) if extractionZoneRad < 200 else [], Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, extractionZoneRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             objectiveEntityIdList.append(getLastCreatedEntity())
             # Capture the three extraction light-shaft heights in their original order.
             #!define extractionLightShaftHeight tmp0
@@ -420,7 +420,7 @@ macro globalObjectiveEntityManagementMacro():
             createEffect(objectivePlayerList, Effect.LIGHT_SHAFT, objectiveColor, currentObjectivePosition + -30 * Vector.UP, objectiveRad)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Objective beacon
-            createEffect(getPlayers(Team.1).filter(lambda _: objectivePlayerList), Effect.LIGHT_SHAFT, objectiveColor, currentObjectivePosition + -10 * Vector.UP, objectiveRad / 20)
+            createEffect(getPlayers(Team.1) if objectivePlayerList else [], Effect.LIGHT_SHAFT, objectiveColor, currentObjectivePosition + -10 * Vector.UP, objectiveRad / 20)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Objective icon
             createIcon(getPlayers(Team.1).exclude(objectivePlayerList), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY_AND_COLOR, objectiveColor)
@@ -437,7 +437,7 @@ macro globalObjectiveEntityManagementMacro():
         hudSubheader(getPlayers(Team.1), "Objectives Remaining: {0}".format(objectivesRemaining) if objectiveTypeSetting != ObjectiveType.BIOMORPHING else "Giant Zombies Remaining: {0}".format(objectivesRemaining), HudPosition.TOP, 1, Color.RED, HudReeval.VISIBILITY)
         objectiveEntityIdList.append(getLastCreatedText())
         #Boss icon
-        createIcon(getPlayers(Team.1).filter(lambda _: not isObjectiveComplete), missionBossActor.getEyePosition() + Vector.UP if bossesStateList else currentObjectivePosition, Icon.SKULL, IconReeval.VISIBILITY_AND_POSITION, Color.RED)
+        createIcon(getPlayers(Team.1) if not isObjectiveComplete else [], missionBossActor.getEyePosition() + Vector.UP if bossesStateList else currentObjectivePosition, Icon.SKULL, IconReeval.VISIBILITY_AND_POSITION, Color.RED)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Boss Distance
         createInWorldText(getPlayers(Team.1).filter(lambda player: not isObjectiveComplete and (not bossesStateList or not player in missionBossActor.botPotentialTargetList)), "Distance: {0}m".format(distance(localPlayer, missionBossActor if bossesStateList else currentObjectivePosition)), missionBossActor.getPosition() if bossesStateList else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.RED, SpecVisibility.NEVER)
@@ -511,7 +511,7 @@ macro globalObjectiveEntityManagementMacro():
         createIcon(getPlayers(Team.1), currentObjectivePosition + Vector.UP, Icon.RADIOACTIVE, IconReeval.VISIBILITY_AND_POSITION, Color.LIME_GREEN)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Egg visual
-        createEffect(getPlayers(Team.1).filter(lambda _: missionBossActor), Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, 2.5 + abs(0.5 * (sin(0.5 * getTotalTimeElapsed()))), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1) if missionBossActor else [], Effect.SPHERE, Color.LIME_GREEN, currentObjectivePosition, 2.5 + abs(0.5 * (sin(0.5 * getTotalTimeElapsed()))), EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
         #Egg toxic gas visual (stationary)
         createEffect(getPlayers(Team.1), Effect.CLOUD, Color.LIME_GREEN, currentObjectivePosition + Vector.DOWN, 25, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)

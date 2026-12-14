@@ -126,11 +126,11 @@ macro initializePupMacro():
     #P.U.P. visual
     createEffect(getPlayers(Team.1), Effect.SPHERE, eventPlayer.enhancementPupColor, eventPlayer.enhancementPupPosition, 0.25)
     #P.U.P. Beam
-    createBeam(getPlayers(Team.1).filter(lambda _: eventPlayer.enhancementIsPupBeamActive and eventPlayer.enhancementPupTarget), Beam.GOOD, eventPlayer.enhancementPupPosition, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupColor)
+    createBeam(getPlayers(Team.1) if eventPlayer.enhancementIsPupBeamActive and eventPlayer.enhancementPupTarget else [], Beam.GOOD, eventPlayer.enhancementPupPosition, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupColor)
     #P.U.P using beam sound
-    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.enhancementIsPupBeamActive), Effect.BEACON_SOUND, null, eventPlayer.enhancementPupPosition, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if eventPlayer.enhancementIsPupBeamActive else [], Effect.BEACON_SOUND, null, eventPlayer.enhancementPupPosition, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Freeze aura
-    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.enhancementIsPupFreezeAuraActive), Effect.BAD_AURA, Color.SKY_BLUE, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupTarget.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    createEffect(getPlayers(Team.1) if eventPlayer.enhancementIsPupFreezeAuraActive else [], Effect.BAD_AURA, Color.SKY_BLUE, eventPlayer.enhancementPupTarget, eventPlayer.enhancementPupTarget.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     resetPupColorAndBeam()
     #P.U.P. target null
     eventPlayer.enhancementPupTarget = null

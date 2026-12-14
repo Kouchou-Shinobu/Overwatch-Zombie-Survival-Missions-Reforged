@@ -40,7 +40,7 @@ rule "BOT BECOMES ZOMBIE EGG":
     if isGameplayActive and incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG and missionBossActor == eventPlayer:
         zombieEggHealthPercent = 100
         progressBarHud(
-            getPlayers(Team.1).filter(lambda _: not isObjectiveComplete and entityExists(missionBossActor) and missionBossActor == evalOnce(eventPlayer)),
+            getPlayers(Team.1) if not isObjectiveComplete and entityExists(missionBossActor) and missionBossActor == evalOnce(eventPlayer) else [],
             zombieEggHealthPercent, "Zombie Egg Health",
             HudPosition.TOP, 2, Color.LIME_GREEN, Color.LIME_GREEN, ProgressHudReeval.VISIBILITY_AND_VALUES
         )

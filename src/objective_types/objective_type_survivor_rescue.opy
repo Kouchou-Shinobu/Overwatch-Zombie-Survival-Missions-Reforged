@@ -56,7 +56,7 @@ rule "INITIALIZE SURVIVOR TO BE RESCUED":
     rescueSurvivor.setStatusEffect(null, Status.UNKILLABLE, Math.INFINITY)
     rescueSurvivor.setHealingReceived(110)
     #Objective/Survivor distance
-    createInWorldText(getPlayers(Team.1).filter(lambda _: not eventPlayer.rescueIsExtracting and distance(localPlayer, currentObjectivePosition) > 5), "Distance: {0}m".format(distance(localPlayer, eventPlayer if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition)), eventPlayer.getPosition() if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.VIOLET, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1) if not eventPlayer.rescueIsExtracting and distance(localPlayer, currentObjectivePosition) > 5 else [], "Distance: {0}m".format(distance(localPlayer, eventPlayer if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition)), eventPlayer.getPosition() if distance(eventPlayer, localPlayer) > objectiveRad else currentObjectivePosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.VIOLET, SpecVisibility.NEVER)
     # Reuse the starting distance within each live progress update.
     progressBarHud(
         getPlayers(Team.1),
@@ -75,12 +75,12 @@ rule "INITIALIZE SURVIVOR TO BE RESCUED":
     #Survivor activation ring
     createEffect(getPlayers(Team.1), Effect.RING, Color.VIOLET if eventPlayer.rescueLeader else Color.RED, eventPlayer, objectiveRad)
     #Zombie slowing ring
-    createEffect(getPlayers(Team.1).filter(lambda _: eventPlayer.getNormalizedHealth() < 1), Effect.BAD_AURA, Color.PURPLE, eventPlayer, 1)
+    createEffect(getPlayers(Team.1) if eventPlayer.getNormalizedHealth() < 1 else [], Effect.BAD_AURA, Color.PURPLE, eventPlayer, 1)
     # rescuePathMarkerIndex: survivor path-marker index, to create rings every three path points using evalOnce.
     #!define rescuePathMarkerIndex tmp0
     for rescuePathMarkerIndex in range(0, 30, 3):
         #Path Markers
-        createEffect(getPlayers(Team.1).filter(lambda _: len(eventPlayer.rescuePathList) > evalOnce(rescuePathMarkerIndex)), Effect.RING, Color.VIOLET, eventPlayer.rescuePathList[evalOnce(rescuePathMarkerIndex)], 0.2)
+        createEffect(getPlayers(Team.1) if len(eventPlayer.rescuePathList) > evalOnce(rescuePathMarkerIndex) else [], Effect.RING, Color.VIOLET, eventPlayer.rescuePathList[evalOnce(rescuePathMarkerIndex)], 0.2)
     eventPlayer.startFacing([directionTowards(eventPlayer.getEyePosition(), eventPlayer.rescueLeader.getEyePosition())].map(lambda facing: directionFromAngles(horizontalAngleOfDirection(facing), 80 if not eventPlayer.rescueLeader else verticalAngleOfDirection(facing)))[0], 100)
     # Prepend the leader as a fallback so one live filter selects the last nearby point.
     eventPlayer.startThrottleInDirection(
