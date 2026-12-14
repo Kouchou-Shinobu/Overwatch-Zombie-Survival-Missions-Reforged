@@ -17,15 +17,15 @@ macro activateCloakingDevice():
     if not eventPlayer.powerUpCloakEndsAt:
         eventPlayer.movementSpeedScale *= 1.5
         applyScaledMoveSpeed()
-        createEffect(getAllPlayers(), Effect.SPHERE, Color.BLUE, eventPlayer, distance(eventPlayer.getEyePosition(), eventPlayer) * 0.95, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getAllPlayers(), Effect.SPHERE, Color.SKY_BLUE, eventPlayer, distance(eventPlayer.getEyePosition(), eventPlayer) * 0.95, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         eventPlayer.powerUpCloakingDeviceSphereId = getLastCreatedEntity()
-        hudText(eventPlayer, "Cloaking Device: {0}s".format(powerUpSecondsRemaining(eventPlayer.powerUpCloakEndsAt)), null, "Cancel (Press [{0}] + [{1}])".format(inputBindingString(Button.CROUCH), inputBindingString(Button.INTERACT)) if cloakingCancelDelayElapsed() else [], HudPosition.RIGHT, 0.2, Color.BLUE, null, Color.BLUE, HudReeval.VISIBILITY_AND_STRING)
+        hudText(eventPlayer, "Cloaking Device: {0}s".format(powerUpSecondsRemaining(eventPlayer.powerUpCloakEndsAt)), null, "Cancel (Press [{0}] + [{1}])".format(inputBindingString(Button.CROUCH), inputBindingString(Button.INTERACT)) if cloakingCancelDelayElapsed() else [], HudPosition.RIGHT, 0.2, Color.SKY_BLUE, null, Color.SKY_BLUE, HudReeval.VISIBILITY_AND_STRING)
         eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.CLOAKING_DEVICE_HUD] = getLastCreatedText()
         eventPlayer.invisibilityCount++
     eventPlayer.powerUpCloakEndsAt = getTotalTimeElapsed() + CLOAKING_DEVICE_DURATION
     if not eventPlayer.invisibilityCount:
         smallMessage(eventPlayer, "Cloaking activated. You are now invisible.")
-    playEffect(getAllPlayers(), DynamicEffect.GOOD_EXPLOSION, Color.BLUE, eventPlayer.getPosition(), distance(eventPlayer.getEyePosition(), eventPlayer) * 0.95)
+    playEffect(getAllPlayers(), DynamicEffect.GOOD_EXPLOSION, Color.SKY_BLUE, eventPlayer.getPosition(), distance(eventPlayer.getEyePosition(), eventPlayer) * 0.95)
     playEffect(getAllPlayers(), DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer.getPosition(), 50)
     startRule(cloakingDevice, StartRuleBehavior.NOOP)
 

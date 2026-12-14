@@ -15,6 +15,7 @@
 - Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If no target is available, the hook can attach to a surface 5–45 m away under the crosshair. Hold Crouch until arrival to launch upward. All hero roles can roll it, and Plague Doctor and Vital Charge remain support-only random rolls.
 - Press Jump to cancel a Grapnel Launcher pull early.
 - Bolt Strike was removed from the Enhancement menu and the random selection pool.
+- Updated the pickup and HUD colors for five power-ups: Ultimate Charger is rose, No Cooldowns is light red, Cloaking Device is sky blue, Sentry Turret is light purple, and Revive is lime green.
 
 ### Fixes
 

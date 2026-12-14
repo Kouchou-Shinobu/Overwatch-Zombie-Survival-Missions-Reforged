@@ -160,7 +160,7 @@ rule "NO COOLDOWNS":
     @Condition eventPlayer.noCooldownsEndTime > 0
 
     # Own one HUD and reset loop per player, including after a pickup refresh.
-    hudHeader(eventPlayer, f"No Cooldowns: {ceil(eventPlayer.noCooldownsEndTime - getTotalTimeElapsed())}s", HudPosition.RIGHT, 0.2, Color.RED, HudReeval.VISIBILITY_AND_STRING)
+    hudHeader(eventPlayer, f"No Cooldowns: {ceil(eventPlayer.noCooldownsEndTime - getTotalTimeElapsed())}s", HudPosition.RIGHT, 0.2, powerUpColorListConst[PowerUpItem.NO_COOLDOWNS], HudReeval.VISIBILITY_AND_STRING)
     eventPlayer.powerUpNoCooldownsHudId = getLastCreatedText()
     while eventPlayer.noCooldownsEndTime > getTotalTimeElapsed():
         eventPlayer.setAbilityCooldown(Button.ABILITY_1, 0)
@@ -339,6 +339,12 @@ def createTimedPowerUpHud():
             ][evalOnce(powerUpTimerHudIndex)])
         ),
         HudPosition.RIGHT, 0.2,
-        [Color.BLUE, Color.YELLOW, Color.ORANGE, Color.RED, Color.RED][powerUpTimerHudIndex],
+        powerUpColorListConst[[
+            PowerUpItem.FORCE_FIELD,
+            PowerUpItem.HEALING_BEACON,
+            PowerUpItem.SENTRY_TURRET,
+            PowerUpItem.SUPER_NANO,
+            PowerUpItem.ULTIMATE_CHARGER,
+        ][powerUpTimerHudIndex]],
         HudReeval.VISIBILITY_AND_STRING
     )

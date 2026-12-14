@@ -52,16 +52,33 @@ Known cooldown reset issues affect **D.Va's Micro Missiles**, **Ramattra's Void 
 
 Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine**, and **D.Mon in Pilot Form**. For some other heroes, including **Hudson**, Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
 
-### Combat, zombies, and power-ups
+### Combat and zombies
 
 - **Take 35% less damage while using your ultimate.** Zombie bites can't add infection stacks or apply damage over time, and zombie attacks can't ignite you. Existing effects stay active.
 - Tanks deal **86%** of their base damage, and Damage heroes deal **94%**.
 - **Heroes’ built-in barriers** knock zombies back and take damage on contact only if the zombie can see its target through the barrier. Otherwise, the zombie ignores the barrier. Each knockback triggers a plasma shot that deals **75 damage** if it hits the barrier. Zombies can also shoot or melee barriers. Plasma bursts can hurt players. Fast zombies and objective bosses can slip through.
-- **Cure++ combines Cure and Vaccine.** It clears active infection. If you're uninfected, it grants **1.5 levels of protection** against future bites. Each use adds **100 temporary HP** that stack and are depleted by damage.
-- **Bounce Pad** has been removed from the power-up pool.
-- **Super Nano** increases damage dealt to zombies by **75%** for **20 seconds**. In the original **ZSMM (786TW)**, the damage bonus is **100%**. Activating Super Nano again refreshes the duration.
 - The default zombie count increased from **6 to 7**.
+
+### Power-ups
+
+- **Bounce Pad** has been removed from the power-up pool.
 - Supply drops now contain **6 power-ups instead of 5** by default.
+
+The color identifies the ground orb and the carried item in the HUD.
+
+| Power-up | Color | Effect |
+| --- | --- | --- |
+| **Cure++** | Green | Combines Cure and Vaccine. Clears active infection or grants **1.5 levels of protection** against future bites if you're uninfected. Each use adds **100 temporary HP** that stack and are depleted by damage. You phase out for **1 second** and heal for **20 HP/s for 5 seconds**. |
+| **Revive** | Lime green | Aim toward a fallen teammate within **5 m** to revive them with **5 seconds** of invulnerability. |
+| **Force Field** | Blue | Places a field at your position that pushes zombies outward in a **7.5 m radius** for **10 seconds**. |
+| **No Cooldowns** | Light red | For **15 seconds**, resets supported cooldowns every **0.096 seconds** and restores supported abilities to **2 charges**. |
+| **Air Strike** | Orange | Aim at a surface within **40 m**. After **2 seconds**, **50 explosions** land **0.125 seconds** apart at random points within **10 m** of the target. Each deals **150 damage** to zombies within **5 m** of its impact and sets their respawn delay to **10 seconds**. |
+| **Beacon of Healing** | Yellow | Places a beacon for **30 seconds**. Every second, it grants allies within **10 m** a heal-over-time effect with a base rate of **30 HP/s for 2 seconds**. While active, it also adds **50 percentage points** to your healing dealt, stacking with Plague Doctor or Vital Charge. |
+| **Sentry Turret** | Light purple | Deploys a turret for **30 seconds** that deals **20 damage per hit** and checks for targets every **0.125 seconds**. Engineers also have a **1 in 21** chance per hit to freeze the target for **2 seconds**. The deployed body and flashes are orange. |
+| **Cloaking Device** | Sky blue | Hides you from zombie targeting and increases movement speed by **50%** for **25 seconds**. Hold **Crouch + Interact** to cancel after **3 seconds**. |
+| **Super Nano** | Red | Heals you for **100 HP** on activation. For **20 seconds**, move **50% faster** and deal **75% more damage** to zombies. Incoming player damage is normally reduced by **75%** through two multiplicative **50%** reductions. Reactivating refreshes the timer. The original **ZSMM (786TW)** gives **100%** bonus damage to zombies. |
+| **Ultimate Charger** | Rose | Adds **4 percentage points** of ultimate charge every **0.25 seconds** for **20 seconds**, up to **100%** charge. |
+| **Stun** | White | Aim within **45°** of a zombie within **15 m** at normal size. The beam chains to zombies within **15 m** of each hit, up to **50 hits**. Each hit stuns for **1.5 seconds**, or **0.5 seconds** against objective bosses. If the chain runs out of targets early, the last non-boss target can be stunned for up to about **6 seconds**. |
 
 ### New zombies
 

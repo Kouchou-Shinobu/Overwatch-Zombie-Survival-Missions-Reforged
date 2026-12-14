@@ -68,12 +68,12 @@ const numbers = [
 // Augment IDs index the first ten colors directly.
 const sharedColorPalette = [
   "AQUA", "LIGHT_GRAY", "YELLOW", "SKY_BLUE", "ORANGE", "WHITE",
-  "BLUE", "LIME_GREEN", "RED", "PURPLE", "TURQUOISE", "GREEN", "GRAY", "ROSE", null, "LIGHT_PURPLE",
+  "BLUE", "LIME_GREEN", "RED", "PURPLE", "TURQUOISE", "GREEN", "GRAY", "ROSE", null, "LIGHT_PURPLE", "LIGHT_RED",
 ];
 
 // Rows follow item ID or the raw menu selection ID. Keep the gaps in Objective.
 const colorPalettes = {
-  POWERUP: [null, "GREEN", "YELLOW", "BLUE", "RED", "ORANGE", "YELLOW", "ORANGE", "BLUE", "RED", "RED", "WHITE"],
+  POWERUP: [null, "GREEN", "LIME_GREEN", "BLUE", "LIGHT_RED", "ORANGE", "YELLOW", "LIGHT_PURPLE", "SKY_BLUE", "RED", "ROSE", "WHITE"],
   ZOMBIE_MENU: ["AQUA", "ORANGE", "YELLOW", "RED", "PURPLE", "LIME_GREEN", "BLUE", "GRAY"],
   OBJECTIVE_MENU: ["AQUA", "ORANGE", "RED", null, null, "RED", "LIME_GREEN", "TURQUOISE", null, "PURPLE"],
   ENHANCEMENT_MENU: ["AQUA", "GRAY", "LIME_GREEN", "RED", "ORANGE", "LIGHT_GRAY", "WHITE", "BLUE", "YELLOW", "ROSE", "SKY_BLUE", "LIGHT_PURPLE", "GREEN", "TURQUOISE"],
