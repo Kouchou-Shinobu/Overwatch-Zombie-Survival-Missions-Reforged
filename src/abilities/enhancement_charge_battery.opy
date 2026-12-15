@@ -21,9 +21,9 @@ macro initializeChargeBatteryMacro():
     #Battery sphere
     createEffect(getPlayers(Team.1) if eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0 else [], Effect.ORB, Color.GRAY, eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 0.3, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Charge battery text
-    createInWorldText(getPlayers(Team.1).filter(lambda player: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0 and distance(player, eventPlayer.enhancementBatteryPosition) < 6), "Charge Battery", eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 1, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, eventPlayer.enhancementBatteryPosition) < 6) if eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0 else [], "Charge Battery", eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 1, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING)
     #Charge battery progress bar
-    createProgressBarInWorldText(getPlayers(Team.1).filter(lambda player: eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown > 0 and distance(player, eventPlayer.enhancementBatteryPosition) < 6), 100 - eventPlayer.enhancementBatteryReuseCooldown / CHARGE_BATTERY_RECHARGE_DURATION * 100, [], eventPlayer.enhancementBatteryPosition + 0.4 * Vector.UP, 0.5, Clip.SURFACES, Color.WHITE, Color.WHITE, ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES)
+    createProgressBarInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, eventPlayer.enhancementBatteryPosition) < 6) if eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown > 0 else [], 100 - eventPlayer.enhancementBatteryReuseCooldown / CHARGE_BATTERY_RECHARGE_DURATION * 100, [], eventPlayer.enhancementBatteryPosition + 0.4 * Vector.UP, 0.5, Clip.SURFACES, Color.WHITE, Color.WHITE, ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES)
 
 
 rule "[CHARGE_BATTERY] PLACE BATTERY":

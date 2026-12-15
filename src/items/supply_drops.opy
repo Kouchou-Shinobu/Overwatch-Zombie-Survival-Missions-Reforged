@@ -102,9 +102,9 @@ rule "EFFECT/TEXT (GLOBAL)":
         2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.BLUE
     )
     #Supply drop landing icon
-    createIcon(getPlayers(Team.1).filter(lambda player: hasSupplyDropLanding and distance(player, supplyDropPosition) > 5), supplyDropPosition + Vector.UP, Icon.PLUS, IconReeval.VISIBILITY_AND_POSITION, Color.AQUA)
+    createIcon(getPlayers(Team.1).filter(lambda player: distance(player, supplyDropPosition) > 5) if hasSupplyDropLanding else [], supplyDropPosition + Vector.UP, Icon.PLUS, IconReeval.VISIBILITY_AND_POSITION, Color.AQUA)
     #Supply drop distance
-    createInWorldText(getPlayers(Team.1).filter(lambda player: hasSupplyDropLanding and distance(player, supplyDropPosition) > 5), "Supply Drop: {0}m".format(distance(localPlayer, supplyDropPosition)), supplyDropPosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.AQUA, SpecVisibility.NEVER)
+    createInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, supplyDropPosition) > 5) if hasSupplyDropLanding else [], "Supply Drop: {0}m".format(distance(localPlayer, supplyDropPosition)), supplyDropPosition, 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.AQUA, SpecVisibility.NEVER)
 
 
 macro canOpenSupplyDrop():

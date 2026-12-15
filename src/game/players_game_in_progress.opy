@@ -19,7 +19,7 @@ macro playerObjectiveEntityManagementMacro():
     eventPlayer.objectiveResourceIconId = null
     if eventPlayer.objectiveTypeSnapshot == ObjectiveType.BIOMORPHING:
         #Player carrying resources icon
-        createIcon(getPlayers(Team.1).filter(lambda player: eventPlayer.isAlive() and player != eventPlayer and eventPlayer.biomorphingResourceAmount > 0), eventPlayer, Icon.RECYCLE, IconReeval.VISIBILITY_POSITION_AND_COLOR, biomorphingResourceColorList[eventPlayer.biomorphingResourceType] if eventPlayer.getTeam() == Team.1 else Color.WHITE)
+        createIcon(getPlayers(Team.1).exclude(eventPlayer) if eventPlayer.isAlive() and eventPlayer.biomorphingResourceAmount > 0 else [], eventPlayer, Icon.RECYCLE, IconReeval.VISIBILITY_POSITION_AND_COLOR, biomorphingResourceColorList[eventPlayer.biomorphingResourceType] if eventPlayer.getTeam() == Team.1 else Color.WHITE)
         eventPlayer.objectiveResourceIconId = getLastCreatedEntity()
 
 
