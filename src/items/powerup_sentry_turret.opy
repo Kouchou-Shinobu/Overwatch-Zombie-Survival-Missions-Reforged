@@ -33,15 +33,13 @@ def sentryTurret():
         # including those outside the visible aim list. No scratch survives the wait.
         #!define turretRayTargets tmp2
         turretRayTargets = getLivingPlayers(Team.2)
-        # Reuse tmp0 for the impact after aiming. Only the firing gate excludes teleporting targets.
-        #!define turretVisibleTargets tmp0
-        turretVisibleTargets = turretRayTargets.filter(lambda player: isInLoS(eventPlayer.powerUpTurretPosition, player))
-        if turretVisibleTargets.any(lambda player: not player.botIsTeleporting):
-            # Keep the first visible target on a tie, including teleporting targets.
-            #!define turretTargetAngles tmp1
-            turretTargetAngles = turretVisibleTargets.map(lambda target: angleBetweenVectors(eventPlayer.getFacingDirection(), directionTowards(eventPlayer.getEyePosition(), target.getEyePosition())))
-            eventPlayer.powerUpTurretDirection = directionTowards(eventPlayer.powerUpTurretPosition, turretVisibleTargets[turretTargetAngles.index(sorted(turretTargetAngles)[0])].getPosition() + Vector.UP)
-            # The angles are consumed. Reuse tmp1 for both rays and all three instant effects before damage.
+        # Check visibility from the turret, then rank targets by the owner's aim.
+        aimSortedEyeTarget = turretRayTargets.filter(lambda player: isInLoS(eventPlayer.powerUpTurretPosition, player))
+        # Only the firing gate excludes teleporting targets.
+        if aimSortedEyeTarget.any(lambda player: not player.botIsTeleporting):
+            chooseAimSortedEyeTarget()
+            eventPlayer.powerUpTurretDirection = directionTowards(eventPlayer.powerUpTurretPosition, aimSortedEyeTarget.getPosition() + Vector.UP)
+            # The selected target has been consumed. Reuse tmp1 for both rays and the instant effects.
             #!define turretAllies tmp1
             turretAllies = getPlayers(Team.1)
             # turretShotImpactPosition: turret shot's impact position with random spread, to place its explosion and damage ray.
