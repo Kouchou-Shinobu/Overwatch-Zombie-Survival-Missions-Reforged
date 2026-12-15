@@ -1,6 +1,10 @@
 #!mainFile "../../main.opy"
 
 
+macro matchModeText():
+    f"<fgFFAA40FF>Mode: {challengeNameListConst[challengeSetting]} ({zombieModeNameListConst[zombieSetting]})</fg>"
+
+
 macro aimedHealthpackPosition():
     sorted(healthpackPositionList, lambda pack: angleBetweenVectors(
         localPlayer.getFacingDirection(), directionTowards(localPlayer.getEyePosition(), pack)
@@ -35,8 +39,8 @@ rule "EFFECTS/TEXTS":
     )
     hudSubheader(
         getPlayers(Team.1),
-        f"3P camera: {cameraHotkeyText()}\nworkshop.codes/45N5D\n<fgFFAA40FF>Mode: {challengeNameListConst[challengeSetting]} ({zombieModeNameListConst[zombieSetting]})</fg>",
-        HudPosition.RIGHT, 0.1, Color.TEAM_1, HudReeval.VISIBILITY_AND_STRING
+        f"3P camera: {cameraHotkeyText()}\nworkshop.codes/45N5D\n{matchModeText()}",
+        HudPosition.RIGHT, 0.1, Color.TEAM_1, HudReeval.VISIBILITY
     )
 
 
