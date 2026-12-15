@@ -238,11 +238,13 @@ rule "EFFECT/TEXT (PERMANENT)":
         )[0],
         2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.GREEN
     )
-    
-    # One HUD for all viewers. Text and colors follow each viewer's active item.
+
+
+macro createCarriedItemHud():
+    # Cache only the tables so the HUD follows the owner's current item while spectating.
     hudText(
-        localPlayer if localPlayer.getTeam() == Team.1 and localPlayer.isAlive() and isStandardPowerUpId(localPlayer.powerUpItemId) else null,
-        [
+        eventPlayer if eventPlayer.isAlive() and isStandardPowerUpId(eventPlayer.powerUpItemId) else null,
+        evalOnce([
             " ",
             "Cure++",
             "REVIVE",
@@ -255,12 +257,12 @@ rule "EFFECT/TEXT (PERMANENT)":
             "Super Nano",
             "Ultimate Charger",
             "Stun"
-        ][localPlayer.powerUpItemId],
+        ])[eventPlayer.powerUpItemId],
         padLeftHudText("Hold [{0}] to drop your power up".format(inputBindingString(Button.RELOAD))),
         "{0} [{1}] {2}".format(
-            "Look at a teammate and hold" if localPlayer.powerUpItemId == PowerUpItem.REVIVE else "Hold",
+            "Look at a teammate and hold" if eventPlayer.powerUpItemId == PowerUpItem.REVIVE else "Hold",
             inputBindingString(Button.INTERACT),
-            [
+            evalOnce([
                 " ",
                 f"to stop dmg over time, cure or vaccinate, and gain {CURE_BONUS_HP} temp HP",
                 "to revive them",
@@ -273,13 +275,13 @@ rule "EFFECT/TEXT (PERMANENT)":
                 "to increase your dmg and speed",
                 "to rapidly charge your ultimate",
                 "to stun nearby enemies"
-            ][localPlayer.powerUpItemId]
+            ])[eventPlayer.powerUpItemId]
         ),
         HudPosition.LEFT,
         100,
-        powerUpColorListConst[localPlayer.powerUpItemId],
-        powerUpColorListConst[localPlayer.powerUpItemId],
-        powerUpColorListConst[localPlayer.powerUpItemId],
+        powerUpColorListConst[eventPlayer.powerUpItemId],
+        powerUpColorListConst[eventPlayer.powerUpItemId],
+        powerUpColorListConst[eventPlayer.powerUpItemId],
         HudReeval.VISIBILITY_STRING_AND_COLOR
     )
 

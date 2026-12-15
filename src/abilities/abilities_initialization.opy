@@ -50,6 +50,8 @@ rule "PLAYER ENHANCEMENT AND AUGMENT INITIALIZATION":
     @Condition eventPlayer.isDummy() == false
     @Condition eventPlayer.isHeroSwitchRespawn == false
 
+    # Create the carried item HUD in its owner's rule, like the ability cards.
+    createCarriedItemHud()
     # Initialize the enhancement before the augment's health-readiness wait.
     initializePlayerEnhancement()
     initializePlayerAugment()
