@@ -80,18 +80,19 @@ globalvar phaseSlot0  # Menu zombie palette -> objective-visual cleanup index; g
 #!define startMenuZombieColorList phaseSlot0
 #!define objectiveVisualCleanupIndex phaseSlot0
 
-globalvar phaseSlot1  # Menu objective palette -> placement attempts / Biomorphing cleanup / Satellite firing counter.
-# Owners: global_start_menu.opy, then objective_type_biomorphing.opy / objective_type_satellite_uplink.opy.
+globalvar phaseSlot1  # Menu objective palette -> placement attempts / Biomorphing cleanup / Satellite or Snowman countdown.
+# After mission placement, only the current objective can own this counter.
 #!define startMenuObjectiveColorList phaseSlot1
 #!define missionPlacementAttemptCount phaseSlot1
 #!define biomorphingCleanupIndex phaseSlot1
 #!define satelliteFiringStepsRemaining phaseSlot1
+#!define snowmanWavesRemaining phaseSlot1
 
-globalvar phaseSlot2  # Menu enhancement palette -> Rescue spawn distance / Satellite terminal spacing (115 / 50 before use).
+globalvar phaseSlot2  # Menu enhancement palette -> Rescue spawn distance / terminal or snowball spacing (115 / 50 before use).
 # Owners: global_start_menu.opy -> subroutines.opy and objective_type_survivor_rescue.opy / objective_type_satellite_uplink.opy.
 #!define startMenuEnhancementColorList phaseSlot2
 #!define rescueMinSpawnDistance phaseSlot2
-#!define satelliteMinTerminalSpacing phaseSlot2
+#!define objectiveMinPointSpacing phaseSlot2
 
 globalvar phaseSlot3  # Challenge votes (startup/global/player menu) -> Biomorphing names (subroutines, Biomorphing HUD/drops).
 #!define challengeVoteList phaseSlot3
@@ -124,7 +125,7 @@ globalvar phaseSlot9  # Menu enhancement icons -> Biomorphing goal text (goal ru
 #!define biomorphingGoalText phaseSlot9
 
 globalvar phaseSlot10  # Menu spacing/readiness (0 -> 40) -> current objective type.
-# Menu values cannot match objective IDs 1-7; START GAME restores the empty queue head before generation.
+# Menu values cannot match objective IDs 1-8; START GAME restores the empty queue head before generation.
 # The final menu angle writer is phase-guarded, including after scene-setup waits.
 #!define startMenuSpacingAngle phaseSlot10
 #!define currentObjectiveType phaseSlot10
@@ -182,38 +183,44 @@ globalvar objectiveProgressSlot          # Shared progress storage; generic rese
 #!define killZoneEliminationScore objectiveProgressSlot
 #!define zombieEggHealthPercent objectiveProgressSlot
 #!define satelliteTerminalProgressList objectiveProgressSlot
+#!define snowballRadiusList objectiveProgressSlot
 globalvar objectiveDescription           # Current task description displayed by the global match HUD.
 globalvar objectiveColor                 # Shared objective visual color, including Showdown progress-loss flashes.
 globalvar incompleteObjectiveType        # Queue head while the objective is incomplete, otherwise No Preference.
 globalvar isObjectiveComplete            # Requests objective advancement and coordinates objective/player recovery rules.
 globalvar objectivePlayerList            # Players currently capturing, repairing, depositing resources or extracting.
 globalvar objectiveEntityIdList          # Global objective effect/text/icon/progress-bar IDs retained for cleanup.
-globalvar objectivePositionsSlot         # World-position list; startup reset, then Biomorphing drops or Satellite terminals (subroutines/objectives).
+globalvar objectivePositionsSlot         # World positions of Biomorphing drops, Satellite terminals or snowball bases.
 #!define objectivePositionsList objectivePositionsSlot
 #!define biomorphingResourcePositionList objectivePositionsSlot
 #!define satelliteTerminalPositionList objectivePositionsSlot
+#!define snowballBaseList objectivePositionsSlot
 
-globalvar objectivePlacementSlot         # Candidate vector held across waits: mission placement (global menu), then Rescue NPC spawning.
+globalvar objectivePlacementSlot         # Mission generation, then Rescue spawn candidate or terminal/snowball grid pool across retries.
 #!define missionCandidatePosition objectivePlacementSlot
 #!define rescueCandidatePosition objectivePlacementSlot
+#!define objectivePointPool objectivePlacementSlot
 
-globalvar objectiveMotionSlot            # Rescue saved radius or Kill Zone center; subroutines/objectives/bots.
+globalvar objectiveMotionSlot            # Rescue saved radius, Kill Zone center or stacked snowball indices from largest to smallest.
 #!define rescueSavedRadius objectiveMotionSlot
 #!define killZoneCenter objectiveMotionSlot
+#!define stackedSnowballList objectiveMotionSlot
 
-globalvar objectiveCheckpointSlot        # Generic reset, then next 25-percent checkpoint in Showdown or Biomorphing (subroutines/objectives).
+globalvar objectiveCheckpointSlot        # Generic reset, then Showdown or Biomorphing checkpoint.
 #!define objectiveNextCheckpoint objectiveCheckpointSlot
 #!define showdownNextCheckpoint objectiveCheckpointSlot
 #!define biomorphingNextCheckpoint objectiveCheckpointSlot
 
-globalvar objectiveQueueSlot             # Showdown contesting-zombie list (also bots/HUD), or Biomorphing resource-goal queue.
+globalvar objectiveQueueSlot             # Showdown contesting zombies, Biomorphing goal queue or carriers by snowball index.
 #!define showdownContestingZombieList objectiveQueueSlot
 #!define biomorphingGoalQueueList objectiveQueueSlot
+#!define snowballCarrierList objectiveQueueSlot
 
-globalvar objectiveActorSlot             # Generic transition reset, then Rescue NPC or Satellite laser target; subroutines/objectives/bots.
+globalvar objectiveActorSlot             # Generic reset, then Rescue NPC, Satellite laser target or finished snowman's bottom sphere center during freeze waves.
 #!define objectiveActor objectiveActorSlot
 #!define rescueSurvivor objectiveActorSlot
 #!define satelliteLaserTarget objectiveActorSlot
+#!define snowmanWaveCenter objectiveActorSlot
 
 # Biomorphing objective: goals, resources and deferred drops.
 globalvar isBiomorphingGoalPending         # Requests Biomorphing resource cleanup and initialization of the next resource goal.
@@ -264,8 +271,7 @@ globalvar objectivesRemaining = -1  # Position queue length minus the extraction
 
 # Gameplay uses role aliases; neutral slots describe storage.
 # Team-exclusive sharing is per receiver: never write a bot role on Team 1 or a player role on Team 2.
-# Three vote fields -> trade position, trade index and previous item on humans.
-# Rescue path lives on a separate Team 1 dummy; trade fields must survive waits.
+# Human zombie votes give way to snowball ownership. Rescue paths live on separate Team 1 dummies.
 # END VOTING aborts after the phase boundary; all pregame visuals are destroyed before runtime.
 # Keep pregameState for late joins, botBaseHealth for unscoped Kill Zone reads,
 # and botBiteDamage for the shared explosion helper. Keep default-only reads on both teams separate.
@@ -808,8 +814,10 @@ playervar objectiveActorKindSlot  # Biomorphing resource type on both teams, or 
 # Rescue NPC mood/status icon: halo, sad, dizzy or extraction celebration.
 #!define rescueMoodIcon objectiveActorKindSlot
 
-playervar menuTradeItemSlot  # Team 1: pregame zombie vote.
+playervar menuTradeItemSlot  # Team 1: pregame zombie vote, cleared by START GAME before gameplay.
 #!define pregameZombieVote menuTradeItemSlot
+# One-based snowball slot, zero for free hands. Negative values request a manual or forced release.
+#!define carriedSnowballSlot menuTradeItemSlot
 
 # Chased variables
 

@@ -47,6 +47,9 @@ rule "DOWNFALLEN GRABS PLAYER":
     eventPlayer.botAbilityTarget = eventPlayer.botTarget
     eventPlayer.botIsDownfallenGrabbing = true
     eventPlayer.botAbilityTarget.isCrowdControlCooldownActive = true
+    # This scripted grab precedes the native knockdown and can end without one.
+    if eventPlayer.botAbilityTarget.carriedSnowballSlot:
+        eventPlayer.botAbilityTarget.carriedSnowballSlot = SNOWBALL_FORCE_DROP
     eventPlayer.botIsThrottleOverridden = true
     eventPlayer.stopThrottleInDirection()
     refillUltimateCharge()

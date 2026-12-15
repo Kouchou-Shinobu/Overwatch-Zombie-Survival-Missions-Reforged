@@ -10,6 +10,7 @@ def checkGrapnelCaster():
         eventPlayer.hasSpawned()
         and eventPlayer.isAlive()
         and not survivorMovementBlocked
+        and not eventPlayer.carriedSnowballSlot
         and eventPlayer.getHero() == eventPlayer.enhancementGrapnelLaunchHero
     )
 
@@ -101,7 +102,7 @@ macro useGrapnelLauncher():
     grapnelExitUpSpeed = 0
     grapnelCleanup:
     clearEnhancementAttackBeam()
-    if isGameplayActive and eventPlayer.isAlive():
+    if isGameplayActive and eventPlayer.isAlive() and not eventPlayer.carriedSnowballSlot:
         augmentPushRingCenter = playerBodyCenter(eventPlayer)
         playAugmentPushRing()
         # The ring center is consumed. Reuse the pull scratch for wave targets.

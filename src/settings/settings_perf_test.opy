@@ -14,6 +14,7 @@ macro PERF_WORKSHOP_SETTINGS = {
     "Number of Objectives": 5,
     "Number of zombies": 12,
     "Satellite Uplink.": false,
+    "Snowball Run.": false,
     "Standoff.": false,
     "Survivor Rescue.": false,
     "Zombie Egg.": false,

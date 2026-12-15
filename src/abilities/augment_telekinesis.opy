@@ -142,6 +142,10 @@ rule "[LONG_REACH] CARNAGE":
 def extendAugmentMelee():
     @Name "[LONG_REACH] extendAugmentMelee"
 
+    # A swing or Carnage can already be in its windup when Interact claims a snowball.
+    if eventPlayer.carriedSnowballSlot:
+        return
+
     # Scale the scalar scratch once before the query, rather than per candidate.
     augmentMeleeRadius *= eventPlayer.sizeScale
     augmentMeleeReach *= augmentMeleeRadius

@@ -44,6 +44,7 @@
 #!include "objective_types/objective_type_survivor_rescue.opy"
 #!include "objective_types/objective_type_zombie_egg.opy"
 #!include "objective_types/objective_type_satellite_uplink.opy"
+#!include "objective_types/objective_type_snowball_run.opy"
 #!include "game/players_game_in_progress.opy"
 #!include "abilities/hero_tuning.opy"
 #!include "game/barrier_interaction.opy"

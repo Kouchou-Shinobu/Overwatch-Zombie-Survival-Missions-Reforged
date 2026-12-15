@@ -78,6 +78,7 @@ rule "ENGINEER TURRET DEPLOY":
     @Condition eventPlayer.isAlive() == true
     @Condition eventPlayer.isHoldingButton(Button.MELEE) == true
     @Condition eventPlayer.isHoldingButton(Button.CROUCH) == false
+    @Condition eventPlayer.carriedSnowballSlot == 0
 
     # Crouch is reserved for armor. The 0.25s Melee hold matches inventory
     # powerups. Guards run only after a confirmed hold, so taps stay silent.

@@ -41,11 +41,14 @@ rule "[CHARGE_BATTERY] PLACE BATTERY":
     @Condition isGameplayActive == true
     @Condition eventPlayer.isAlive() == true
     @Condition eventPlayer.enhancementBatteryPlacementCooldown <= 0
+    @Condition eventPlayer.carriedSnowballSlot == 0
     
     wait(0.5, Wait.ABORT_WHEN_FALSE)
     placementWindupColor = Color.YELLOW
     playPlacementWindupFeedback()
-    waitUntil(not eventPlayer.isHoldingButton(Button.MELEE) or eventPlayer.isDead(), Math.INFINITY)
+    waitUntil(not eventPlayer.isHoldingButton(Button.MELEE) or eventPlayer.isDead() or eventPlayer.carriedSnowballSlot != 0, Math.INFINITY)
+    if eventPlayer.carriedSnowballSlot:
+        return
     checkEnhancementPlacement()
     if isEnhancementPlacementInvalid:
         return

@@ -30,6 +30,9 @@ rule "CROUCH + INTERACT (LASER BARRICADE)":
     @Condition (eventPlayer.enhancementId != Enhancement.WRESTLER or not eventPlayer.enhancementCarryState) == true
     @Condition canPlaceLaserBarricade() == true
 
+    # Consume the chord even when the snowball is released before Interact is let go.
+    if eventPlayer.carriedSnowballSlot and isGameplayActive:
+        return
     placeLaserBarricadeAugmentMacro()
 
 
@@ -51,7 +54,7 @@ rule "DOUBLE TAP JUMP (DASH / HIGHRISE)":
     if not ruleCondition:
         return
 
-    if not survivorMovementBlocked:
+    if not survivorMovementBlocked and not eventPlayer.carriedSnowballSlot:
         if eventPlayer.augmentId == Augment.DASH:
             useDashAirActionMacro()
         else:
@@ -67,6 +70,7 @@ rule "CROUCH + JUMP (AUGMENTS)":
     @Condition eventPlayer.isHoldingButton(Button.CROUCH) == true
     @Condition eventPlayer.isHoldingButton(Button.JUMP) == true
     @Condition eventPlayer.isAlive() == true
+    @Condition eventPlayer.carriedSnowballSlot == 0
 
     if eventPlayer.augmentId == Augment.TELEKINESIS:
         useTelekinesisPushMacro()

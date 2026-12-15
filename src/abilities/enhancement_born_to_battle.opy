@@ -11,6 +11,7 @@ rule "BORN TO BATTLE PLAYER USES ABILITY CHARGE":
     @Team 1
     @Condition eventPlayer.enhancementId == Enhancement.BORN_TO_BATTLE
     @Condition eventPlayer.enhancementBattleResetCharges >= 1
+    @Condition eventPlayer.carriedSnowballSlot == 0
     @Condition [Button.SECONDARY_FIRE, Button.ABILITY_1, Button.ABILITY_2, Button.CROUCH, Button.JUMP].any(lambda x: eventPlayer.isHoldingButton(x)) == true
 
     # Retain button priority and fall back to the previous choice if all buttons were released.

@@ -79,7 +79,7 @@ enum Augment:
 
 # Objective IDs also index objectiveTypeVoteList and identify entries in objectiveTypeList.
 # Biomorphing and Survivor Rescue are only selectable through the mixed pool.
-# Keep the existing IDs; 8 is unused and Mixed Objectives is a voting option only.
+# Mixed Objectives is a voting option only.
 enum ObjectiveType:
     NO_PREFERENCE = 0,
     SHOWDOWN = 1,
@@ -89,6 +89,7 @@ enum ObjectiveType:
     KILL_ZONE = 5,
     ZOMBIE_EGG = 6,
     SATELLITE_UPLINK = 7,
+    SNOWBALL_RUN = 8,
     MIXED_OBJECTIVES = 9,
 
 # Ordered states for pregame hero selection and readiness; jump/crouch move one step at a time.

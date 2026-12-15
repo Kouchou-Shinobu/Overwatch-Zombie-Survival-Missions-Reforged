@@ -154,7 +154,7 @@ rule "EFFECTS/TEXTS":
         startMenuZombieColorList[localPlayer.pregameZombieVote],
         HudReeval.VISIBILITY_STRING_AND_COLOR
     )
-    #Objective Type: arrays use raw IDs; 3, 4 and 8 have no standalone menu row.
+    #Objective Type: arrays use raw IDs; 3 and 4 have no standalone menu row.
     startMenuObjectiveColorList = decodeColorPalette(NL_OBJECTIVE_MENU_COLORS_OFFSET, NL_OBJECTIVE_MENU_COLORS_LEN)
     hudText(
         getPlayers(Team.1),
@@ -167,7 +167,7 @@ rule "EFFECTS/TEXTS":
             "Objective Type: Kill Zone {0}".format(iconString(Icon.RING_THICK) if not (ceil(getTotalTimeElapsed() * 1.25) % 2) else iconString(Icon.RING_THIN)),
             "Objective Type: Zombie Egg {0}".format(iconString(Icon.RADIOACTIVE)),
             "Objective Type: Satellite Uplink {0}".format(iconString(Icon.MOON)),
-            null,
+            f"Objective Type: Snowball Run {abilityIconString(Hero.MEI, Button.ULTIMATE)}",
             "Objective Type: Mixed Objectives {0}".format(iconString(Icon.SPIRAL))
         ][localPlayer.pregameObjectiveVote],
         padLeftHudText([
@@ -179,7 +179,7 @@ rule "EFFECTS/TEXTS":
             "Clear zombies from a designated area",
             "Survivors must destroy an object that is spawning zombies",
             "Survivors must repair terminals to communicate with a satellite",
-            " ",
+            "Roll three snowballs into a snowman to freeze zombies in sight",
             "Randomly assigns all types of objectives"
         ][localPlayer.pregameObjectiveVote]),
         "Change Vote (Press [{0}])".format(inputBindingString(Button.ABILITY_2)) if isVoting or localPlayer.pregameObjectiveVote == 0 else [],

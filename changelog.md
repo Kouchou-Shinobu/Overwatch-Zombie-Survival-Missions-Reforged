@@ -4,6 +4,7 @@
 
 ### New
 
+- **Snowball Run** is a new game mode enabled by default in objective voting and Mixed Objectives. Roll three snowballs into the white ring to build a snowman. For 20 seconds, it sends out a wave every second that freezes zombies in sight for 1.5 seconds.
 - Lobby hosts can enable Auto Restart Match in Workshop Settings to restart the match 2.5 seconds after victory or defeat is declared and skip Play of the Game. The option is off by default.
 - Lobby hosts can set the voting and preparation durations separately in Workshop Settings. Each defaults to 30 seconds and can be set from 15 to 60 seconds.
 - Hudson's Lights Out makes zombies lose their current target and prevents them from picking a target by sight for 3 seconds after each hit.

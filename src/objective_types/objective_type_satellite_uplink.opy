@@ -35,7 +35,7 @@ macro fireSatelliteMacro():
     waitFiveSeconds()
     smallMessage(getPlayers(Team.1), "Firing sequence commenced")
     #Fire satellite
-    for satelliteFiringStepsRemaining in range(40, 0, -1):
+    for satelliteFiringStepsRemaining in range(2 * SATELLITE_FIRE_SECONDS, 0, -1):
         stopChasing(satelliteLaserPosition)
         satelliteLaserTarget = (sorted(getLivingPlayers(Team.2).filter(lambda player: not player.botIsTeleporting), lambda x: distance(x, satelliteLaserPosition)))[0]
         if satelliteLaserTarget:
@@ -62,48 +62,40 @@ macro fireSatelliteMacro():
     stopChasing(satelliteLaserPosition)
 
 
-rule "SET UP TERMINAL POSITIONS":
-    @Condition incompleteObjectiveType == ObjectiveType.SATELLITE_UPLINK
+rule "SET UP SATELLITE TERMINALS OR SNOWBALLS":
+    @Condition incompleteObjectiveType in [ObjectiveType.SATELLITE_UPLINK, ObjectiveType.SNOWBALL_RUN]
     @Condition isGameplayActive == true
-    @Condition (len(satelliteTerminalProgressList) != len(satelliteTerminalPositionList) or satelliteTerminalPositionList.any(lambda x: x.x == null)) == true
+    # Only valid grid points are appended. A later snowball drop on x = 0 must not restart placement.
+    @Condition len(objectivePositionsList) < 3
     
-    wait(0.016, Wait.ABORT_WHEN_FALSE)
-    #!define satelliteTerminalCandidatePositionList tmp0
-    satelliteTerminalCandidatePositionList = mapGridList.filter(lambda point:
+    # The grid and site stay fixed throughout placement. Filter the grid just once.
+    objectivePointPool = mapGridList.filter(lambda point:
         point.x != null
         and distance(point, currentObjectivePosition) > 10
         and distance(point, currentObjectivePosition) < 50
     )
-    # Spacing retries cannot help if the base pool cannot fill all terminal slots.
-    if len(satelliteTerminalCandidatePositionList) < len(satelliteTerminalProgressList):
+    # Spacing retries cannot help if the base pool cannot fill all three slots.
+    if len(objectivePointPool) < 3:
         markObjectiveComplete()
         return
 
-    if satelliteMinTerminalSpacing > 0:
-        # satelliteSpacingTerminalIndex: existing terminal index, to exclude nearby candidate locations from satelliteTerminalCandidatePositionList.
-        #!define satelliteSpacingTerminalIndex tmp1
-        for satelliteSpacingTerminalIndex in range(len(satelliteTerminalPositionList)):
-            satelliteTerminalCandidatePositionList = satelliteTerminalCandidatePositionList.filter(lambda point: (
-                distance(point, satelliteTerminalPositionList[satelliteSpacingTerminalIndex]) >= satelliteMinTerminalSpacing
+    # Both scratch slots expire before the next placement tick.
+    #!define pointCandidates tmp0
+    #!define placedPointIndex tmp1
+    while len(objectivePositionsList) < 3:
+        wait(0.016, Wait.ABORT_WHEN_FALSE)
+        pointCandidates = objectivePointPool
+        for placedPointIndex in range(len(objectivePositionsList)):
+            pointCandidates = pointCandidates.filter(lambda point: (
+                distance(point, objectivePositionsList[placedPointIndex]) >= objectiveMinPointSpacing
             ))
-    else:
-        # With no spacing requirement, the terminals must still occupy distinct points.
-        satelliteTerminalCandidatePositionList = satelliteTerminalCandidatePositionList.exclude(satelliteTerminalPositionList)
-
-    if satelliteTerminalCandidatePositionList:
-        satelliteTerminalPositionList.append(random.choice(satelliteTerminalCandidatePositionList))
-    elif satelliteMinTerminalSpacing > 0:
-        del satelliteTerminalPositionList[len(satelliteTerminalPositionList) - 1]
-        satelliteMinTerminalSpacing = max(0, satelliteMinTerminalSpacing - 5)
-    else:
-        markObjectiveComplete()
-        return
-
-    if len(satelliteTerminalPositionList) > 3:
-        satelliteTerminalPositionList = []
-        satelliteTerminalProgressList = [0, 0, 0]
-    if ruleCondition:
-        loop()
+        if pointCandidates:
+            objectivePositionsList.append(random.choice(pointCandidates))
+        else:
+            del objectivePositionsList[len(objectivePositionsList) - 1]
+            # Grid points are >2.5 m apart. At 1 m only previously chosen points are excluded.
+            objectiveMinPointSpacing = max(1, objectiveMinPointSpacing - 5)
+    objectivePointPool = null
 
 
 rule "PLAYERS AT TERMINALS CONTROLS":
@@ -152,7 +144,7 @@ rule "PLAYERS REPAIR TERMINALS":
                     satelliteTerminalProgressList[satelliteRepairTerminalIndex] = 100
                     bigMessage(getPlayers(Team.1), "A terminal is back online!")
                     playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, objectiveColor, satelliteRepairTerminalPosition, objectiveRad * 2)
-                    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, satelliteRepairTerminalPosition, 100)
+                    playObjectiveInteractionSound(satelliteRepairTerminalPosition)
     #All terminals repaired
     if satelliteTerminalProgressList.all(lambda x: x >= 100):
         wait(1)

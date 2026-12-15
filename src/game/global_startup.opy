@@ -15,10 +15,11 @@ macro setAvailableObjectivesMacro():
     objectiveTypeVoteList[ObjectiveType.ZOMBIE_EGG] = createWorkshopSettingBool("Available Objective Types", "Zombie Egg", DEFAULT_OBJECTIVE_ZOMBIE_EGG, 5)
     #Set objective type votes empty
     objectiveTypeVoteList[ObjectiveType.SATELLITE_UPLINK] = createWorkshopSettingBool("Available Objective Types", "Satellite Uplink", DEFAULT_OBJECTIVE_SATELLITE_UPLINK, 6)
+    objectiveTypeVoteList[ObjectiveType.SNOWBALL_RUN] = createWorkshopSettingBool("Available Objective Types", "Snowball Run", DEFAULT_OBJECTIVE_SNOWBALL_RUN, 7)
     #Set objective type votes empty
     objectiveTypeVoteList[ObjectiveType.MIXED_OBJECTIVES] = createWorkshopSettingBool("Available Objective Types", "Mixed Objectives", DEFAULT_OBJECTIVE_MIXED_OBJECTIVES, 8)
     #Mixed Objectives pool
-    # These objective IDs are consecutive (1-7), so each enabled setting uses its index plus one.
+    # These objective IDs are consecutive (1-8), so each enabled setting uses its index plus one.
     mixedObjectiveTypeList = [
         createWorkshopSettingBool("Mixed Objectives Pool", "Standoff.", DEFAULT_MIXED_OBJECTIVE_STANDOFF, 1),
         createWorkshopSettingBool("Mixed Objectives Pool", "Bosses.", DEFAULT_MIXED_OBJECTIVE_BOSSES, 2),
@@ -27,6 +28,7 @@ macro setAvailableObjectivesMacro():
         createWorkshopSettingBool("Mixed Objectives Pool", "Kill Zone.", DEFAULT_MIXED_OBJECTIVE_KILL_ZONE, 5),
         createWorkshopSettingBool("Mixed Objectives Pool", "Zombie Egg.", DEFAULT_MIXED_OBJECTIVE_ZOMBIE_EGG, 6),
         createWorkshopSettingBool("Mixed Objectives Pool", "Satellite Uplink.", DEFAULT_MIXED_OBJECTIVE_SATELLITE_UPLINK, 7),
+        createWorkshopSettingBool("Mixed Objectives Pool", "Snowball Run.", DEFAULT_MIXED_OBJECTIVE_SNOWBALL_RUN, 8),
     ].map(lambda enabled, i: (i + 1) * enabled)
     #Removed disabled objectives
     mixedObjectiveTypeList.remove(ObjectiveType.NO_PREFERENCE)
@@ -294,6 +296,8 @@ rule "START GAME":
     destroyAllHudTexts()
     destroyAllIcons()
     destroyAllInWorldTexts()
+    # Zombie votes have no readers after the pregame HUD is gone.
+    getPlayers(Team.1).carriedSnowballSlot = 0
     # Keep the pregame camera until PLAYER INITIALIZATION finishes placement and facing.
     # Its coordinates have independent storage, so publishing objective caches cannot move it.
     refreshCurrentObjectiveType()

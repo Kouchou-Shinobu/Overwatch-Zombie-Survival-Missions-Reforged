@@ -56,7 +56,10 @@ rule "PLAYER INITIALIZATION":
     eventPlayer.reviveTimeRemaining = 5
     eventPlayer.rescueTimeRemaining = mustReviveTime
     eventPlayer.infectionLevel = 0
+    eventPlayer.setPrimaryFireEnabled(true)
+    eventPlayer.setSecondaryFireEnabled(true)
     enableDisableAbilities()
+    eventPlayer.enableHeroHud()
     eventPlayer.sizeScale = 1
     if eventPlayer.pregameState == PregameState.SELECTING_HERO:
         # The registry lookup returns the previous index, including -1 for a new name.

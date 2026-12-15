@@ -1,7 +1,7 @@
 #!mainFile "../../main.opy"
 subroutine chooseAimSortedEyeTarget
 subroutine markObjectiveComplete
-subroutine applyObjectiveBossBaseStats
+subroutine finishSnowballRelease
 subroutine waitTenthSecond
 subroutine waitEighthSecond
 subroutine waitFiveSeconds
@@ -594,22 +594,21 @@ def shortenPrematchTimer():
 def enableDisableAbilities():
     @Name "enableDisableAbilities"
 
-    if isPregameSetup:
-        eventPlayer.disableHeroHud()
-        eventPlayer.setPrimaryFireEnabled(false)
-        eventPlayer.setSecondaryFireEnabled(false)
+    # Menu and gameplay initialization handle both fire modes. Carrying leaves them untouched.
+    if isPregameSetup or eventPlayer.carriedSnowballSlot:
         eventPlayer.setAbility1Enabled(false)
         eventPlayer.setAbility2Enabled(false)
         eventPlayer.setUltEnabled(false)
         eventPlayer.setMeleeEnabled(false)
     else:
-        eventPlayer.setPrimaryFireEnabled(true)
-        eventPlayer.setSecondaryFireEnabled(true)
         eventPlayer.setAbility1Enabled(true)
         eventPlayer.setAbility2Enabled(true)
         eventPlayer.setUltEnabled(true)
         eventPlayer.setMeleeEnabled(true)
-        eventPlayer.enableHeroHud()
+
+
+macro playObjectiveInteractionSound(position):
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, position, 100)
 
 
 def playObjectiveCompletionSound():
@@ -622,7 +621,7 @@ def playObjectiveCompletionSound():
 
 
 macro isStandardMissionObjective():
-    abs(currentObjectiveType - (ObjectiveType.SHOWDOWN + ObjectiveType.SATELLITE_UPLINK) / 2) <= (ObjectiveType.SATELLITE_UPLINK - ObjectiveType.SHOWDOWN) / 2
+    abs(currentObjectiveType - (ObjectiveType.SHOWDOWN + ObjectiveType.SNOWBALL_RUN) / 2) <= (ObjectiveType.SNOWBALL_RUN - ObjectiveType.SHOWDOWN) / 2
 
 
 def markObjectiveComplete():
@@ -653,11 +652,11 @@ def objectivesManagement():
             playObjectiveCompletionSound()
             playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, objectiveRad * 2)
             playEffect(getPlayers(Team.1), DynamicEffect.BAD_EXPLOSION, Color.LIME_GREEN, currentObjectivePosition, 3)
-        elif currentObjectiveType == ObjectiveType.SATELLITE_UPLINK:
+        elif currentObjectiveType in [ObjectiveType.SATELLITE_UPLINK, ObjectiveType.SNOWBALL_RUN]:
             playObjectiveCompletionSound()
-        # Objective IDs 1..7 are contiguous; unsupported IDs previously produced no completion message.
+        # Objective IDs 1..8 are contiguous; unsupported IDs produce no completion message.
         if isStandardMissionObjective():
-            bigMessage(getPlayers(Team.1), ["Showdown Conquered!", "Giant zombie eliminated!", "Biomorphing completed!", "The survivors have been rescued!", "The kill zone has been cleared!", "The egg has been destroyed!", "Firing sequence complete!"][currentObjectiveType - 1])
+            bigMessage(getPlayers(Team.1), ["Showdown Conquered!", "Giant zombie eliminated!", "Biomorphing completed!", "The survivors have been rescued!", "The kill zone has been cleared!", "The egg has been destroyed!", "Firing sequence complete!", "Snowball Run complete!"][currentObjectiveType - 1])
         wait()
         del objectivePositionList[0]
         refreshCurrentObjectivePosition()
@@ -666,7 +665,7 @@ def objectivesManagement():
         missionBossActor.isMissionBoss = false
         bossStateList = []
         missionBossActor = null
-        satelliteLaserTarget = null
+        objectiveActor = null
     waitQuarterSecond()
     if not objectivesRemaining:
         objectivePlayerList = []
@@ -678,8 +677,8 @@ def objectivesManagement():
     else:
         # Unsupported objective IDs keep the previous description and skip the start message.
         if isStandardMissionObjective():
-            objectiveDescription = ["Keep zombies away in the Showdown!", "Eliminate the boss", "Convert biowaste into powerups!", "Rescue survivors", "Clear the kill zone", "Destroy the egg", "Repair satellite control terminals"][currentObjectiveType - 1]
-            bigMessage(getPlayers(Team.1), ["Proceed to the Showdown!", "Eliminate the giant zombie!", "Find the indicated material and deposit it!", "Locate survivors and bring them to the extraction site!", "Get to the kill zone and clear zombies!", "Destroy the zombie egg!", "Repair the satellite control terminals!"][currentObjectiveType - 1])
+            objectiveDescription = ["Keep zombies away in the Showdown!", "Eliminate the boss", "Convert biowaste into powerups!", "Rescue survivors", "Clear the kill zone", "Destroy the egg", "Repair satellite control terminals", "Build a snowman in the white ring"][currentObjectiveType - 1]
+            bigMessage(getPlayers(Team.1), ["Proceed to the Showdown!", "Eliminate the giant zombie!", "Find the indicated material and deposit it!", "Locate survivors and bring them to the extraction site!", "Get to the kill zone and clear zombies!", "Destroy the zombie egg!", "Repair the satellite control terminals!", "Roll three snowballs to the white ring!"][currentObjectiveType - 1])
         if currentObjectiveType == ObjectiveType.SHOWDOWN:
             showdownCapturePercent = 0
             chaseAtRate(objectiveRad, max(5, showdownCapturePercent / 4), 1)
@@ -707,13 +706,19 @@ def objectivesManagement():
             killZoneEliminationScore = 0
         elif currentObjectiveType == ObjectiveType.ZOMBIE_EGG:
             objectiveRad = 0
-        elif currentObjectiveType == ObjectiveType.SATELLITE_UPLINK:
-            objectiveRad = 3
-            objectiveColor = Color.BLUE
-            satelliteTerminalPositionList = []
-            satelliteTerminalProgressList = [0, 0, 0]
-            #Initial terminal spacing
-            satelliteMinTerminalSpacing = 50
+        elif currentObjectiveType in [ObjectiveType.SATELLITE_UPLINK, ObjectiveType.SNOWBALL_RUN]:
+            objectivePositionsList = []
+            objectiveMinPointSpacing = 50
+            if currentObjectiveType == ObjectiveType.SATELLITE_UPLINK:
+                objectiveRad = 3
+                objectiveColor = Color.BLUE
+                satelliteTerminalProgressList = [0, 0, 0]
+            else:
+                objectiveRad = 3.5
+                objectiveColor = Color.WHITE
+                snowballRadiusList = [SNOWBALL_INITIAL_RADIUS, SNOWBALL_INITIAL_RADIUS, SNOWBALL_INITIAL_RADIUS]
+                snowballCarrierList = []
+                stackedSnowballList = []
     #Updates global objective entities
     globalObjectiveEntityManagementMacro()
     isObjectiveComplete = false
@@ -1129,7 +1134,7 @@ def chooseAimSortedEyeTarget():
     aimSortedEyeTarget = sorted(aimSortedEyeTarget, lambda target: angleBetweenVectors(eventPlayer.getFacingDirection(), directionTowards(eventPlayer.getEyePosition(), target.getEyePosition())))[0]
 
 
-def applyObjectiveBossBaseStats():
+macro applyObjectiveBossBaseStats():
     # Bosses and the Egg share the base health and size before native scaling.
     eventPlayer.botBaseHealth = BOSS_OBJECTIVE_BASE_HEALTH
     eventPlayer.botBossHealth = BOSS_OBJECTIVE_BASE_HEALTH

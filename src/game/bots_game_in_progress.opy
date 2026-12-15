@@ -29,8 +29,8 @@ macro collectNearbyZombieLoot():
 
 
 macro botTeleportCenterMacro():
-    #Standoff, Extraction, Biomorphing, Zombie Egg
-    if currentObjectiveType in [ObjectiveType.SHOWDOWN, ObjectiveType.BIOMORPHING, ObjectiveType.ZOMBIE_EGG]:
+    #Standoff, Extraction, Biomorphing, Zombie Egg, Snowball Run
+    if currentObjectiveType in [ObjectiveType.SHOWDOWN, ObjectiveType.BIOMORPHING, ObjectiveType.ZOMBIE_EGG, ObjectiveType.SNOWBALL_RUN]:
         botTeleportPivot = currentObjectivePosition
         setClosestPlayerTeleportCenter()
     #Boss

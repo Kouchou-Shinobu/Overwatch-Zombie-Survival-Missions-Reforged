@@ -29,7 +29,7 @@ macro isBarricadePreviewRequested():
 
 
 macro isBatteryPreviewRequested():
-    eventPlayer.isHoldingButton(Button.MELEE) and not eventPlayer.enhancementBatteryPlacementCooldown
+    eventPlayer.isHoldingButton(Button.MELEE) and not eventPlayer.enhancementBatteryPlacementCooldown and not eventPlayer.carriedSnowballSlot
 
 
 rule "CHARGE BATTERY AND LASER BARRICADE PREVIEW":
@@ -78,6 +78,7 @@ rule "ENHANCEMENT DOUBLE CROUCH":
     @Condition isGameplayActive == true
     @Condition eventPlayer.isAlive() == true
     @Condition eventPlayer.isHoldingButton(Button.CROUCH) == true
+    @Condition eventPlayer.carriedSnowballSlot == 0
 
     waitUntil(not eventPlayer.isHoldingButton(Button.CROUCH), ENHANCEMENT_CROUCH_TAP_WINDOW)
     if eventPlayer.isHoldingButton(Button.CROUCH):

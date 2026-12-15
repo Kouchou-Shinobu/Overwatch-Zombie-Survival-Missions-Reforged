@@ -123,6 +123,18 @@ The five mutations work as they did in the original ZSMM (786TW).
 - **Five seconds after the match timer starts, all dead players are moved to their nearest walkable ground and revived together.** A team wipe cannot end the match in the first six seconds.
 - **Completing an objective gives the team more time to rescue downed players.** It adds the full current rescue allowance, between **30 and 60 seconds**, to each downed player's active timer. For example, **12 seconds** remaining with a **60-second** allowance becomes **72 seconds**.
 
+#### Snowball Run
+
+In this new game mode, your team builds a snowman that freezes zombies. **Snowball Run** is enabled by default in objective voting and **Mixed Objectives**.
+
+1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Press **Interact** within **2 m** of a snowball's base to pick it up. You don't need to aim at it or have a clear line of sight.
+2. Roll the snowball to the **white ring**. While you move, its radius grows by **0.025 m every 0.5 seconds**, from **0.3 m** up to **5 m**. You move **30% slower** and can still use primary and secondary fire. Quick melee and abilities are disabled.
+3. Press **Interact** inside the ring to place the snowball. Bring the snowballs in any order. They stack automatically from largest at the bottom to smallest at the top.
+
+Pressing **Interact** outside the ring or getting hit by crowd control makes you drop the snowball. Dropped snowballs move to the nearest walkable spot if needed, even if the carrier disconnects. Picking up, dropping, or placing a snowball plays the **Satellite Uplink** terminal repair sound.
+
+For **20 seconds**, the finished snowman sends out a white wave every second. Each wave plays the placement sound and freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
+
 #### Objective boss and Zombie Egg damage resistance
 
 | Difficulty | Objective boss | Zombie Egg |
