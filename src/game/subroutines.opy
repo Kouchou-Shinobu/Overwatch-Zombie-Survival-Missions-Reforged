@@ -532,7 +532,7 @@ macro globalObjectiveEntityManagementMacro():
         #!define satelliteTerminalVisualIndex tmp0
         for satelliteTerminalVisualIndex in range(len(satelliteTerminalProgressList)):
             #Terminal icon
-            createIcon(getPlayers(Team.1).filter(lambda player: distance(player, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)]) > objectiveRad and satelliteTerminalProgressList[evalOnce(satelliteTerminalVisualIndex)] < 100), satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)] + Vector.UP, Icon.BOLT, IconReeval.VISIBILITY_AND_POSITION, objectiveColor)
+            createIcon(getPlayers(Team.1).filter(lambda player: satelliteTerminalProgressList[evalOnce(satelliteTerminalVisualIndex)] < 100 and distance(player, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)]) > objectiveRad), satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)] + Vector.UP, Icon.BOLT, IconReeval.VISIBILITY_AND_POSITION, objectiveColor)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Terminal repair area ring
             createEffect(getPlayers(Team.1), Effect.RING, objectiveColor, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], objectiveRad, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
