@@ -11,7 +11,7 @@ macro initializeChargeBatteryMacro():
     # enhancementBatteryPlacementCooldown: remaining placement cooldown in seconds (20 on placement), for placement checks and HUD.
     # The green ring follows the shared preview. The deployed battery keeps its own position.
     createEffect(
-        eventPlayer.filter(lambda _: isBatteryPreviewRequested() and eventPlayer.placementPreviewHit != null),
+        eventPlayer if isBatteryPreviewRequested() and eventPlayer.placementPreviewHit != null else [],
         Effect.RING, Color.GREEN,
         worldVector(0.1 * Vector.UP, eventPlayer, Transform.ROTATION) + eventPlayer.placementPreviewHit,
         0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS

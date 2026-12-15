@@ -68,7 +68,7 @@ macro initializeLaserBarricadeAugmentMacro():
     # Barrier HP stays nonnegative. Contact damage is capped at the remaining HP.
     # Both beam endpoints follow the same sample, including during the initial hold.
     createBeam(
-        eventPlayer.filter(lambda _: isBarricadePreviewRequested() and eventPlayer.placementPreviewHit != null),
+        eventPlayer if isBarricadePreviewRequested() and eventPlayer.placementPreviewHit != null else [],
         Beam.BAD,
         worldVector(vect(-0.5 * LASER_BARRICADE_AUGMENT_WIDTH, 0.1, 0), eventPlayer, Transform.ROTATION) + eventPlayer.placementPreviewHit,
         worldVector(vect(0.5 * LASER_BARRICADE_AUGMENT_WIDTH, 0.1, 0), eventPlayer, Transform.ROTATION) + eventPlayer.placementPreviewHit,
