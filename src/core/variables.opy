@@ -687,8 +687,8 @@ playervar actorTeamSlot22  # Boss gas positions on Team 2 or enhancement state o
 #!define enhancementPullReadyAt actorTeamSlot22
 # Zombie Hybrid explosion cooldown in seconds.
 #!define enhancementHybridCooldown actorTeamSlot22
-# Pyrotechnic hits owned by the attacker, indexed by Team 2 slot and cleared after each batch.
-#!define pyroHitsBySlot actorTeamSlot22
+# Pyrotechnic hit queue; repeated targets determine fire damage.
+#!define enhancementPyroHitList actorTeamSlot22
 # Total infection levels cured by Plague Doctor.
 #!define enhancementPlagueCureTotal actorTeamSlot22
 # Bulking Season: each credited elimination (kill/damage participation) adds one stack. Death applies BULKING_SEASON_DEATH_LOSS_PCT and rounds remaining stacks down.

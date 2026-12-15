@@ -20,6 +20,7 @@
 
 ### Fixes
 
+- Zombies ignited by Pyrotechnic once again take burn damage over 3 seconds.
 - When spectating a teammate, the Enhancement and Augment HUD now shows that player's cooldowns, charges, and ability status.
 - Spectators now see the power-up carried by the teammate they are watching.
 - When spectating either player in a Hitchhiker pair, the HUD now shows the other player's name and hero.

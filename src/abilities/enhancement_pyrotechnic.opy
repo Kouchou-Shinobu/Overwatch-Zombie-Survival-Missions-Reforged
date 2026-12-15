@@ -2,7 +2,7 @@
 
 
 macro initializePyrotechnicMacro():
-    eventPlayer.pyroHitsBySlot = []
+    eventPlayer.enhancementPyroHitList = []
     createEnhancementHud(
         Enhancement.PYROTECHNIC, EnhancementIcon.PYROTECHNIC,
         f"Hits in {PYROTECHNIC_IGNITE_RANGE}m ignite zombies",
@@ -13,7 +13,8 @@ macro initializePyrotechnicMacro():
 macro applyPyrotechnicHitMacro(hitTarget):
     if distance(eventPlayer, hitTarget) < PYROTECHNIC_IGNITE_RANGE:
         hitTarget.setStatusEffect(eventPlayer, Status.BURNING, PYROTECHNIC_BURN_DURATION)
-        eventPlayer.pyroHitsBySlot[hitTarget.getSlot()] += 1
+        # Count repeated hits in the damage rule to keep this event path cheap.
+        eventPlayer.enhancementPyroHitList.append(hitTarget)
 
 
 rule "PYROTECHNIC APPLIES DAMAGE":
@@ -21,25 +22,19 @@ rule "PYROTECHNIC APPLIES DAMAGE":
     @Team 1
     # Keep the phase and enhancement ID in one Workshop Condition.
     @Condition uiPhaseAndId(eventPlayer.enhancementId == Enhancement.PYROTECHNIC)
-    # Ignore both the uninitialized slot and an empty batch.
-    @Condition eventPlayer.pyroHitsBySlot != false
+    # The slot can still be unset before the player's enhancement initializes.
+    @Condition eventPlayer.enhancementPyroHitList != false
 
-    # Consume the living roster and per-target scratch synchronously before the wait.
     #!define pyroBurnTarget tmp0
-    #!define pyroHitCount tmp1
-    #!define pyroTargetIndex tmp2
-    #!define pyroLivingTargets tmp3
-    pyroLivingTargets = getLivingPlayers(Team.2)
-    for pyroTargetIndex in range(len(pyroLivingTargets)):
-        pyroBurnTarget = pyroLivingTargets[pyroTargetIndex]
-        pyroHitCount = eventPlayer.pyroHitsBySlot[pyroBurnTarget.getSlot()]
-        if pyroHitCount:
-            pyroBurnTarget.startDamageOverTime(
-                eventPlayer, PYROTECHNIC_BURN_DURATION,
-                min(4 * pyroHitCount, 30) / (2 if pyroBurnTarget.isMissionBoss else 1)
-            )
-    # Drop dead bots' pending hits too. An empty array lets the rule idle until the next hit.
-    eventPlayer.pyroHitsBySlot = []
+    #!define pyroBurnDamagePerSecond tmp1
+    while eventPlayer.enhancementPyroHitList:
+        pyroBurnTarget = eventPlayer.enhancementPyroHitList[0]
+        if pyroBurnTarget.isAlive():
+            pyroBurnDamagePerSecond = min(4 * len(eventPlayer.enhancementPyroHitList.filter(lambda x: x == pyroBurnTarget)), 30)
+            if pyroBurnTarget.isMissionBoss:
+                pyroBurnDamagePerSecond /= 2
+            pyroBurnTarget.startDamageOverTime(eventPlayer, PYROTECHNIC_BURN_DURATION, pyroBurnDamagePerSecond)
+        eventPlayer.enhancementPyroHitList.remove(pyroBurnTarget)
     waitHalfSecond()
     if ruleCondition:
         loop()
