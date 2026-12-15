@@ -44,7 +44,7 @@ rule "RUSHER MOLTEN CORE (BOSS)":
     eventPlayer.stopThrottleInDirection()
     wait(1)
     eventPlayer.botIsFacingOverridden = true
-    eventPlayer.startFacing(directionFromAngles(evalOnce(random.uniform(0, 360)), evalOnce(random.uniform(-80, -87))), 0 if eventPlayer.botIsCrowdControlled else 144, Relativity.TO_PLAYER)
+    eventPlayer.startFacing(evalOnce(directionFromAngles(random.uniform(0, 360), random.uniform(-80, -87))), 0 if eventPlayer.botIsCrowdControlled else 144, Relativity.TO_PLAYER)
     while not eventPlayer.isUsingUltimate() and eventPlayer.isAlive():
         waitForRusherAbilityInput()
         pressUltimate()

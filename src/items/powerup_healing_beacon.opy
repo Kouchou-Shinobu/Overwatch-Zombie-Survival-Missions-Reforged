@@ -26,7 +26,7 @@ def healBeacon():
     while getTotalTimeElapsed() < eventPlayer.powerUpHealBeaconEndsAt:
         wait(1)
         playEffect(getPlayers(Team.1), DynamicEffect.GOOD_EXPLOSION, Color.YELLOW, eventPlayer.powerUpHealBeaconPosition + Vector.UP, 0.1)
-        getPlayersInRadius(eventPlayer.powerUpHealBeaconPosition, 10, eventPlayer.getTeam()).startHealingOverTime(eventPlayer, 2, 30)
+        getPlayersInRadius(eventPlayer.powerUpHealBeaconPosition, 10, Team.1).startHealingOverTime(eventPlayer, 2, 30)
     destroyEffect(eventPlayer.powerUpHealBeaconLightShaftId)
     destroyEffect(eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.HEAL_BEACON_RING])
     destroyHudText(eventPlayer.powerUpEntityIdList[PowerUpEntitySlot.HEAL_BEACON_HUD])

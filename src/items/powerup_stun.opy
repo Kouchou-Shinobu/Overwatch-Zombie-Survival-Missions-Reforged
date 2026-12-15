@@ -30,7 +30,7 @@ def stun():
     #Stun origin player
     eventPlayer.powerUpStunOrigin = eventPlayer
     #Stun Target
-    aimSortedEyeTarget = getLivingPlayers(getOppositeTeam(eventPlayer.getTeam())).filter(lambda player: distance(eventPlayer, player) < 15 * eventPlayer.sizeScale)
+    aimSortedEyeTarget = getLivingPlayers(Team.2).filter(lambda player: distance(eventPlayer, player) < 15 * eventPlayer.sizeScale)
     chooseAimSortedEyeTarget()
     eventPlayer.powerUpStunTarget = aimSortedEyeTarget
     chaseAtRate(eventPlayer.powerUpStunBeamPosition, eventPlayer.powerUpStunTarget + losOffsetConst, 50)
