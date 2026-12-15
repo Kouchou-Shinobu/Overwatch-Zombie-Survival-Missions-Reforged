@@ -88,6 +88,15 @@ rule "[DASH] SMOKE FADE":
 
 macro initializeDashAugment():
     eventPlayer.augmentDashCharges = DASH_MAX_CHARGES
+    createAugmentHud(
+        Augment.DASH, AugmentIcon.DASH,
+        "{0}{1}".format(
+            f"Dash: {eventPlayer.augmentDashCharges}/{DASH_MAX_CHARGES} | 2x [{inputBindingString(Button.JUMP)}] + Move",
+            f" | {ceil(eventPlayer.augmentDashReadyAt - getTotalTimeElapsed())}s CD" if eventPlayer.augmentDashCharges < DASH_MAX_CHARGES else ""
+        ),
+        [Color.RED, Color.SKY_BLUE, Color.GREEN][eventPlayer.augmentDashCharges],
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 macro dashProtectionActive():

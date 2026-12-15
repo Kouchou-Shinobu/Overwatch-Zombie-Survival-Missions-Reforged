@@ -111,42 +111,44 @@ macro initializePlayerEnhancement():
             Enhancement.ZOMBIE_HYBRID if eventPlayer.getHero() in getTankHeroes() else Enhancement.BRAIN_KILLER,
             Enhancement.VITAL_CHARGE if eventPlayer.getHero() in getSupportHeroes() else Enhancement.GRAPNEL_LAUNCHER
         )
-    #Zombie Hybrid
-    if eventPlayer.enhancementId == Enhancement.ZOMBIE_HYBRID:
-        initializeZombieHybridMacro()
-    #Infection reduced if not selected
-    else:
+    if eventPlayer.enhancementId != Enhancement.ZOMBIE_HYBRID:
         chaseAtRate(eventPlayer.infectionLevel, 0, 0.015 if eventPlayer.infectionLevel > 0 else 0)
     switch eventPlayer.enhancementId:
-        #Pyrotechnic
+        case Enhancement.ZOMBIE_HYBRID:
+            initializeZombieHybridMacro()
+            break
+        case Enhancement.BULKING_SEASON:
+            initializeBulkingSeasonMacro()
+            break
+        case Enhancement.BRAIN_KILLER:
+            initializeBrainKillerMacro()
+            break
         case Enhancement.PYROTECHNIC:
             initializePyrotechnicMacro()
             break
-        #Plague Doctor
+        case Enhancement.BORN_TO_BATTLE:
+            initializeBornToBattleMacro()
+            break
+        case Enhancement.CHARGE_BATTERY:
+            initializeChargeBatteryMacro()
+            break
+        case Enhancement.PUP:
+            initializePupMacro()
+            break
+        case Enhancement.WRESTLER:
+            initializeWrestlerMacro()
+            break
+        case Enhancement.ENGINEER:
+            initializeEngineerMacro()
+            break
+        case Enhancement.AUSPEX_SCAN:
+            initializeAuspexScanMacro()
+            break
+        case Enhancement.GRAPNEL_LAUNCHER:
+            initializeGrapnelLauncherMacro()
+            break
         case Enhancement.PLAGUE_DOCTOR:
             initializePlagueDoctorMacro()
             break
         case Enhancement.VITAL_CHARGE:
             initializeVitalChargeMacro()
-            break
-        case Enhancement.BULKING_SEASON:
-            initializeBulkingSeasonMacro()
-            break
-        case Enhancement.WRESTLER:
-            initializeWrestlerMacro()
-            break
-        #Engineer
-        case Enhancement.ENGINEER:
-            initializeEngineerMacro()
-            break
-        #Born to Battle
-        case Enhancement.BORN_TO_BATTLE:
-            initializeBornToBattleMacro()
-            break
-        #Charge Battery
-        case Enhancement.CHARGE_BATTERY:
-            initializeChargeBatteryMacro()
-            break
-        #P.U.P.
-        case Enhancement.PUP:
-            initializePupMacro()

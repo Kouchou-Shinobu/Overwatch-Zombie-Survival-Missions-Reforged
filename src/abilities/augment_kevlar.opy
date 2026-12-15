@@ -1,6 +1,12 @@
 #!mainFile "../../main.opy"
 
 macro initializeKevlarAugment():
+    createAugmentHud(
+        Augment.KEVLAR, AugmentIcon.KEVLAR,
+        f"+{AUGMENT_KEVLAR_ARMOR} armor | {AUGMENT_KEVLAR_RANGED_DMG_RESIST}% ranged/ability dmg resist",
+        Color.WHITE, HudReeval.NONE
+    )
+    waitUntil(eventPlayer.initialMaxHealth > 0, Math.INFINITY)
     # Reapply on each life. Dash is a different augment, so its temporary
     # knockback immunity and cleanup never overwrite a Kevlar player's resist.
     eventPlayer.setKnockbackReceived(100 - AUGMENT_KEVLAR_KNOCKBACK_RESIST)

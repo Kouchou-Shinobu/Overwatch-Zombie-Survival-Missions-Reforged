@@ -14,6 +14,16 @@ def checkGrapnelCaster():
     )
 
 
+macro initializeGrapnelLauncherMacro():
+    createEnhancementHud(
+        Enhancement.GRAPNEL_LAUNCHER, EnhancementIcon.GRAPNEL_LAUNCHER,
+        f"Grapple: {ceil(eventPlayer.enhancementGrapnelReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < eventPlayer.enhancementGrapnelReadyAt else
+        f"2x [{inputBindingString(Button.CROUCH)}]: grapple | {iconString(Icon.CHECKMARK)}",
+        Color.RED if getTotalTimeElapsed() < eventPlayer.enhancementGrapnelReadyAt else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )
+
+
 macro grapnelAnchorPosition(caster, target):
     playerBodyCenter(target) if target else caster.enhancementGrapnelSurface
 

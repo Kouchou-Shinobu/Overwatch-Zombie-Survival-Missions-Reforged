@@ -5,6 +5,14 @@ subroutine refillAmmoPack
 # Synchronous input. Magazine setup sets true, and reload and ultimate refills set false.
 #!define ammoPackApplyCapacity tmp1
 
+macro initializeAmmoPackAugment():
+    createAugmentHud(
+        Augment.AMMO_PACK, AugmentIcon.AMMO_PACK,
+        f"{AMMO_PACK_CAPACITY_MULTIPLIER}x magazine | Reload or ult to refill",
+        Color.WHITE, HudReeval.NONE
+    )
+
+
 macro ammoPackCapacity():
     # An unlisted hero has index -1 and uses the leading zero.
     numbersList[(NL_AMMO_PACK_OFFSET + 1) + heroCatalogConst.index(eventPlayer.getHero())]

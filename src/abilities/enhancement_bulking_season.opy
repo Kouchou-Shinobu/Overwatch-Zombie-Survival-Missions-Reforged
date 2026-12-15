@@ -22,6 +22,11 @@ macro toggleBulkingSeasonSize():
 macro initializeBulkingSeasonMacro():
     eventPlayer.enhancementBulkStacks = 0
     eventPlayer.enhancementBulkNormalSize = false
+    createEnhancementHud(
+        Enhancement.BULKING_SEASON, EnhancementIcon.BULKING_SEASON,
+        f"Stacks: {eventPlayer.enhancementBulkStacks} | +{min((BULKING_SEASON_MAX_HP_MULTIPLIER - 1) * 100, eventPlayer.enhancementBulkStacks * BULKING_SEASON_HP_PER_STACK_PCT)}% HP | Size: {round(eventPlayer.sizeScale * 100) / 100}x | 2x [{inputBindingString(Button.CROUCH)}]: toggle size",
+        Color.WHITE, HudReeval.STRING
+    )
 
 
 macro creditBulkingSeasonEliminationMacro():

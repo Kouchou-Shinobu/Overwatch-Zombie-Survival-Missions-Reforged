@@ -131,6 +131,14 @@ macro initializeEngineerMacro():
     # Only beam state is re-cleaned; death cleanup already destroyed it.
     eventPlayer.enhancementScrapBeamEntity = null
     eventPlayer.enhancementScrapBeamTarget = null
+    # The color tracks the ally armor and turret costs.
+    createEnhancementHud(
+        Enhancement.ENGINEER, EnhancementIcon.ENGINEER,
+        f"Scrap: {floor(eventPlayer.enhancementScrap)}/{ENGINEER_SCRAP_MAX} | 2x [{inputBindingString(Button.CROUCH)}]: +{ENGINEER_ARMOR_STACK} armor ({ENGINEER_ARMOR_ALLY_COST} ally/{ENGINEER_ARMOR_SELF_COST} self) | Hold [{inputBindingString(Button.MELEE)}]: turret ({ENGINEER_TURRET_COST})",
+        Color.WHITE if eventPlayer.enhancementScrap < ENGINEER_ARMOR_ALLY_COST else
+        Color.SKY_BLUE if eventPlayer.enhancementScrap < ENGINEER_TURRET_COST else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 macro clearEngineerBeamOnDeathMacro():

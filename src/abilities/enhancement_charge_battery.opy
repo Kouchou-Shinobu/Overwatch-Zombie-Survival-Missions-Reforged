@@ -24,6 +24,13 @@ macro initializeChargeBatteryMacro():
     createInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, eventPlayer.enhancementBatteryPosition) < 6) if eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown <= 0 else [], "Charge Battery", eventPlayer.enhancementBatteryPosition + ((0.5 + sin(getTotalTimeElapsed() * 1) * 0.15) * Vector.UP), 1, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING)
     #Charge battery progress bar
     createProgressBarInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, eventPlayer.enhancementBatteryPosition) < 6) if eventPlayer.hasChargeBatteryPosition and eventPlayer.enhancementBatteryReuseCooldown > 0 else [], 100 - eventPlayer.enhancementBatteryReuseCooldown / CHARGE_BATTERY_RECHARGE_DURATION * 100, [], eventPlayer.enhancementBatteryPosition + 0.4 * Vector.UP, 0.5, Clip.SURFACES, Color.WHITE, Color.WHITE, ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES)
+    createEnhancementHud(
+        Enhancement.CHARGE_BATTERY, EnhancementIcon.CHARGE_BATTERY,
+        f"Place: {ceil(eventPlayer.enhancementBatteryPlacementCooldown)}s CD" if eventPlayer.enhancementBatteryPlacementCooldown else
+        f"Hold [{inputBindingString(Button.MELEE)}]: aim | Release: place",
+        Color.RED if eventPlayer.enhancementBatteryPlacementCooldown else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 rule "[CHARGE_BATTERY] PLACE BATTERY":

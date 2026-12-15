@@ -17,6 +17,17 @@ macro initializeVitalChargeMacro():
     eventPlayer.vitalChargeBurstDeadline = 0
     # Start from existing match stats so earlier healing and assists grant no energy.
     eventPlayer.vitalChargeStatsSnapshot = vitalChargeEarnedEnergyTotal(eventPlayer)
+    createEnhancementHud(
+        Enhancement.VITAL_CHARGE, EnhancementIcon.VITAL_CHARGE,
+        "{0} | {1}".format(
+            f"Energy: {floor(eventPlayer.vitalChargeEnergy)}",
+            f"Armed: +{floor(eventPlayer.vitalChargeArmedDamage)} dmg/hit" if eventPlayer.vitalChargeArmedDamage else f"2x [{inputBindingString(Button.CROUCH)}]: arm"
+        ),
+        Color.YELLOW if eventPlayer.vitalChargeArmedDamage else
+        Color.GREEN if eventPlayer.vitalChargeEnergy >= VITAL_CHARGE_MAX_CHARGE else
+        Color.SKY_BLUE if eventPlayer.vitalChargeEnergy >= 50 else Color.WHITE,
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 macro applyVitalChargeHitMacro(hitTarget):

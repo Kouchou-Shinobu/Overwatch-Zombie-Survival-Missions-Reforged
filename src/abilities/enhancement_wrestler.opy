@@ -127,3 +127,12 @@ rule "WRESTLER GRAB RELEASE":
 macro initializeWrestlerMacro():
     # Shared enhancement storage starts in the numeric idle state.
     eventPlayer.enhancementCarryState = WrestlerCarryState.NONE
+    createEnhancementHud(
+        Enhancement.WRESTLER, EnhancementIcon.WRESTLER,
+        "{1} | {0}".format(
+            f"Pull: {ceil(eventPlayer.enhancementPullReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < eventPlayer.enhancementPullReadyAt else f"2x [{inputBindingString(Button.CROUCH)}]: pull",
+            f"[{inputBindingString(Button.INTERACT)}]: {'throw' if eventPlayer.enhancementCarryState else 'grab'}"
+        ),
+        Color.RED if getTotalTimeElapsed() < eventPlayer.enhancementPullReadyAt else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )

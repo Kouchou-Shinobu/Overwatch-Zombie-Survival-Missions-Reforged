@@ -45,6 +45,12 @@ macro initializeBornToBattleMacro():
     #Enhancement: Born to Battle
     # enhancementBattleAbilityButton: selected ability button, retained through waits to reset its charge or cooldown.
     eventPlayer.enhancementBattleResetCharges = 0
+    createEnhancementHud(
+        Enhancement.BORN_TO_BATTLE, EnhancementIcon.BORN_TO_BATTLE,
+        f"Ability resets: {floor(eventPlayer.enhancementBattleResetCharges * 100) / 100}/{BORN_TO_BATTLE_MAX_RESETS}",
+        [Color.WHITE, Color.SKY_BLUE, Color.GREEN][floor(eventPlayer.enhancementBattleResetCharges)],
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 macro creditBornToBattleFinalBlowMacro():

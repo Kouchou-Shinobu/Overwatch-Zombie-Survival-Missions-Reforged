@@ -5,6 +5,11 @@ macro initializePlagueDoctorMacro():
     # enhancementPlagueCureTotal: accumulated infection levels removed, including cure bonuses, displayed in the HUD.
     eventPlayer.setHealingDealt(100 + PLAGUE_DOCTOR_HEAL_BONUS_PCT)
     eventPlayer.enhancementPlagueCureTotal = 0
+    createEnhancementHud(
+        Enhancement.PLAGUE_DOCTOR, EnhancementIcon.PLAGUE_DOCTOR,
+        f"Infection removed: {round(eventPlayer.enhancementPlagueCureTotal)}",
+        Color.WHITE, HudReeval.STRING
+    )
 
 
 macro applyPlagueDoctorHealingMacro():

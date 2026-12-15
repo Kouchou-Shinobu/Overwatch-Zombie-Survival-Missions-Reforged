@@ -3,6 +3,11 @@
 
 macro initializePyrotechnicMacro():
     eventPlayer.enhancementPyroHitList = []
+    createEnhancementHud(
+        Enhancement.PYROTECHNIC, EnhancementIcon.PYROTECHNIC,
+        f"Hits in {PYROTECHNIC_IGNITE_RANGE}m ignite zombies",
+        Color.WHITE, HudReeval.NONE
+    )
 
 
 macro applyPyrotechnicHitMacro(hitTarget):

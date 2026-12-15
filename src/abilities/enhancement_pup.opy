@@ -134,3 +134,9 @@ macro initializePupMacro():
     resetPupColorAndBeam()
     #P.U.P. target null
     eventPlayer.enhancementPupTarget = null
+    createEnhancementHud(
+        Enhancement.PUP, EnhancementIcon.PUP,
+        "Attacking" if eventPlayer.enhancementIsPupBeamActive else "Drone idle",
+        Color.RED if eventPlayer.enhancementIsPupBeamActive else Color.WHITE,
+        HudReeval.STRING_AND_COLOR
+    )

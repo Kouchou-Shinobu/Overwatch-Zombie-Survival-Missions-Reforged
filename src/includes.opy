@@ -28,6 +28,7 @@
 
 #!include "settings/settings.opy"
 #!include "debug/variables.opy"
+#!include "abilities/ability_hud.opy"
 #!include "abilities/augment_scavenger.opy"
 #!include "abilities/augment_survivalist.opy"
 #!include "game/subroutines.opy"

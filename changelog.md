@@ -20,6 +20,7 @@
 
 ### Fixes
 
+- When spectating a teammate, the Enhancement and Augment HUD now shows that player's cooldowns, charges, and ability status.
 - Grapnel Launcher keeps pulling if the target passes out of sight after launch. After the first impulse, falling below 3 m/s ends the pull early.
 - Zombie Sombra retries a blocked Translocator throw about once per second instead of four times per second. Breaking line of sight can give survivors a little more time before her next throw.
 - Ammo Pack gives Hudson 20 rounds after reloading or activating Lights Out.

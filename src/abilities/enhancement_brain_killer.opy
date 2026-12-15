@@ -1,6 +1,14 @@
 #!mainFile "../../main.opy"
 
 
+macro initializeBrainKillerMacro():
+    createEnhancementHud(
+        Enhancement.BRAIN_KILLER, EnhancementIcon.BRAIN_KILLER,
+        f"+{BRAIN_KILLER_CRIT_BONUS_PCT}% crit dmg (+{BRAIN_KILLER_BOSS_CRIT_BONUS_PCT}% vs bosses)",
+        Color.WHITE, HudReeval.NONE
+    )
+
+
 macro applyBrainKillerCritMacro():
     # Scripted damage reapplies Auspex and objective resistance. Undo those factors on the triggering crit first.
     damage(victim, eventPlayer,

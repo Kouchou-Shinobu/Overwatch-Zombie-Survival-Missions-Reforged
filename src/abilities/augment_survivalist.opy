@@ -1,6 +1,12 @@
 #!mainFile "../../main.opy"
 
 macro initializeSurvivalistAugment():
+    createAugmentHud(
+        Augment.SURVIVALIST, AugmentIcon.SURVIVALIST,
+        f"{SURVIVALIST_LIFESTEAL_PCT}% lifesteal | +{SURVIVALIST_BONUS_HP} HP",
+        Color.WHITE, HudReeval.NONE
+    )
+    waitUntil(eventPlayer.initialMaxHealth > 0, Math.INFINITY)
     eventPlayer.addHealthPool(Health.NORMAL, SURVIVALIST_BONUS_HP, true, false)
 
 

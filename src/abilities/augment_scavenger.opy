@@ -2,6 +2,12 @@
 
 macro initializeScavengerAugment():
     eventPlayer.augmentScavengerBackpack = []
+    createAugmentHud(
+        Augment.SCAVENGER, AugmentIcon.SCAVENGER,
+        f"Backpack: {len(eventPlayer.augmentScavengerBackpack)}/{SCAVENGER_BACKPACK_CAPACITY} | [{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.INTERACT)}]: store/swap | Hold [{inputBindingString(Button.RELOAD)}]: drop all",
+        [Color.WHITE, Color.SKY_BLUE, Color.GREEN][len(eventPlayer.augmentScavengerBackpack)],
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 macro scavengerCrouchHeld():

@@ -3,6 +3,16 @@
 # Double-tap launch input lives in augments.opy.
 
 
+macro initializeHighriseAugment():
+    createAugmentHud(
+        Augment.HIGHRISE, AugmentIcon.HIGHRISE,
+        f"Launch: {ceil(eventPlayer.augmentMovementReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < eventPlayer.augmentMovementReadyAt else
+        f"2x [{inputBindingString(Button.JUMP)}]: launch",
+        Color.RED if getTotalTimeElapsed() < eventPlayer.augmentMovementReadyAt else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )
+
+
 macro useHighriseAirActionMacro():
     if getTotalTimeElapsed() >= eventPlayer.augmentMovementReadyAt:
         eventPlayer.augmentMovementReadyAt = getTotalTimeElapsed() + HIGHRISE_COOLDOWN

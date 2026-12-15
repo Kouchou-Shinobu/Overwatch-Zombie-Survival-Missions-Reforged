@@ -1,5 +1,15 @@
 #!mainFile "../../main.opy"
 
+macro initializeAuspexScanMacro():
+    createEnhancementHud(
+        Enhancement.AUSPEX_SCAN, EnhancementIcon.AUSPEX_SCAN,
+        f"Scan: {ceil(eventPlayer.enhancementAuspexReadyAt - getTotalTimeElapsed())}s CD" if getTotalTimeElapsed() < eventPlayer.enhancementAuspexReadyAt else
+        f"2x [{inputBindingString(Button.CROUCH)}]: scan",
+        Color.RED if getTotalTimeElapsed() < eventPlayer.enhancementAuspexReadyAt else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )
+
+
 macro useAuspexScan():
     if getTotalTimeElapsed() < eventPlayer.enhancementAuspexReadyAt:
         return

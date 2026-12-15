@@ -66,7 +66,6 @@ macro initializeLaserBarricadeAugmentMacro():
     # augmentBarrierCorner1: first lower corner in world coordinates, for beams and collision geometry.
     # augmentBarrierCorner2: second lower corner in world coordinates, for beams and the along-barrier direction.
     # Barrier HP stays nonnegative. Contact damage is capped at the remaining HP.
-    # HUD lives in AUGMENT HUD (PERMANENT TABLE).
     # Both beam endpoints follow the same sample, including during the initial hold.
     createBeam(
         eventPlayer.filter(lambda _: isBarricadePreviewRequested() and eventPlayer.placementPreviewHit != null),
@@ -85,6 +84,16 @@ macro initializeLaserBarricadeAugmentMacro():
     createBeam(getPlayers(Team.1) if eventPlayer.augmentBarrierHealth else [], Beam.BAD, eventPlayer.barrierTop2, eventPlayer.barrierTop1, Color.BLUE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Barricade health
     createInWorldText(getPlayers(Team.1) if eventPlayer.augmentBarrierHealth else null, "{0}HP".format(ceil(eventPlayer.augmentBarrierHealth)), eventPlayer.augmentBarrierPosition + Vector.UP, 1.5, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.BLUE)
+    createAugmentHud(
+        Augment.LASER_BARRICADE, AugmentIcon.LASER_BARRICADE,
+        "{0}{1}{2}".format(
+            f"Hold [{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.INTERACT)}]: aim; release [{inputBindingString(Button.INTERACT)}]: place | " if not eventPlayer.augmentBarrierPlacementCooldown else "",
+            f"{ceil(eventPlayer.augmentBarrierHealth)} HP | " if eventPlayer.augmentBarrierHealth else "",
+            f"Place: {eventPlayer.augmentBarrierPlacementCooldown}s CD" if eventPlayer.augmentBarrierPlacementCooldown else iconString(Icon.CHECKMARK)
+        ),
+        Color.RED if eventPlayer.augmentBarrierPlacementCooldown else Color.GREEN,
+        HudReeval.STRING_AND_COLOR
+    )
 
 
 macro barrierHorizontalOffset(target, origin):

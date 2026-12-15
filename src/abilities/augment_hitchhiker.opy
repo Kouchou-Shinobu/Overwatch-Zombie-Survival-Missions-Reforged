@@ -1,5 +1,13 @@
 #!mainFile "../../main.opy"
 
+macro initializeHitchhikerAugment():
+    createAugmentHud(
+        Augment.HITCHHIKER, AugmentIcon.HITCHHIKER,
+        f"[{inputBindingString(Button.CROUCH)}]+[{inputBindingString(Button.JUMP)}]: {'detach' if eventPlayer.hitchhikerAttached else 'attach near ally'}",
+        Color.WHITE, HudReeval.STRING
+    )
+
+
 macro createHitchhikerHudMacro():
     # Attachment status subheaders: one persistent call each for the passenger
     # and the carrier, reevaluated per viewer; the carrier-side text reads the
