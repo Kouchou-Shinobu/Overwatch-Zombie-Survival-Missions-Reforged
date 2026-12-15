@@ -43,7 +43,7 @@
 #!define ENGINEER_TRANSFER_ANGLE 60
 
 # Shared Grapnel/Wrestler targeting ranges and Wrestler HUD/menu constants.
-#!define GRAPNEL_RANGE 45
+#!define GRAPNEL_RANGE 35
 #!define GRAPNEL_AIM_ANGLE 15
 #!define WRESTLER_RANGE 5
 #!define WRESTLER_GRAB_ANGLE 90
@@ -68,7 +68,6 @@
 #!define GRAPNEL_SPEED 37.5
 #!define GRAPNEL_MIN_PULL_SPEED 3
 #!define GRAPNEL_UPDATE_INTERVAL 0.05
-#!define GRAPNEL_SURFACE_MIN_RANGE 5
 #!define GRAPNEL_JUMP_IMPULSE 15
 #!define GRAPNEL_COOLDOWN 16
 #!define GRAPNEL_TIMEOUT 1.5

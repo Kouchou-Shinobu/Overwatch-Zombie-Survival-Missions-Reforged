@@ -45,15 +45,13 @@ macro useGrapnelLauncher():
         # Cast past the limit so a miss fails the range check. The selector's
         # eye position is still in tmp3, and its player result has been consumed.
         #!define grapnelSurfaceDirection tmp0
-        #!define grapnelSurfaceDistance tmp1
         #!define grapnelSurfaceHit tmp2
         grapnelSurfaceDirection = eventPlayer.getFacingDirection()
         grapnelSurfaceHit = raycastHitPosition(
             pullAimEyePosition, pullAimEyePosition + grapnelSurfaceDirection * (GRAPNEL_RANGE + 1),
             null, null, false
         )
-        grapnelSurfaceDistance = distance(pullAimEyePosition, grapnelSurfaceHit)
-        if grapnelSurfaceDistance < GRAPNEL_SURFACE_MIN_RANGE or grapnelSurfaceDistance > GRAPNEL_RANGE:
+        if distance(pullAimEyePosition, grapnelSurfaceHit) > GRAPNEL_RANGE:
             return
         # Place the anchor just short of the geometry.
         eventPlayer.enhancementGrapnelSurface = grapnelSurfaceHit - 0.2 * grapnelSurfaceDirection
