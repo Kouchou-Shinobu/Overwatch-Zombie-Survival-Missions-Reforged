@@ -9,8 +9,13 @@ macro initializeChargeBatteryMacro():
     # enhancementBatteryPosition: placed battery position in world coordinates, for effects and player proximity checks.
     # enhancementBatteryReuseCooldown: remaining battery reuse cooldown in seconds, for the progress bar and availability visuals.
     # enhancementBatteryPlacementCooldown: remaining placement cooldown in seconds (20 on placement), for placement checks and HUD.
-    #Battery placement visual
-    createEffect(eventPlayer.filter(lambda _: eventPlayer.isHoldingButton(Button.MELEE) and not eventPlayer.enhancementBatteryPlacementCooldown and distance(eventPlayer.getEyePosition(), raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 31, null, null, false)) <= 30), Effect.RING, Color.GREEN, worldVector(0.1 * Vector.UP, eventPlayer, Transform.ROTATION) + (raycastHitPosition(eventPlayer.getEyePosition(), eventPlayer.getEyePosition() + eventPlayer.getFacingDirection() * 30, null, null, false)), 0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    # The green ring follows the shared preview. The deployed battery keeps its own position.
+    createEffect(
+        eventPlayer.filter(lambda _: isBatteryPreviewRequested() and eventPlayer.placementPreviewHit != null),
+        Effect.RING, Color.GREEN,
+        worldVector(0.1 * Vector.UP, eventPlayer, Transform.ROTATION) + eventPlayer.placementPreviewHit,
+        0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS
+    )
     #Battery ring
     createEffect(getPlayers(Team.1) if eventPlayer.hasChargeBatteryPosition else [], Effect.RING, Color.YELLOW, eventPlayer.enhancementBatteryPosition, 0.45, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Battery sphere

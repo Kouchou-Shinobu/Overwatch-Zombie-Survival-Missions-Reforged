@@ -652,11 +652,11 @@ playervar actorTeamSlot16  # Team 2: botConfiguredHero; Team 1: powerUpForceFiel
 # Placed Force Field position; zero clears it.
 #!define powerUpForceFieldPosition actorTeamSlot16
 
-playervar actorTeamSlot17  # Team 2: botMutationId; Team 1: barrierPreviewHit.
+playervar actorTeamSlot17  # Team 2: botMutationId; Team 1: placementPreviewHit.
 # Selected mutation ID; zero means no mutation.
 #!define botMutationId actorTeamSlot17
-# Laser Barricade preview center, read by both beam endpoints while aiming.
-#!define barrierPreviewHit actorTeamSlot17
+# Charge Battery and Laser Barricade share the same aim ray. Null hides both previews.
+#!define placementPreviewHit actorTeamSlot17
 
 playervar actorTeamSlot18  # Team 2: botIsInitializing; Team 1: powerUpStunOrigin. Receivers, not rule teams, own the storage.
 # Zombie respawn/stat initialization is in progress; spawn/teleport/objective rules wait for it.

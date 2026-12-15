@@ -11,7 +11,6 @@ macro placeLaserBarricadeAugmentMacro():
     # The aim latch is independent of the nonnegative placement cooldown.
     # After entry, placement and cooldown ignore the common input conditions.
     # Clear the placement latch on every exit before starting the normal cooldown.
-    eventPlayer.barrierPreviewHit = null
     eventPlayer.isBarricadeAiming = true
     waitUntil(not eventPlayer.isHoldingButton(Button.INTERACT) or eventPlayer.isDead(), 0.5)
     if not eventPlayer.isHoldingButton(Button.INTERACT) or eventPlayer.isDead():
@@ -70,14 +69,10 @@ macro initializeLaserBarricadeAugmentMacro():
     # HUD lives in AUGMENT HUD (PERMANENT TABLE).
     # Both beam endpoints follow the same sample, including during the initial hold.
     createBeam(
-        eventPlayer.filter(lambda _: (
-            eventPlayer.isBarricadeAiming and eventPlayer.isHoldingButton(Button.INTERACT)
-            and eventPlayer.barrierPreviewHit != null
-            and distance(eventPlayer.getEyePosition(), eventPlayer.barrierPreviewHit) <= 30
-        )),
+        eventPlayer.filter(lambda _: isBarricadePreviewRequested() and eventPlayer.placementPreviewHit != null),
         Beam.BAD,
-        worldVector(vect(-0.5 * LASER_BARRICADE_AUGMENT_WIDTH, 0.1, 0), eventPlayer, Transform.ROTATION) + eventPlayer.barrierPreviewHit,
-        worldVector(vect(0.5 * LASER_BARRICADE_AUGMENT_WIDTH, 0.1, 0), eventPlayer, Transform.ROTATION) + eventPlayer.barrierPreviewHit,
+        worldVector(vect(-0.5 * LASER_BARRICADE_AUGMENT_WIDTH, 0.1, 0), eventPlayer, Transform.ROTATION) + eventPlayer.placementPreviewHit,
+        worldVector(vect(0.5 * LASER_BARRICADE_AUGMENT_WIDTH, 0.1, 0), eventPlayer, Transform.ROTATION) + eventPlayer.placementPreviewHit,
         Color.GREEN, EffectReeval.VISIBILITY_POSITION_AND_RADIUS
     )
     #Barricade bottom
@@ -90,17 +85,6 @@ macro initializeLaserBarricadeAugmentMacro():
     createBeam(getPlayers(Team.1) if eventPlayer.augmentBarrierHealth else [], Beam.BAD, eventPlayer.barrierTop2, eventPlayer.barrierTop1, Color.BLUE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
     #Barricade health
     createInWorldText(getPlayers(Team.1) if eventPlayer.augmentBarrierHealth else null, "{0}HP".format(ceil(eventPlayer.augmentBarrierHealth)), eventPlayer.augmentBarrierPosition + Vector.UP, 1.5, Clip.SURFACES, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.BLUE)
-
-
-rule "[LASER_BARRICADE AUGMENT] PREVIEW":
-    @Event eachPlayer
-    @Team 1
-    @Condition eventPlayer.isBarricadeAiming == true
-    @Condition eventPlayer.isHoldingButton(Button.INTERACT) == true
-
-    eventPlayer.barrierPreviewHit = enhancementPlacementHit()
-    wait(0.032, Wait.ABORT_WHEN_FALSE)
-    loop()
 
 
 macro barrierHorizontalOffset(target, origin):

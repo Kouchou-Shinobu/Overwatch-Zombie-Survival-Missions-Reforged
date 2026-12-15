@@ -19,9 +19,36 @@ macro enhancementPlacementHit():
 
 
 def checkEnhancementPlacement():
-    # Sample again on release. Callers check tmp0 before consuming the position in tmp1.
+    # Preview and release each take a fresh sample. Consume tmp0 and tmp1 before any wait.
     enhancementPlacementPosition = enhancementPlacementHit()
     isEnhancementPlacementInvalid = eventPlayer.isDead() or distance(eventPlayer.getEyePosition(), enhancementPlacementPosition) > 30
+
+
+macro isBarricadePreviewRequested():
+    eventPlayer.isBarricadeAiming and eventPlayer.isHoldingButton(Button.INTERACT)
+
+
+macro isBatteryPreviewRequested():
+    eventPlayer.isHoldingButton(Button.MELEE) and not eventPlayer.enhancementBatteryPlacementCooldown
+
+
+rule "CHARGE BATTERY AND LASER BARRICADE PREVIEW":
+    @Event eachPlayer
+    @Team 1
+    @Condition (
+        isBarricadePreviewRequested()
+        or (isBatteryPreviewRequested()
+            and uiPhaseAndId(eventPlayer.enhancementId == Enhancement.CHARGE_BATTERY)
+            and eventPlayer.isAlive())
+    ) == true
+
+    # Both previews can be active at once. Each effect still checks its own input.
+    checkEnhancementPlacement()
+    eventPlayer.placementPreviewHit = null if isEnhancementPlacementInvalid else enhancementPlacementPosition
+    wait(0.032, Wait.RESTART_WHEN_TRUE)
+    if ruleCondition:
+        loop()
+    eventPlayer.placementPreviewHit = null
 
 
 #!include "enhancement_pup.opy"
