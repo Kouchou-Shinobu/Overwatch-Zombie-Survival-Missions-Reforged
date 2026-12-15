@@ -10,6 +10,7 @@
 
 ### Changes
 
+- Nanomancer (Ramattra) no longer spawns in any zombie mode. New Blood now features only Carrion (Jetpack Cat) and Sombra as regular zombies.
 - Barrier knockback is now always enabled. The Workshop Settings toggle has been removed.
 - The Control rotation previously included only Antarctic Peninsula (Morning), Oasis, and Samoa. It now uses the default Control map pool with four exclusions: Ilios, Lijiang Tower, Lijiang Tower Lunar New Year, and Nepal.
 - Watchpoint: Gibraltar returns to Escort, and Eichenwalde and Paraíso return to Hybrid. Busan Downtown Lunar New Year is disabled in Capture the Flag.

@@ -56,7 +56,7 @@ rule "BRUTE, GLADIATOR, AND SMOLDER ALTERNATE ATTACK CONTROL":
 #!include "zombie_brute (Reinhardt).opy"
 #!include "zombie_reignited (Anran).opy"
 #!include "zombie_sombra.opy"
-#!include "zombie_nanomancer (Ramattra).opy"
+##!include "zombie_nanomancer (Ramattra).opy"
 #!include "zombie_rider (Widowmaker).opy"
 #!include "zombie_charger (Mauga).opy"
 #!include "zombie_slimer (Mercy).opy"

@@ -301,11 +301,6 @@ macro botEntityManagementMacro():
                 #Roadhog toxic cloud
                 createEffect(getPlayers(Team.1) if eventPlayer.botGasCloudTimeRemaining else [], Effect.CLOUD, Color.LIME_GREEN, eventPlayer, 10 * eventPlayer.sizeScale + 2.5, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
-        elif eventPlayer.getHero() == Hero.RAMATTRA:
-            createEffect(playerTargetList if not eventPlayer.botNanomancerPhase and eventPlayer.isAlive() and eventPlayer.botTarget and distance(eventPlayer, eventPlayer.botTarget) < NANOMANCER_NEMESIS_RADIUS * eventPlayer.sizeScale else [], Effect.BAD_AURA, Color.PURPLE, eventPlayer, eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
-            eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
-            createEffect(playerTargetList if eventPlayer.botNanomancerPhase and eventPlayer.isAlive() else [], Effect.RING, Color.RED, eventPlayer, NANOMANCER_NEMESIS_RADIUS * eventPlayer.sizeScale, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
-            eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.MERCY:
             #Mercy tentacle
             createBeam(getPlayers(Team.1) if eventPlayer.botTentacleTargetPosition != 0 else [], Beam.BAD, slimerTentacleOrigin(), eventPlayer.botTentaclePosition, Color.LIME_GREEN, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)

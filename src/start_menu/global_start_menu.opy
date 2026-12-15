@@ -140,7 +140,7 @@ rule "EFFECTS/TEXTS":
             "",
             "Normal game featuring all zombie types",
             "Original zombie roster and spawn weights from ZSMM (786TW)",
-            "Jetpack Cat, Sombra, and Ramattra fill the regular zombie roster",
+            "Jetpack Cat and Sombra fill the regular zombie roster",
             "All zombie types have equal spawn rates",
             "The zombie spawn rates twist and turn with wild abandon!",
             "Only zombies with mobility abilities will spawn",

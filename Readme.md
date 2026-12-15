@@ -82,7 +82,7 @@ The color identifies the ground orb and the carried item in the HUD.
 
 ### New zombies
 
-Sombra, Carrion, and Nanomancer appear in **All Zombies**, **What'll it be?**, and the rotating **Zombie Shuffle** roster. They make up the entire regular roster in **New Blood**. In **Zombie Shuffle**, **Carrion (Jetpack Cat)** can also appear as a miniboss when a Reaper Contestor transforms.
+Sombra and Carrion appear in **All Zombies**, **What'll it be?**, and the rotating **Zombie Shuffle** roster. They make up the entire regular roster in **New Blood**. In **Zombie Shuffle**, **Carrion (Jetpack Cat)** can also appear as a miniboss when a Reaper Contestor transforms.
 
 #### Sombra
 
@@ -98,13 +98,6 @@ Sombra, Carrion, and Nanomancer appear in **All Zombies**, **What'll it be?**, a
 | **Aerial attack** | Attacks from the air when a survivor enters the 4–15 m range at normal zombie size. |
 | **Catnapper** | Has a 40% chance to use its ultimate when starting an aerial attack. It dives, knocks down nearby survivors, and can tether one of them. |
 | **Lifeline** | Other zombies can request a ride, letting **Carrion (Jetpack Cat)** carry them toward survivors. |
-
-#### Nanomancer (Ramattra)
-
-| Ability | Effect |
-| --- | --- |
-| **Nanite Swarm** | Stops to fire slow projectiles at survivors within 25 m. |
-| **Nemesis** | A purple aura warns of the transformation. He transforms after up to 3 s within 12 m, heals into a temporary health pool, and pummels targets within 8 m. A red ring marks his 12 m range for staying enraged. These three ranges scale with his size. |
 
 ### Zombie mutations
 

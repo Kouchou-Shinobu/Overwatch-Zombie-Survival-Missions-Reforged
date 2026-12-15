@@ -75,7 +75,6 @@ rule "Fix bot health":
     @Condition eventPlayer.botIsTeleporting != true
     @Condition eventPlayer.getHealth() > eventPlayer.botBaseHealth + 5
     @Condition eventPlayer.isMissionBoss == false
-    @Condition (not eventPlayer.botNanomancerPhase or eventPlayer.getHero() != Hero.RAMATTRA) == true
     
     wait(1, Wait.ABORT_WHEN_FALSE)
     eventPlayer.setHealth(eventPlayer.botBaseHealth)

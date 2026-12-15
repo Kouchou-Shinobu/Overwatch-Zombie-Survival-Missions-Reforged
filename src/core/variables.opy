@@ -487,8 +487,6 @@ playervar actorAbilitySlot1  # Existing per-zombie ability state or Team 1 Rescu
 #!define botIsBomberPrimed actorAbilitySlot1
 # Temporary Rusher boss health-pool ID.
 #!define botRusherHealthPoolId actorAbilitySlot1
-# Nanomancer's [temporary health pool ID, heal-over-time ID], or null outside the Nemesis phase.
-#!define botNanomancerPhase actorAbilitySlot1
 # Behemoth gas projectile destination.
 #!define botGasAimPosition actorAbilitySlot1
 # Anran ultimate attack has been consumed.
