@@ -754,12 +754,10 @@ def selectBotTarget():
     eventPlayer.botIsSelectingTarget = true
     # botSelectionCandidateList: per-call target calculations; preserve the final snapshot below for the boss distance text.
     #!define botSelectionCandidateList tmp1
-    botSelectionCandidateList = []
-    #Miniboss prioritizes players on objective
+    # Minibosses keep non-dummy objective players ahead of rescue NPCs.
+    botSelectionCandidateList = playerTargetList.filter(lambda x: x.isDummy())
     if eventPlayer.isActiveMiniboss:
-        botSelectionCandidateList.append(objectivePlayerList.filter(lambda x: not x.isDummy()))
-    #Prioitize dummy bots
-    botSelectionCandidateList.append(playerTargetList.filter(lambda x: x.isDummy()))
+        botSelectionCandidateList = objectivePlayerList.filter(lambda x: not x.isDummy()).concat(botSelectionCandidateList)
     #For projectile firing heroes
     if not eventPlayer.isMissionBoss and eventPlayer.getHero() == Hero.PHARAH:
         #Players in Air
