@@ -27,11 +27,10 @@ macro fireSatelliteMacro():
     for satelliteCenterBeamSide in range(1, -2, -2):
         createBeam(getPlayers(Team.1), Beam.BAD, satelliteLaserPosition + 700 * Vector.UP + directionFromAngles(getTotalTimeElapsed() * 360, 0) * evalOnce(satelliteCenterBeamSide), satelliteLaserPosition + -700 * Vector.UP + directionFromAngles(getTotalTimeElapsed() * 360, 0) * evalOnce(satelliteCenterBeamSide), Color.SKY_BLUE, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
-    #Sattellite firing light shafts
-    # satelliteLaserShaftHeight: laser light-shaft height, to place six shafts at heights -35 through 65.
+    # Capture each shaft's vertical offset before tmp0 changes. All six follow the moving laser.
     #!define satelliteLaserShaftHeight tmp0
     for satelliteLaserShaftHeight in range(-35, 85, 20):
-        createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, Color.AQUA, satelliteLaserPosition + (evalOnce(satelliteLaserShaftHeight) * Vector.UP), 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+        createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, Color.AQUA, satelliteLaserPosition + evalOnce(satelliteLaserShaftHeight * Vector.UP), 1, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         objectiveEntityIdList.append(getLastCreatedEntity())
     waitFiveSeconds()
     smallMessage(getPlayers(Team.1), "Firing sequence commenced")

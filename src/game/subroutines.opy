@@ -356,8 +356,8 @@ macro botEntityManagementMacro():
                 #Darkness visual
                 createEffect(getPlayers(Team.1) if isSmolderEventActive else [], Effect.BAD_AURA, Color.BLACK, localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 30, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
-                #Darkness visual
-                createEffect(getPlayers(Team.1) if isSmolderEventActive else [], Effect.BAD_AURA, Color.RED, localPlayer.getEyePosition() + (localPlayer.getFacingDirection() * (33 + evalOnce(random.uniform(-0.5, 0.5)))), 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+                # Only the distance is fixed. The aura follows each viewer's eyes and facing.
+                createEffect(getPlayers(Team.1) if isSmolderEventActive else [], Effect.BAD_AURA, Color.RED, localPlayer.getEyePosition() + localPlayer.getFacingDirection() * evalOnce(33 + random.uniform(-0.5, 0.5)), 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
                 eventPlayer.botVisualEntityIdList.append(getLastCreatedEntity())
         elif eventPlayer.getHero() == Hero.DOOMFIST:
             #Meteor strike/Seismic Slam location
