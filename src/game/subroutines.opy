@@ -106,9 +106,8 @@ macro damageWithEnhancements(amount, target):
 
 
 def applyScriptedHitEnhancements():
-    # The pre-hit snapshot is dead; its slot now holds actual health removed.
-    enhancementHitDamage -= enhancementHitVictim.getHealth()
-    applyHitEnhancements()
+    if enhancementHitVictim.getHealth() < enhancementHitHealthBefore:
+        applyHitEnhancements()
 
 
 # Synchronous cone push. tmp0 is the range input, then the target snapshot.

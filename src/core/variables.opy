@@ -53,12 +53,9 @@ globalvar hasSupplyDropLanding  # Mirrors the landing position sentinel. Both wr
 # Synchronous inputs to selectBotTarget(). An empty candidate list requests fresh checks.
 #!define botTargetProbeCandidates tmp2
 #!define botTargetProbeVisible tmp3
-# applyHitEnhancements inputs for Pyrotechnic and Vital Charge.
-# tmp2 is health before scripted Damage, then actual health removed in the macro.
-# Native callers supply eventDamage directly; the handler accepts positive damage.
-# The handler preserves tmp0/tmp1; consume before waits/async calls.
+# Pyrotechnic and Vital Charge share the victim in tmp3. Only scripted hits need
+# the pre-hit health in tmp2. Consume both synchronously before any wait.
 #!define enhancementHitHealthBefore tmp2
-#!define enhancementHitDamage tmp2
 #!define enhancementHitVictim tmp3
 
 # Synchronous push ring center, consumed before callers reuse tmp2.

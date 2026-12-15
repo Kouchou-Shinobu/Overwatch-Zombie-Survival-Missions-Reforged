@@ -3,10 +3,7 @@
 def applyHitEnhancements():
     @Name "applyHitEnhancements"
 
-    # tmp3 is the target. tmp2 is native event damage or health lost to scripted damage.
-    # No waits/async calls; tmp0/tmp1 (Telekinesis targets/damage) survive.
-    if enhancementHitDamage <= 0:
-        return
+    # Both callers verify positive damage. Keep tmp0/tmp1 intact for Telekinesis.
     if eventPlayer.enhancementId == Enhancement.PYROTECHNIC:
         applyPyrotechnicHitMacro(enhancementHitVictim)
     elif eventPlayer.enhancementId == Enhancement.VITAL_CHARGE:
@@ -129,7 +126,6 @@ rule "PLAYER DEALT DAMAGE":
         return
 
     if eventPlayer.enhancementId in [Enhancement.PYROTECHNIC, Enhancement.VITAL_CHARGE]:
-        enhancementHitDamage = eventDamage
         enhancementHitVictim = victim
         applyHitEnhancements()
 
