@@ -403,7 +403,7 @@ macro globalObjectiveEntityManagementMacro():
             createIcon(getPlayers(Team.1).exclude(objectivePlayerList), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.SKY_BLUE)
             objectiveEntityIdList.append(getLastCreatedEntity())
             #Extraction text
-            createInWorldText(getPlayers(Team.1).exclude(objectivePlayerList), "GET TO THE EXTRACTION POINT", currentObjectivePosition + 5 * Vector.UP, 3, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, Color.SKY_BLUE)
+            createInWorldText(getPlayers(Team.1).exclude(objectivePlayerList), "GET TO THE EXTRACTION POINT", currentObjectivePosition + 5 * Vector.UP, 3, Clip.NONE, WorldTextReeval.VISIBILITY, Color.SKY_BLUE)
             objectiveEntityIdList.append(getLastCreatedText())
         #Standoff
         else:
@@ -474,7 +474,7 @@ macro globalObjectiveEntityManagementMacro():
         remainingObjectivesHudColor = Color.VIOLET
         createRemainingObjectivesHud()
         #Objective icon
-        createIcon(getPlayers(Team.1).filter(lambda player: distance(player, rescueSurvivor[0]) < objectiveRad and distance(player, currentObjectivePosition) > 5), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY_AND_POSITION, Color.VIOLET)
+        createIcon(getPlayers(Team.1).filter(lambda player: distance(player, rescueSurvivor[0]) < objectiveRad and distance(player, currentObjectivePosition) > 5), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.VIOLET)
         objectiveEntityIdList.append(getLastCreatedEntity())
     #Killzone
     elif objectiveValue == ObjectiveType.KILL_ZONE:
