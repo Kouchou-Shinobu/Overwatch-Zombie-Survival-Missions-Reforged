@@ -1,11 +1,5 @@
 #!mainFile "../../main.opy"
 
-rule "HITCHHIKER ATTACHMENT HUD":
-    @Condition isGameplayActive == true
-
-    createHitchhikerHudMacro()
-
-
 macro initializePlayerAugment():
     if not eventPlayer.augmentId:
         # Use the winning challenge for both initial spawns and late joins.
@@ -50,7 +44,8 @@ rule "PLAYER ENHANCEMENT AND AUGMENT INITIALIZATION":
     @Condition eventPlayer.isDummy() == false
     @Condition eventPlayer.isHeroSwitchRespawn == false
 
-    # Create the carried item HUD in its owner's rule, like the ability cards.
+    # Any teammate can carry a passenger, regardless of their own augment.
+    createHitchhikerAttachmentHud()
     createCarriedItemHud()
     # Initialize the enhancement before the augment's health-readiness wait.
     initializePlayerEnhancement()

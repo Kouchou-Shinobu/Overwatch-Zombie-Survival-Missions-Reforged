@@ -8,19 +8,16 @@ macro initializeHitchhikerAugment():
     )
 
 
-macro createHitchhikerHudMacro():
-    # Attachment status subheaders: one persistent call each for the passenger
-    # and the carrier, reevaluated per viewer; the carrier-side text reads the
-    # passenger back-reference instead of scanning for it.
+macro createHitchhikerAttachmentHud():
+    # The passenger reference can outlive the attachment until carrier cleanup.
     hudSubheader(
-        getPlayers(Team.1).filter(lambda player: player.hitchhikerAttached),
-        padLeftHudText(f"Attached to {heroIcon(localPlayer.hitchhikerCarrier.getHero())} {localPlayer.hitchhikerCarrier}"),
-        HudPosition.LEFT, 98.5, Color.WHITE, HudReeval.VISIBILITY_AND_STRING
-    )
-    hudSubheader(
-        getPlayers(Team.1).filter(lambda player: player.hitchhikerPassenger
-            and player.hitchhikerPassenger.hitchhikerAttached),
-        padLeftHudText(f"{heroIcon(localPlayer.hitchhikerPassenger.getHero())} {localPlayer.hitchhikerPassenger} is attached"),
+        eventPlayer if eventPlayer.hitchhikerAttached or (
+            eventPlayer.hitchhikerPassenger and eventPlayer.hitchhikerPassenger.hitchhikerAttached
+        ) else null,
+        padLeftHudText(
+            f"Attached to {heroIcon(eventPlayer.hitchhikerCarrier.getHero())} {eventPlayer.hitchhikerCarrier}" if eventPlayer.hitchhikerAttached else
+            f"{heroIcon(eventPlayer.hitchhikerPassenger.getHero())} {eventPlayer.hitchhikerPassenger} is attached"
+        ),
         HudPosition.LEFT, 98.5, Color.WHITE, HudReeval.VISIBILITY_AND_STRING
     )
 
