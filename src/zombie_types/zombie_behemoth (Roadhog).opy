@@ -22,8 +22,15 @@ rule "BEHEMOTH (ROAD) TOXIC CLOUD":
             eventPlayer.setStatusEffect(eventPlayer, Status.ROOTED, 0.26)
             eventPlayer.setAbilityCooldown(Button.ABILITY_1, 3)
         else:
-            #Gas Attack
-            (playerTargetList.filter(lambda x: not x.isDotProtected and isInLoS(eventPlayer.getEyePosition(), x.getEyePosition(), BarrierLos.BLOCKED_BY_ENEMY_BARRIERS) and distance(eventPlayer, x) < 10 * eventPlayer.sizeScale and x.getEyePosition().y > eventPlayer.getPosition().y and x.getPosition().y - eventPlayer.getPosition().y < 2 * eventPlayer.sizeScale)).startDamageOverTime(eventPlayer, 2.5, eventPlayer.botBiteDamage * 0.231)
+            # Only check line of sight for unprotected players inside the gas.
+            (playerTargetList.filter(lambda x: (
+                not x.isDotProtected
+                and distance(eventPlayer, x) < 10 * eventPlayer.sizeScale
+                and x.getEyePosition().y > eventPlayer.getPosition().y
+                and x.getPosition().y - eventPlayer.getPosition().y < 2 * eventPlayer.sizeScale
+            )).filter(lambda x: isInLoS(
+                eventPlayer.getEyePosition(), x.getEyePosition(), BarrierLos.BLOCKED_BY_ENEMY_BARRIERS
+            ))).startDamageOverTime(eventPlayer, 2.5, eventPlayer.botBiteDamage * 0.231)
             eventPlayer.damageOverTimeRemaining = max(eventPlayer.damageOverTimeRemaining, 2.5)
             eventPlayer.setAbilityCooldown(Button.ABILITY_1, 8)
         waitUntil(eventPlayer.getAbilityCooldown(Button.ABILITY_2) > 0, 0.25)
