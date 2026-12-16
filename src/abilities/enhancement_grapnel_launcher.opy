@@ -103,9 +103,8 @@ macro useGrapnelLauncher():
     grapnelCleanup:
     clearEnhancementAttackBeam()
     if isGameplayActive and eventPlayer.isAlive() and not eventPlayer.carriedSnowballSlot:
-        augmentPushRingCenter = playerBodyCenter(eventPlayer)
         playAugmentPushRing()
-        # The ring center is consumed. Reuse the pull scratch for wave targets.
+        # Reuse the pull scratch for wave targets.
         #!define grapnelWaveTargets tmp0
         grapnelWaveTargets = getPlayersInRadius(eventPlayer, GRAPNEL_WAVE_RADIUS, Team.2, LosCheck.SURFACES).filter(lambda zombie: zombie.isAlive() and not zombie.botIsTeleporting and not zombie.botIsAttached)
         grapnelWaveTargets.setStatusEffect(eventPlayer, Status.KNOCKED_DOWN, GRAPNEL_KNOCKDOWN_DURATION)

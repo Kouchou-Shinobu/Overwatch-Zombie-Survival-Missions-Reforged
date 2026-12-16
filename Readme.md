@@ -39,7 +39,7 @@ Known cooldown reset issues affect **D.Va's Micro Missiles**, **Ramattra's Void 
 | Augment | Effect |
 | --- | --- |
 | **Kevlar** | Moved to the Augment slot. Grants **75 recoverable armor** and **50% knockback resistance**. After a qualifying nonlethal hit from a zombie's weapon or ability, you regain **50% of the damage taken**. |
-| **Dash** | Double-tap **Jump** to dash in your movement direction. Stores **two charges** and restores one every **14 seconds**. For **1.7 seconds**, you have **100% damage resistance** and immunity to regular knockback. Zombie bites can't add infection stacks or apply damage over time, and zombie attacks can't ignite you. Existing effects stay active. |
+| **Dash** | Double-tap **Jump** to dash in your movement direction. Stores **two charges** and restores one every **14 seconds**. For **1.7 seconds**, you can pass through zombies and have **100% damage resistance** and immunity to regular knockback. Zombie bites can't add infection stacks or apply damage over time, and zombie attacks can't ignite you. Existing effects stay active. Only you see the blue mist during protection and hear the sound when it ends. |
 | **Highrise** | Double-tap **Jump** to launch upward from the ground or in midair. Deal **75% more damage** until you land or **4 seconds** pass, plus **0.1 seconds** afterward. **14-second cooldown.** |
 | **Telekinesis** | Extends quick melee reach to **5×** and melee weapon reach and Carnage reach to **3×**. Weapon hits at extended range deal **75% of normal damage**. **Crouch + Jump** deals **40 damage** to visible zombies, minibosses, and bosses in a **25 m** cone. Regular zombies and minibosses are knocked back. **13-second cooldown.** |
 | **Ammo Pack** | Doubles magazine capacity. Reloading or activating your Ultimate refills the magazine. |
@@ -134,7 +134,7 @@ In this new game mode, your team builds a snowman that freezes zombies. **Snowba
 
 If your hero stays more than **1 m** above the ground for **1–1.5 seconds**, you automatically drop the snowball.
 
-For **20 seconds**, the finished snowman sends out a white wave every second. Each wave plays the placement sound and freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
+For **20 seconds**, the finished snowman sends out a white wave every second. Players within **20 m** see white snowflakes on their screens. Each wave plays the placement sound and freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
 
 As soon as the last snowball lands, the snowman drops one **Extra Hero** per player plus one more for the team. The items land on the side facing the player who finished the snowman. A hero is chosen at random for each item.
 

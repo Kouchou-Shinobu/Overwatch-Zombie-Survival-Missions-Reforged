@@ -1,7 +1,7 @@
 #!mainFile "../../main.opy"
 
 def playAugmentPushRing():
-    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.RED, augmentPushRingCenter, AUGMENT_PUSH_EFFECT_RADIUS)
+    playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION, Color.RED, playerBodyCenter(eventPlayer), AUGMENT_PUSH_EFFECT_RADIUS)
     playEffect(getPlayers(Team.1), DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer.getEyePosition() + eventPlayer.getFacingDirection(), 100)
 
 

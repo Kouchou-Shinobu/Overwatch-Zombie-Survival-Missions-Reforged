@@ -7,7 +7,7 @@ macro createStartMenuAugmentHud():
         padLeftHudText([
             " ",
             f"+{AUGMENT_KEVLAR_ARMOR} armor, +{AUGMENT_KEVLAR_KNOCKBACK_RESIST}% knockback resist. +{AUGMENT_KEVLAR_RANGED_DMG_RESIST}% ranged/ability dmg resist",
-            f"Dash in move direction ({compactHudNumber(DASH_PHASE_DURATION)}s invuln). {DASH_MAX_CHARGES} charges, {DASH_COOLDOWN}s/charge",
+            f"Dash through zombies in move direction ({compactHudNumber(DASH_PHASE_DURATION)}s invuln). {DASH_MAX_CHARGES} charges, {DASH_COOLDOWN}s/charge",
             f"Launch up. +{HIGHRISE_DAMAGE_BONUS}% dmg until landing ({HIGHRISE_DAMAGE_DURATION}s max, +{compactHudNumber(HIGHRISE_DAMAGE_GRACE_PERIOD)}s grace). {HIGHRISE_COOLDOWN}s CD. Hold Jump at apex to glide ({compactHudNumber(HIGHRISE_GLIDE_DURATION)}s max)",
             f"{TELEKINESIS_WEAPON_REACH_MULTIPLIER}x melee weapon reach ({100 - TELEKINESIS_EXTENDED_WEAPON_DAMAGE_PCT}% less dmg at extended range). Hit zombies in aim cone ({TELEKINESIS_MELEE_PUSH_RANGE}m, {TELEKINESIS_PUSH_DAMAGE} dmg). Push regular zombies & minibosses. {TELEKINESIS_MELEE_PUSH_COOLDOWN}s CD",
             f"{AMMO_PACK_CAPACITY_MULTIPLIER}x mag size. Reload or ult to refill",

@@ -58,9 +58,6 @@ globalvar hasSupplyDropLanding  # Mirrors the landing position sentinel. Both wr
 #!define enhancementHitHealthBefore tmp2
 #!define enhancementHitVictim tmp3
 
-# Synchronous push ring center, consumed before callers reuse tmp2.
-#!define augmentPushRingCenter tmp2
-
 # Synchronous selectPullAimTarget contract: tmp1 inputs PullAimMode;
 # tmp0 returns the selected player (or Null), tmp2 is clobbered, tmp3 returns the eye position.
 # tmp1 becomes the body origin after mode-dependent filtering. tmp3 holds the eye position.
@@ -329,8 +326,7 @@ playervar augmentState0
 # Telekinesis: next allowed Melee-button push; persists across death/hero changes.
 # Only a press with eligible targets writes it; the augment HUD reads it live.
 #!define augmentMeleePushReadyAt augmentState0
-# Dash next charge recharge time; set when the meter first drops below full and
-# advanced by each refill below max, read by the HUD countdown.
+# Dash next charge deadline. Zero when no recharge is running.
 #!define augmentDashReadyAt augmentState0
 # HIGHRISE next allowed activation time; only written on a successful extra jump.
 #!define augmentJumpReadyAt augmentState0
@@ -338,9 +334,6 @@ playervar augmentState0
 #!define hitchhikerCarrier augmentState0
 
 playervar augmentState1
-# Dash smoke effect entity; retained across overlapping dashes, null after DASH
-# SMOKE FADE removes it.
-#!define augmentDashSmokeEntity augmentState1
 # Laser Barricade unit edge direction; persists for collision checks.
 #!define augmentBarrierEdgeDirection augmentState1
 # Telekinesis hero snapshot; an interrupted attack cannot resume for a different hero.
@@ -362,9 +355,8 @@ playervar augmentState2
 # D.Mon / Ramattra quick melee cancels the primary windup; other quick-melee users do not
 # enter that controller. The helper does not modify this retained profile.
 #!define augmentWeaponProfile augmentState2
-# Dash's current charges; refilled by the recharge rule, spent only in the dash
-# action. Reset to full on augment initialization (each non-hero-switch spawn).
-#!define augmentDashCharges augmentState2
+# Dash charges awaiting refill. The default zero gives a full meter on join.
+#!define augmentDashSpent augmentState2
 
 playervar augmentState3
 # Team 2 Wrestler: throw damage credit retained across the 0.75s wait.
@@ -379,9 +371,6 @@ playervar augmentState3
 # Only the launch and damage rules write this slot. The damage and glide
 # actions check the augment ID before using the shared slot as a boolean.
 #!define augmentJumpDamageActive augmentState3
-# Dash smoke deadline; refreshed on every successful dash and read live by
-# smoke cleanup. Invulnerability renews directly on activation; no other Dash use.
-#!define augmentDashSmokeDeadline augmentState3
 
 # Mirrors the last gravity write from zombie attacks on a Team 1 player.
 playervar zombieGravityActive
@@ -442,6 +431,9 @@ playervar isCrowdControlled  # Live boolean for both teams, set/reset by CROWD C
 # augments) read this live flag; zombie behavior rules read the
 # delayed flag below so a recent interruption still counts for up to 0.125s.
 playervar botIsCrowdControlled  # Delayed Team 2 flag, lags CC exit by up to 0.125s. BOT STUN MANAGEMENT refreshes it; botRespawnInitialization resets it.
+# Team 1 only: Dash deadline, zero for all other augments and after expiry or death.
+# The bot crowd-control tracker and Wrestler's target check only use Team 2's slot.
+#!define augmentDashEndsAt botIsCrowdControlled
 
 playervar actorCountdownSlot  # Team 1 No Cooldowns expiry or Team 2 Blaster charge protection.
 # Absolute elapsed time in seconds, cleared by the No Cooldowns rule after cleanup.

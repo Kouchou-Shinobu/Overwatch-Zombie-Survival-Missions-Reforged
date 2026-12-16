@@ -17,13 +17,11 @@ def applyDamageReceivedModifier():
     # edge calls this recompute; the strongest (lowest) intake wins and the
     # resists never stack. SWARM SHOOTOUT lowers intake through Start Damage
     # Modification, which multiplies on top and stays outside this recompute.
-    # Synchronous tmp3 scratch. Dash activation retains its direction in tmp0.
-    #!define isDashResistActive tmp3
-    isDashResistActive = dashProtectionActive()
+    # Only Dash writes a nonzero deadline on Team 1.
     # Cache the DoT gate for the bite, rocket, Molten Core, gas and explosion rules.
-    eventPlayer.isDotProtected = eventPlayer.isUsingUltimate() or isDashResistActive
+    eventPlayer.isDotProtected = eventPlayer.isUsingUltimate() or eventPlayer.augmentDashEndsAt
     # After Dash is handled, isDotProtected reflects the ultimate state.
-    eventPlayer.setDamageReceived(0 if isDashResistActive else 50 if eventPlayer.powerUpSuperNanoAuraId else 65 if eventPlayer.isDotProtected else 100)
+    eventPlayer.setDamageReceived(0 if eventPlayer.augmentDashEndsAt else 50 if eventPlayer.powerUpSuperNanoAuraId else 65 if eventPlayer.isDotProtected else 100)
 
 
 rule "CROWD CONTROL STATUS":
@@ -90,7 +88,8 @@ rule "PLAYER DIED":
     elif eventPlayer.enhancementId == Enhancement.ENGINEER and eventPlayer.enhancementScrapBeamEntity:
         clearEngineerBeamOnDeathMacro()
 
-    clearDashProtectionOnDeath()
+    if eventPlayer.augmentDashEndsAt:
+        clearDashProtection()
     # Death ends the ultimate resist with the ultimate itself, and Super Nano
     # cleans up on its own thread (~1.25s, always before any respawn), so the
     # recompute restores the normal intake for the next life.

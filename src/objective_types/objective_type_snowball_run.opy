@@ -247,6 +247,13 @@ rule "SNOWBALL RUN: FREEZE WAVES":
     # The final bottom sphere has a quarter of its diameter underground.
     snowmanWaveCenter = snowmanSite + offsetUpHalfConst * snowballRadiusList[stackedSnowballList[0]]
 
+    # MPJFR's Graveyard ambience follows each nearby viewer for the lifetime of the snowman.
+    createEffect(
+        getPlayersInRadius(evalOnce(snowmanSite), 20, Team.1, LosCheck.OFF),
+        Effect.GOOD_AURA, Color.WHITE, localPlayer, 10, EffectReeval.VISIBILITY_POSITION_AND_RADIUS
+    )
+    objectiveEntityIdList.append(getLastCreatedEntity())
+
     # Bobby's arms start one third of a torso radius above its center. Scale both
     # endpoints from his 0.3 m torso. Only visibility reevaluates after this setup.
     #!define torsoRadius tmp0

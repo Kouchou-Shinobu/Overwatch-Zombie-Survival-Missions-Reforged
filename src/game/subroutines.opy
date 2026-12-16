@@ -127,7 +127,6 @@ def pushZombiesInAimCone():
     )
     if eventPlayer.conePushSource == eventPlayer:
         eventPlayer.augmentMeleePushReadyAt = getTotalTimeElapsed() + TELEKINESIS_MELEE_PUSH_COOLDOWN
-        augmentPushRingCenter = playerBodyCenter(eventPlayer)
         playAugmentPushRing()
     for conePushTargetIndex in range(len(conePushTargets)):
         conePushTarget = conePushTargets[conePushTargetIndex]
