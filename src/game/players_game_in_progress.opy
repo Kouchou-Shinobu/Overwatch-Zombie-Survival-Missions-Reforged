@@ -61,7 +61,8 @@ rule "PLAYER INITIALIZATION":
     eventPlayer.infectionLevel = 0
     eventPlayer.setPrimaryFireEnabled(true)
     eventPlayer.setSecondaryFireEnabled(true)
-    enableDisableAbilities()
+    eventPlayer.setUltEnabled(true)
+    setSurvivorAbilitiesAndMelee(true)
     eventPlayer.enableHeroHud()
     eventPlayer.sizeScale = 1
     if eventPlayer.pregameState == PregameState.SELECTING_HERO:

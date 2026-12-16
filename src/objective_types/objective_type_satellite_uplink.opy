@@ -63,26 +63,39 @@ macro fireSatelliteMacro():
 
 
 rule "SET UP SATELLITE TERMINALS OR SNOWBALLS":
-    @Condition incompleteObjectiveType in [ObjectiveType.SATELLITE_UPLINK, ObjectiveType.SNOWBALL_RUN]
+    # Satellite and Snowball Run are the last two mission IDs. Mixed is voting-only.
+    @Condition incompleteObjectiveType >= ObjectiveType.SATELLITE_UPLINK
     @Condition isGameplayActive == true
     # Only valid grid points are appended. A later snowball drop on x = 0 must not restart placement.
     @Condition len(objectivePositionsList) < 3
     
-    # The grid and site stay fixed throughout placement. Filter the grid just once.
+    # Search to 120 m for snowballs and 50 m for terminals.
     objectivePointPool = mapGridList.filter(lambda point:
         point.x != null
         and distance(point, currentObjectivePosition) > 10
-        and distance(point, currentObjectivePosition) < 50
+        and distance(point, currentObjectivePosition) < objectivePlacementRange
     )
-    # Spacing retries cannot help if the base pool cannot fill all three slots.
-    if len(objectivePointPool) < 3:
+    # All candidates have nonzero X, so a missing third point is unambiguous.
+    if not objectivePointPool[2]:
         markObjectiveComplete()
         return
+
+    if incompleteObjectiveType == ObjectiveType.SNOWBALL_RUN:
+        snowballBaseList.append(randomDistantPoint(objectivePointPool))
+        # Exclude the chosen point before counting local options, even on maps under 50 m.
+        objectivePointPool.remove(snowballBaseList[0])
+        # The range slot is free after the initial filter. Terminals already start at 50 m.
+        objectiveMinPointSpacing = 50
+        # A sparse grid may have fewer than two local points. Keep the wide pool in that case.
+        #!define nearbySnowballPoints tmp0
+        nearbySnowballPoints = objectivePointPool.filter(lambda point: distance(point, currentObjectivePosition) < 50)
+        if nearbySnowballPoints[1]:
+            objectivePointPool = nearbySnowballPoints
 
     # Both scratch slots expire before the next placement tick.
     #!define pointCandidates tmp0
     #!define placedPointIndex tmp1
-    while len(objectivePositionsList) < 3:
+    while not objectivePositionsList[2]:
         wait(0.016, Wait.ABORT_WHEN_FALSE)
         pointCandidates = objectivePointPool
         for placedPointIndex in range(len(objectivePositionsList)):
@@ -92,7 +105,9 @@ rule "SET UP SATELLITE TERMINALS OR SNOWBALLS":
         if pointCandidates:
             objectivePositionsList.append(random.choice(pointCandidates))
         else:
-            del objectivePositionsList[len(objectivePositionsList) - 1]
+            # Never discard the distant snowball while relaxing the spacing.
+            if objectivePositionsList[1] or incompleteObjectiveType == ObjectiveType.SATELLITE_UPLINK:
+                objectivePositionsList.remove(objectivePositionsList.last())
             # Grid points are >2.5 m apart. At 1 m only previously chosen points are excluded.
             objectiveMinPointSpacing = max(1, objectiveMinPointSpacing - 5)
     objectivePointPool = null

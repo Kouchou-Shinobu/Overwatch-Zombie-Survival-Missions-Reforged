@@ -1,33 +1,26 @@
 #!mainFile "../../main.opy"
 
 
+# Shuffle before sorting so every point in the farthest occupied 5 m band is eligible.
+# Rounding up puts an exact boundary (e.g. 115 m) in the band just below it.
+macro randomDistantPoint(points):
+    sorted(random.shuffle(points), lambda point: ceil(distance(point, currentObjectivePosition) / 5)).last()
+
+
 rule "SPAWN SURVIVOR TO BE RESCUED OR COMPLETE OBJECTIVE":
     @Condition incompleteObjectiveType == ObjectiveType.SURVIVOR_RESCUE
     @Condition isGameplayActive == true
-    @Condition (rescueSurvivor == null or not entityExists(rescueSurvivor)) == true
+    @Condition entityExists(rescueSurvivor) == false
     
     waitQuarterSecondWhileActive()
     if not rescueSurvivor:
-        # Cache distances by grid index. Both scratch slots are consumed before any wait.
-        #!define rescueSpawnDistances tmp0
-        #!define rescueNearbySpawnDistances tmp1
-        rescueSpawnDistances = mapGridList.map(lambda point: distance(point, currentObjectivePosition))
-        rescueNearbySpawnDistances = sorted(rescueSpawnDistances.filter(lambda spawnDistance: spawnDistance < 120))
-        if not rescueNearbySpawnDistances:
-            # Use the existing objective completion path when no spawn is possible.
+        # This list expires before the spawn call.
+        #!define rescueSpawnPoints tmp0
+        rescueSpawnPoints = mapGridList.filter(lambda point: distance(point, currentObjectivePosition) < 120)
+        if not rescueSpawnPoints:
             markObjectiveComplete()
             return
-
-        # The farthest eligible point identifies the first nonempty band in the old
-        # search (115–120 m, then 110–120 m, and so on). Keep both bounds strict.
-        #!define rescueFarthestSpawnDistance tmp1
-        rescueFarthestSpawnDistance = rescueNearbySpawnDistances.last()
-        rescueMinSpawnDistance = floor(rescueFarthestSpawnDistance / 5) * 5
-        if rescueFarthestSpawnDistance <= rescueMinSpawnDistance:
-            rescueMinSpawnDistance -= 5
-        rescueCandidatePosition = random.choice(mapGridList.filter(lambda _, i: (
-            rescueSpawnDistances[i] > rescueMinSpawnDistance and rescueSpawnDistances[i] < 120
-        )))
+        rescueCandidatePosition = randomDistantPoint(rescueSpawnPoints)
         createDummy(random.choice(getAllHeroes().filter(lambda x: not getNumberOfHeroes(x, Team.1))), Team.1, 20, rescueCandidatePosition)
         rescueSurvivor = getLastCreatedEntity()
     else:

@@ -2,6 +2,7 @@
 subroutine chooseAimSortedEyeTarget
 subroutine markObjectiveComplete
 subroutine finishSnowballRelease
+subroutine checkSnowballCarry
 subroutine waitTenthSecond
 subroutine waitEighthSecond
 subroutine waitFiveSeconds
@@ -42,9 +43,7 @@ subroutine refreshCurrentObjectiveType
 subroutine faceCurrentThrottle
 subroutine applyBotKnockbackScale
 subroutine applyCurrentSizeScale
-subroutine applyBotBossHealth
 subroutine retireDeadBot
-subroutine enableDisableAbilities
 subroutine setDifficulty
 subroutine botRespawnInitialization
 subroutine objectivesManagement
@@ -59,6 +58,7 @@ subroutine explosionSequence
 subroutine illariUlt
 subroutine abilityPlacement
 subroutine createRemainingObjectivesHud
+subroutine createObjectivePointDistance
 subroutine selectPullAimTarget
 subroutine applyHitEnhancements
 subroutine playAugmentPushRing
@@ -534,9 +534,21 @@ macro globalObjectiveEntityManagementMacro():
             #Terminal "screen" light shaft
             createEffect(getPlayers(Team.1), Effect.LIGHT_SHAFT, objectiveColor, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)] + directionTowards(satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], currentObjectivePosition) * objectiveRad * 0.8 - offsetUpOneAndHalfConst, 0.25, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
             objectiveEntityIdList.append(getLastCreatedEntity())
-            #Objective distance
-            createInWorldText(getPlayers(Team.1).filter(lambda player: distance(player, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)]) > objectiveRad) if satelliteTerminalProgressList[evalOnce(satelliteTerminalVisualIndex)] < 100 else [], "Distance: {0}m".format(distance(localPlayer, satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)])), satelliteTerminalPositionList[evalOnce(satelliteTerminalVisualIndex)], 1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, objectiveColor, SpecVisibility.NEVER)
-            objectiveEntityIdList.append(getLastCreatedText())
+            createObjectivePointDistance()
+
+
+def createObjectivePointDistance():
+    # Both visual loops pass their index in tmp0. Capture only that index so the
+    # label follows the current terminal or snowball base for each viewer.
+    #!define distancePointSlot evalOnce(tmp0)
+    #!define distancePoint objectivePositionsList[distancePointSlot]
+    createInWorldText(
+        getPlayers(Team.1).filter(lambda player: distance(player, distancePoint) > objectiveRad)
+        if (distancePointSlot not in stackedSnowballList if objectiveValue == ObjectiveType.SNOWBALL_RUN else satelliteTerminalProgressList[distancePointSlot] < 100) else [],
+        f"Distance: {distance(localPlayer, distancePoint)}m", distancePoint,
+        1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_AND_STRING, objectiveColor, SpecVisibility.NEVER
+    )
+    objectiveEntityIdList.append(getLastCreatedText())
 
 
 def createRemainingObjectivesHud():
@@ -591,20 +603,10 @@ def shortenPrematchTimer():
         setMatchTime(20)
 
 
-def enableDisableAbilities():
-    @Name "enableDisableAbilities"
-
-    # Menu and gameplay initialization handle both fire modes. Carrying leaves them untouched.
-    if isPregameSetup or eventPlayer.carriedSnowballSlot:
-        eventPlayer.setAbility1Enabled(false)
-        eventPlayer.setAbility2Enabled(false)
-        eventPlayer.setUltEnabled(false)
-        eventPlayer.setMeleeEnabled(false)
-    else:
-        eventPlayer.setAbility1Enabled(true)
-        eventPlayer.setAbility2Enabled(true)
-        eventPlayer.setUltEnabled(true)
-        eventPlayer.setMeleeEnabled(true)
+macro setSurvivorAbilitiesAndMelee(enabled):
+    eventPlayer.setAbility1Enabled(enabled)
+    eventPlayer.setAbility2Enabled(enabled)
+    eventPlayer.setMeleeEnabled(enabled)
 
 
 macro playObjectiveInteractionSound(position):
@@ -708,12 +710,13 @@ def objectivesManagement():
             objectiveRad = 0
         elif currentObjectiveType in [ObjectiveType.SATELLITE_UPLINK, ObjectiveType.SNOWBALL_RUN]:
             objectivePositionsList = []
-            objectiveMinPointSpacing = 50
             if currentObjectiveType == ObjectiveType.SATELLITE_UPLINK:
+                objectivePlacementRange = 50
                 objectiveRad = 3
                 objectiveColor = Color.BLUE
                 satelliteTerminalProgressList = [0, 0, 0]
             else:
+                objectivePlacementRange = 120
                 objectiveRad = 3.5
                 objectiveColor = Color.WHITE
                 snowballRadiusList = [SNOWBALL_INITIAL_RADIUS, SNOWBALL_INITIAL_RADIUS, SNOWBALL_INITIAL_RADIUS]
@@ -985,9 +988,7 @@ def applyCurrentSizeScale():
     eventPlayer.startScalingSize(eventPlayer.sizeScale, false)
 
 
-def applyBotBossHealth():
-    @Name "applyBotBossHealth"
-
+macro applyBotBossHealth():
     eventPlayer.setHealth(eventPlayer.botBossHealth)
 
 

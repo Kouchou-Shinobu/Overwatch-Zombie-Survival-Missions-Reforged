@@ -3,19 +3,23 @@
 #!define SNOWBALL_RELEASE -1
 #!define SNOWBALL_FORCE_DROP -2
 
-# Keep the last walkable base while rolling. A disconnected carrier immediately
-# makes the ball available there again, even if its player rules never resume.
+# A disconnected carrier must not block pickup, even if its player rules never resume.
 macro snowballAvailable(i):
     i not in stackedSnowballList and not entityExists(snowballCarrierList[i])
 
 
-macro snowballCarryBlocked():
-    survivorMovementBlocked or eventPlayer.hasStatus(Status.HACKED) or eventPlayer.isAfk
+# Synchronous result for pickup and delivery. Keep tmp0 (the ball index) intact.
+#!define snowballCarryAllowed tmp1
+def checkSnowballCarry():
+    snowballCarryAllowed = (
+        eventPlayer.carriedSnowballSlot != SNOWBALL_FORCE_DROP
+        and not (survivorMovementBlocked or eventPlayer.hasStatus(Status.HACKED) or eventPlayer.isAfk)
+        and eventPlayer.isAlive() and eventPlayer.hasSpawned() and isGameplayActive
+    )
 
 
-# Mission generation adds one metre to grid points. The stack starts on the floor.
-macro snowmanSite():
-    currentObjectivePosition + Vector.DOWN
+macro insideSnowmanRing():
+    distance(eventPlayer, snowmanSite) <= objectiveRad
 
 
 # In player space +Z is forward. The near side stays one scaled body radius
@@ -28,15 +32,17 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
     @Condition incompleteObjectiveType == ObjectiveType.SNOWBALL_RUN
     @Condition len(snowballBaseList) == 3
 
-    createEffect(getPlayers(Team.1), Effect.RING, Color.WHITE, snowmanSite(), objectiveRad, EffectReeval.VISIBILITY)
+    # Placement has released the grid pool. Cache the floor point for this objective.
+    snowmanSite = currentObjectivePosition + Vector.DOWN
+    createEffect(getPlayers(Team.1), Effect.RING, Color.WHITE, snowmanSite, objectiveRad, EffectReeval.VISIBILITY)
     objectiveEntityIdList.append(getLastCreatedEntity())
     createIcon(snowballCarrierList, currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.WHITE)
     objectiveEntityIdList.append(getLastCreatedEntity())
     hudText(
         getPlayers(Team.1),
-        f"Snowball Run | {len(stackedSnowballList)}/3" if len(stackedSnowballList) < 3 else f"Freeze waves | {snowmanWavesRemaining}s",
+        f"Freeze waves | {snowmanWavesRemaining}s" if snowmanWaveCenter else f"Snowball Run | {len(stackedSnowballList)}/3",
         f"Objectives remaining: {objectivesRemaining}",
-        f"[{inputBindingString(Button.INTERACT)}] {'Stack in ring / Drop outside' if localPlayer.carriedSnowballSlot else 'Pick up a snowball'}" if len(stackedSnowballList) < 3 else [],
+        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Pick up a snowball'}",
         HudPosition.TOP, 1, Color.WHITE, Color.WHITE, Color.WHITE, HudReeval.VISIBILITY_AND_STRING
     )
     objectiveEntityIdList.append(getLastCreatedText())
@@ -46,19 +52,22 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
     #!define snowballVisualSlot evalOnce(snowballVisualIndex)
     #!define snowballOwner snowballCarrierList[snowballVisualSlot]
     #!define snowballRadius snowballRadiusList[snowballVisualSlot]
+    #!define snowballVisualBase snowballBaseList[snowballVisualSlot]
     for snowballVisualIndex in range(3):
         createEffect(
             getPlayers(Team.1), Effect.SPHERE, Color.WHITE,
-            (rollingSnowballBase(snowballOwner, snowballRadius) if entityExists(snowballOwner) else snowballBaseList[snowballVisualSlot]) + Vector.UP * snowballRadius,
+            snowballVisualBase + Vector.UP * snowballRadius,
             snowballRadius, EffectReeval.VISIBILITY_POSITION_AND_RADIUS
         )
         objectiveEntityIdList.append(getLastCreatedEntity())
         createIcon(
-            getPlayers(Team.1) if snowballAvailable(snowballVisualSlot) else [],
-            snowballBaseList[snowballVisualSlot] + Vector.UP * (2 * snowballRadius + 0.5),
-            Icon.ASTERISK, IconReeval.VISIBILITY_AND_POSITION, Color.WHITE
+            getPlayers(Team.1) if snowballVisualSlot not in stackedSnowballList else [],
+            snowballVisualBase + Vector.UP * (2 * snowballRadius + 0.5),
+            Icon.ASTERISK, IconReeval.VISIBILITY_POSITION_AND_COLOR,
+            AUGMENT_COLORS[Augment.HIGHRISE] if entityExists(snowballOwner) else Color.WHITE
         )
         objectiveEntityIdList.append(getLastCreatedEntity())
+        createObjectivePointDistance()
 
 
 macro interactWithSnowball():
@@ -68,24 +77,51 @@ macro interactWithSnowball():
         # A forced drop (-2) takes precedence over manual release (-1).
         eventPlayer.carriedSnowballSlot = min(eventPlayer.carriedSnowballSlot, SNOWBALL_RELEASE)
         return
-    # Leave Interact available for other actions while cloaked or holding a zombie.
+    # Hero abilities and Cloaking Device share the same invisibility counter.
     if len(snowballBaseList) == 3 and not (
-        eventPlayer.powerUpCloakEndsAt
+        eventPlayer.invisibilityCount
         or (eventPlayer.enhancementId == Enhancement.WRESTLER and eventPlayer.enhancementCarryState)
     ):
         # Synchronous first claim wins, including two players pressing on the same frame.
         #!define pickupSnowballIndex tmp0
         for pickupSnowballIndex in range(3):
             if snowballAvailable(pickupSnowballIndex) and distance(eventPlayer, snowballBaseList[pickupSnowballIndex]) <= 2:
-                if snowballCarryBlocked() or eventPlayer.isUsingUltimate() or not eventPlayer.hasSpawned():
+                checkSnowballCarry()
+                if not snowballCarryAllowed or eventPlayer.isUsingUltimate():
                     return
                 snowballCarrierList[pickupSnowballIndex] = eventPlayer
                 eventPlayer.carriedSnowballSlot = pickupSnowballIndex + 1
                 eventPlayer.movementSpeedScale *= SNOWBALL_SPEED_SCALE
                 applyScaledMoveSpeed()
                 playObjectiveInteractionSound(snowballBaseList[pickupSnowballIndex])
-                enableDisableAbilities()
+                # Disabling the ultimate itself clears charge. Lock only its input during carry.
+                eventPlayer.disallowButton(Button.ULTIMATE)
+                if eventPlayer.getHero() == Hero.JETPACK_CAT:
+                    eventPlayer.setSecondaryFireEnabled(false)
+                setSurvivorAbilitiesAndMelee(false)
                 return
+
+
+rule "SNOWBALL RUN: AIRBORNE CHECK":
+    @Event eachPlayer
+    @Team 1
+    @Condition incompleteObjectiveType == ObjectiveType.SNOWBALL_RUN
+    @Condition eventPlayer.carriedSnowballSlot > 0
+
+    # Three consecutive samples above 1 m trigger a drop after 1-1.5 s.
+    for eventPlayer.snowballAirSamples in range(3):
+        wait(0.5, Wait.ABORT_WHEN_FALSE)
+        if not ruleCondition:
+            return
+        # Read the live base after every wait. Probe map geometry from just above the floor.
+        #!define sampledSnowballBase tmp0
+        sampledSnowballBase = snowballBaseList[snowballCarrierList.index(eventPlayer)]
+        if distance(sampledSnowballBase, raycastHitPosition(
+            sampledSnowballBase + offsetUpQuarterConst, sampledSnowballBase - offsetUpOneAndHalfConst, null, null, false
+        )) <= 1:
+            # The loop increments before the next sample.
+            eventPlayer.snowballAirSamples = -1
+    eventPlayer.carriedSnowballSlot = SNOWBALL_FORCE_DROP
 
 
 rule "SNOWBALL RUN: ROLL":
@@ -97,15 +133,19 @@ rule "SNOWBALL RUN: ROLL":
     @Condition eventPlayer.getHorizontalSpeed() > 0
 
     wait(0.5, Wait.ABORT_WHEN_FALSE)
-    # The slot can change between pickups. Only read it after the uninterrupted wait.
+    # A release can be requested on the same tick as growth. Never index with a release code.
+    if not ruleCondition:
+        return
     #!define rollingSnowballIndex tmp0
     rollingSnowballIndex = eventPlayer.carriedSnowballSlot - 1
-    snowballRadiusList[rollingSnowballIndex] = min(SNOWBALL_MAX_RADIUS, snowballRadiusList[rollingSnowballIndex] + 0.025)
+    if snowballCarrierList[rollingSnowballIndex] != eventPlayer:
+        return
+    snowballRadiusList[rollingSnowballIndex] += min(0.025, SNOWBALL_MAX_RADIUS - snowballRadiusList[rollingSnowballIndex])
     if ruleCondition:
         loop()
 
 
-# Both release paths use tmp0 synchronously through the sound, without waits.
+# Carry, delivery and disconnect share tmp0. Refresh it after every wait and keep it through the release sound.
 #!define releasedSnowballIndex tmp0
 #!define releasedSnowballBase snowballBaseList[releasedSnowballIndex]
 
@@ -115,7 +155,7 @@ def finishSnowballRelease():
         # Stop at walls. Without a player model, recheck the last saved base instead.
         releasedSnowballBase = nearestWalkablePosition(
             raycastHitPosition(
-                eventPlayer.getEyePosition(), rollingSnowballBase(eventPlayer, snowballRadiusList[releasedSnowballIndex]), null, null, false
+                eventPlayer.getEyePosition(), releasedSnowballBase, null, null, false
             ) if eventPlayer.hasSpawned() else releasedSnowballBase
         )
     snowballCarrierList[releasedSnowballIndex] = null
@@ -129,16 +169,32 @@ macro dropSnowmanRewards():
     #!define snowmanRewardCount tmp1
     #!define snowmanRewardBearing tmp2
     #!define snowmanRewardIndex tmp3
-    snowmanRewardCount = max(2, len(getPlayers(Team.1).filter(lambda player: not player.isDummy())))
+    snowmanRewardCount = len(getPlayers(Team.1).filter(lambda player: not player.isDummy())) + 1
     snowmanRewardDistance = max(snowballRadiusList[stackedSnowballList[0]] + 1, max(2, snowmanRewardCount * 0.5))
-    snowmanRewardBearing = horizontalAngleOfDirection(directionTowards(snowmanSite(), eventPlayer)) - 75
+    snowmanRewardBearing = horizontalAngleOfDirection(directionTowards(snowmanSite, eventPlayer)) - 75
     # Center one item in each sector of a 150-degree arc, including the two solo rewards.
     for snowmanRewardIndex in range(snowmanRewardCount):
         supplyPowerUpIdList.append(random.randint(PowerUpItem.EXTRA_HERO, len(powerUpNameListConst) - 1))
         supplyPowerUpPositionList.append(nearestWalkablePosition(
-            snowmanSite() + directionFromAngles(snowmanRewardBearing + 150 * (snowmanRewardIndex + 0.5) / snowmanRewardCount, 0)
+            snowmanSite + directionFromAngles(snowmanRewardBearing + 150 * (snowmanRewardIndex + 0.5) / snowmanRewardCount, 0)
             * snowmanRewardDistance
         ) + offsetUpQuarterConst)
+
+
+macro stackSnowball():
+    # Sort only installed indices. Carriers, effects and the release sound keep their original slots.
+    stackedSnowballList = sorted(stackedSnowballList.concat(releasedSnowballIndex), lambda i: -snowballRadiusList[i])
+    # Rebuild at most three bases synchronously. Keep tmp0 intact until the sound below.
+    #!define snowmanLayer tmp1
+    #!define layerRadiusUp tmp2
+    #!define snowmanTop tmp3
+    snowmanTop = snowmanSite
+    for snowmanLayer in range(len(stackedSnowballList)):
+        layerRadiusUp = Vector.UP * snowballRadiusList[stackedSnowballList[snowmanLayer]]
+        # Each new layer is the smaller sphere. Bury 25% of its diameter at ground/neck, 30% at waist.
+        snowmanTop -= (0.6 if snowmanLayer == 1 else 0.5) * layerRadiusUp
+        snowballBaseList[stackedSnowballList[snowmanLayer]] = snowmanTop
+        snowmanTop += 2 * layerRadiusUp
 
 
 rule "SNOWBALL RUN: DROP OR STACK":
@@ -146,29 +202,23 @@ rule "SNOWBALL RUN: DROP OR STACK":
     @Team 1
     @Condition incompleteObjectiveType == ObjectiveType.SNOWBALL_RUN
     @Condition eventPlayer.carriedSnowballSlot != 0
-    @Condition (eventPlayer.carriedSnowballSlot < 0 or snowballCarryBlocked() or eventPlayer.isDead() or not eventPlayer.hasSpawned() or not isGameplayActive) == true
 
-    # Commit the whole release before another player can change the stack height.
+    # Resolve control before delivery, including an Interact press on the same tick.
+    # Look up the slot again on every pass; a release request replaces the player's slot number.
     releasedSnowballIndex = snowballCarrierList.index(eventPlayer)
-    if (
-        eventPlayer.carriedSnowballSlot == SNOWBALL_RELEASE
-        and not snowballCarryBlocked()
-        and eventPlayer.isAlive()
-        and distance(eventPlayer, snowmanSite()) <= objectiveRad
-    ):
-        # Sort only installed indices. Carriers, effects and the release sound keep their original slots.
-        stackedSnowballList = sorted(stackedSnowballList.concat(releasedSnowballIndex), lambda i: -snowballRadiusList[i])
-        # Rebuild at most three bases synchronously. Keep tmp0 intact until the sound below.
-        #!define snowmanLayer tmp1
-        #!define layerRadiusUp tmp2
-        #!define snowmanTop tmp3
-        snowmanTop = snowmanSite()
-        for snowmanLayer in range(len(stackedSnowballList)):
-            layerRadiusUp = Vector.UP * snowballRadiusList[stackedSnowballList[snowmanLayer]]
-            # Each new layer is the smaller sphere. Bury 25% of its diameter at ground/neck, 30% at waist.
-            snowmanTop -= (0.6 if snowmanLayer == 1 else 0.5) * layerRadiusUp
-            snowballBaseList[stackedSnowballList[snowmanLayer]] = snowmanTop
-            snowmanTop += 2 * layerRadiusUp
+    checkSnowballCarry()
+    if snowballCarryAllowed:
+        if insideSnowmanRing():
+            stackSnowball()
+        elif eventPlayer.carriedSnowballSlot > 0:
+            # One live position for the sphere, icon and distance label.
+            releasedSnowballBase = rollingSnowballBase(eventPlayer, snowballRadiusList[releasedSnowballIndex])
+            wait()
+            if ruleCondition:
+                loop()
+            return
+
+    # Finish placement or drop without yielding so only the last carrier awards items.
     finishSnowballRelease()
     # Only the last carrier can reach this point with a complete stack.
     if len(stackedSnowballList) == 3:
@@ -177,7 +227,9 @@ rule "SNOWBALL RUN: DROP OR STACK":
     # Remove only the carry penalty, even if a speed boost expired while rolling.
     eventPlayer.movementSpeedScale /= SNOWBALL_SPEED_SCALE
     applyScaledMoveSpeed()
-    enableDisableAbilities()
+    eventPlayer.allowButton(Button.ULTIMATE)
+    eventPlayer.setSecondaryFireEnabled(true)
+    setSurvivorAbilitiesAndMelee(true)
 
 
 rule "SNOWBALL RUN: CARRIER LEFT":
@@ -198,7 +250,7 @@ rule "SNOWBALL RUN: FREEZE WAVES":
 
     objectiveDescription = "The snowman freezes zombies in sight"
     # The final bottom sphere has a quarter of its diameter underground.
-    snowmanWaveCenter = snowmanSite() + offsetUpHalfConst * snowballRadiusList[stackedSnowballList[0]]
+    snowmanWaveCenter = snowmanSite + offsetUpHalfConst * snowballRadiusList[stackedSnowballList[0]]
 
     # Bobby's arms start one third of a torso radius above its center. Scale both
     # endpoints from his 0.3 m torso. Only visibility reevaluates after this setup.

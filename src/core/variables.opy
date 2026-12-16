@@ -88,10 +88,9 @@ globalvar phaseSlot1  # Menu objective palette -> placement attempts / Biomorphi
 #!define satelliteFiringStepsRemaining phaseSlot1
 #!define snowmanWavesRemaining phaseSlot1
 
-globalvar phaseSlot2  # Menu enhancement palette -> Rescue spawn distance / terminal or snowball spacing (115 / 50 before use).
-# Owners: global_start_menu.opy -> subroutines.opy and objective_type_survivor_rescue.opy / objective_type_satellite_uplink.opy.
+globalvar phaseSlot2  # Menu enhancement palette -> search range, then terminal or snowball spacing.
 #!define startMenuEnhancementColorList phaseSlot2
-#!define rescueMinSpawnDistance phaseSlot2
+#!define objectivePlacementRange phaseSlot2
 #!define objectiveMinPointSpacing phaseSlot2
 
 globalvar phaseSlot3  # Challenge votes (startup/global/player menu) -> Biomorphing names (subroutines, Biomorphing HUD/drops).
@@ -183,7 +182,6 @@ globalvar objectiveProgressSlot          # Shared progress storage; generic rese
 #!define killZoneEliminationScore objectiveProgressSlot
 #!define zombieEggHealthPercent objectiveProgressSlot
 #!define satelliteTerminalProgressList objectiveProgressSlot
-#!define snowballRadiusList objectiveProgressSlot
 globalvar objectiveDescription           # Current task description displayed by the global match HUD.
 globalvar objectiveColor                 # Shared objective visual color, including Showdown progress-loss flashes.
 globalvar incompleteObjectiveType        # Queue head while the objective is incomplete, otherwise No Preference.
@@ -200,16 +198,20 @@ globalvar objectivePlacementSlot         # Mission generation, then Rescue spawn
 #!define missionCandidatePosition objectivePlacementSlot
 #!define rescueCandidatePosition objectivePlacementSlot
 #!define objectivePointPool objectivePlacementSlot
+# The grid pool is cleared before the ring is built. Keep its floor point through the freeze waves.
+#!define snowmanSite objectivePlacementSlot
 
 globalvar objectiveMotionSlot            # Rescue saved radius, Kill Zone center or stacked snowball indices from largest to smallest.
 #!define rescueSavedRadius objectiveMotionSlot
 #!define killZoneCenter objectiveMotionSlot
 #!define stackedSnowballList objectiveMotionSlot
 
-globalvar objectiveCheckpointSlot        # Generic reset, then Showdown or Biomorphing checkpoint.
+globalvar objectiveCheckpointSlot        # Generic reset, then Showdown/Biomorphing checkpoint or Snowball Run radii.
 #!define objectiveNextCheckpoint objectiveCheckpointSlot
 #!define showdownNextCheckpoint objectiveCheckpointSlot
 #!define biomorphingNextCheckpoint objectiveCheckpointSlot
+# Separate from objectiveProgressSlot, which the Showdown kill bonus can write outside its objective rule.
+#!define snowballRadiusList objectiveCheckpointSlot
 
 globalvar objectiveQueueSlot             # Showdown contesting zombies, Biomorphing goal queue or carriers by snowball index.
 #!define showdownContestingZombieList objectiveQueueSlot
@@ -822,6 +824,8 @@ playervar objectiveActorKindSlot  # Biomorphing resource type on both teams, or 
 #!define biomorphingResourceType objectiveActorKindSlot
 # Rescue NPC mood/status icon: halo, sad, dizzy or extraction celebration.
 #!define rescueMoodIcon objectiveActorKindSlot
+# Team 1 during Snowball Run only. The sampling loop resets this counter on each pickup.
+#!define snowballAirSamples objectiveActorKindSlot
 
 playervar menuTradeItemSlot  # Team 1: pregame zombie vote, cleared by START GAME before gameplay.
 #!define pregameZombieVote menuTradeItemSlot

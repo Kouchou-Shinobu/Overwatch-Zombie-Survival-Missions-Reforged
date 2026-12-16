@@ -64,13 +64,18 @@ rule "EXTRA HERO: TEMPORARY SWAP":
     switchExtraHeroTo(eventPlayer.extraHero)
     eventPlayer.setUltCharge(100)
     waitUntil(not eventPlayer.isHoldingButton(Button.ULTIMATE) or eventPlayer.isDead(), EXTRA_HERO_SECONDS)
-    eventPlayer.allowButton(Button.ULTIMATE)
+    # A snowball picked up while Q was held now owns the button lock.
+    if not eventPlayer.carriedSnowballSlot:
+        eventPlayer.allowButton(Button.ULTIMATE)
     waitUntil(eventPlayer.isDead() or getTotalTimeElapsed() >= eventPlayer.extraHeroEndsAt, Math.INFINITY)
     # Forcing a hero on a corpse can respawn it. Leave resurrection to the normal revive rules.
     waitUntil(eventPlayer.isAlive(), Math.INFINITY)
     # Clear the deadline for timeout and revival before changing heroes, just as on Q.
     eventPlayer.extraHeroEndsAt = 0
     switchExtraHeroTo(eventPlayer.extraHeroOriginal)
+    # A swap can expire mid-carry. Only Jetpack Cat loses secondary fire.
+    if eventPlayer.carriedSnowballSlot:
+        eventPlayer.setSecondaryFireEnabled(eventPlayer.getHero() != Hero.JETPACK_CAT)
     eventPlayer.isHeroSwitchRespawn = true
     eventPlayer.stopForcingCurrentHero()
     eventPlayer.setUltCharge(eventPlayer.extraHeroSavedUlt)

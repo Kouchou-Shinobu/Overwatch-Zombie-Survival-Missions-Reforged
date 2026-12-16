@@ -40,7 +40,8 @@ rule "PLAYER MENU INITIALIZATION":
     eventPlayer.disableHeroHud()
     eventPlayer.setPrimaryFireEnabled(false)
     eventPlayer.setSecondaryFireEnabled(false)
-    enableDisableAbilities()
+    eventPlayer.setUltEnabled(false)
+    setSurvivorAbilitiesAndMelee(false)
 
 
 rule "EFFECTS/TEXT":
