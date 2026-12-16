@@ -21,7 +21,7 @@
 - Watchpoint: Gibraltar returns to Escort, and Eichenwalde and Paraíso return to Hybrid. Busan Downtown Lunar New Year is disabled in Capture the Flag.
 - **Grapnel Launcher** is now an Enhancement listed after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If there’s no target, the hook can attach to a surface under the crosshair. You can now grapple targets closer than 7 m. Maximum range for all targets is 35 m, down from 45 m.
   The pull now moves you at 37.5 m/s, down from 50 m/s, and continues if the target goes out of sight. Press Jump to cancel early. After the first impulse, the pull also ends if your speed drops below 3 m/s. Hold Crouch until arrival to launch upward at 15 m/s.
-  When the pull ends, the wave deals 120 damage and knocks down zombies for 2 seconds, including the grapple target and objective boss. The wave radius increased from 10 m to 12 m. The wave no longer pushes zombies back. The cooldown increased from 12 to 16 seconds.
+  When the pull ends, the wave deals 120 damage and knocks down zombies within 10 m for 2 seconds, including the grapple target and objective boss. The wave no longer pushes zombies back. The cooldown increased from 12 to 16 seconds.
 - Bolt Strike was removed from the Enhancement menu and the random selection pool.
 - Updated the pickup and HUD colors for five power-ups: Ultimate Charger is rose, No Cooldowns is light red, Cloaking Device is sky blue, Sentry Turret is light purple, and Revive is lime green.
 
