@@ -502,8 +502,10 @@ playervar actorAbilitySlot1  # Existing per-zombie ability state or Team 1 Rescu
 #!define botGasAimPosition actorAbilitySlot1
 # Anran ultimate attack has been consumed.
 #!define botIsReigniteAttackUsed actorAbilitySlot1
-# Sombra's current hack deadline. A damage event cancels the channel by setting it to zero.
+# While Sombra holds a target, damage cancels the hack by zeroing its deadline.
 #!define botSombraHackEndsAt actorAbilitySlot1
+# After release the same slot holds the cooldown deadline until the next hack starts.
+#!define botSombraNextHackAt actorAbilitySlot1
 # Widowmaker grapple hit position.
 #!define botRiderGrapplePosition actorAbilitySlot1
 # Optional saved Mauga charge destination.

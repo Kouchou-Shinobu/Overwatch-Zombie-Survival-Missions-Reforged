@@ -39,6 +39,7 @@
 
 ### Balance
 
+- Zombie Sombra must wait 5 seconds after releasing a survivor before she can hack anyone again, even if the hack was interrupted.
 - Born to Battle now grants half a charge per final blow while holding one ability reset. Earning the second reset takes two more final blows, down from three.
 - Cure++ grants 100 temporary HP per use. The bonus stacks and is depleted by damage.
 - Objective bosses take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary. The Zombie Egg takes 15% less damage on Normal, 30% less on Hard, 40% less on Expert, and 50% less on Legendary. In every challenge, these reductions use the player-count difficulty when the targets spawn and stay fixed if survivors join or leave.

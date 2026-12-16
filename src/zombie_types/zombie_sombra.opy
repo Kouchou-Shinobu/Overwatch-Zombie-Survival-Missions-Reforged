@@ -60,6 +60,8 @@ rule "SOMBRA HACKS SURVIVOR AFTER MELEE HIT":
     @Hero sombra
     @Condition eventAbility == Button.MELEE
     @Condition eventDamage > 0
+    @Condition eventPlayer.botAbilityTarget == null
+    @Condition getTotalTimeElapsed() >= eventPlayer.botSombraNextHackAt
     @Condition isGameplayActive == true
     @Condition victim.getTeam() == Team.1
     @Condition victim.isAlive() == true
@@ -70,7 +72,6 @@ rule "SOMBRA HACKS SURVIVOR AFTER MELEE HIT":
     @Condition eventPlayer.botIsTeleporting != true
     @Condition eventPlayer.botIsCrowdControlled != true
     @Condition eventPlayer.hasStatus(Status.HACKED) != true
-    @Condition eventPlayer.botAbilityTarget == null
     @Condition isInLoS(eventPlayer.getEyePosition(), victim.getEyePosition(), BarrierLos.BLOCKED_BY_ALL_BARRIERS) == true
 
     # One Sombra can hold a given survivor at a time, even if they land hits together.
@@ -102,14 +103,14 @@ rule "SOMBRA HACKS SURVIVOR AFTER MELEE HIT":
         wait(0.24)
     destroyEffect(eventPlayer.botSombraHackBeam)
     eventPlayer.botAbilityTarget = null
-    eventPlayer.botSombraHackEndsAt = 0
+    eventPlayer.botSombraNextHackAt = getTotalTimeElapsed() + 5
 
 
 rule "DAMAGE INTERRUPTS SOMBRA HACK":
     @Event playerTookDamage
     @Team 2
     @Hero sombra
-    @Condition eventPlayer.botSombraHackEndsAt > 0
+    @Condition eventPlayer.botAbilityTarget != null
     @Condition eventDamage > 0
 
     eventPlayer.botSombraHackEndsAt = 0
