@@ -36,7 +36,7 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
     snowmanSite = currentObjectivePosition + Vector.DOWN
     createEffect(getPlayers(Team.1), Effect.RING, Color.WHITE, snowmanSite, objectiveRad, EffectReeval.VISIBILITY)
     objectiveEntityIdList.append(getLastCreatedEntity())
-    createIcon(snowballCarrierList, currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.WHITE)
+    createIcon(getPlayers(Team.1), currentObjectivePosition + Vector.UP, Icon.ARROW_DOWN, IconReeval.VISIBILITY, Color.WHITE)
     objectiveEntityIdList.append(getLastCreatedEntity())
     hudText(
         getPlayers(Team.1),
