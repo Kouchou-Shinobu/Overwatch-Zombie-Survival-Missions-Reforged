@@ -28,6 +28,7 @@
 
 ### Fixes
 
+- Switching away from Sombra with **Extra Hero** now ends Translocator invisibility immediately. Cloaking Device stays active.
 - In **Biomorphing**, marked zombies can drop biowaste again after the first delivery.
 - With **Extra Hero**, the first press at full charge activates Widowmaker’s Infra-Sight. You can now press Ultimate again to return while Infra-Sight is still active.
 - Returning early with **Extra Hero** no longer leaves the timer stuck at 0s or blocks your next swap, even after equipping another Extra Hero.

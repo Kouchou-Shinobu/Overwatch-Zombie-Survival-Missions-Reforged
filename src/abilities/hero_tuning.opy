@@ -17,13 +17,21 @@ rule "CC COOLDOWN FROM DOWNFALLEN/BRUTE":
 rule "SOMBRA USES TRANSLOCATOR":
     @Event eachPlayer
     @Team 1
-    @Hero sombra
     @Condition eventPlayer.isUsingAbility2() == true
-    
+    # Keep cleanup running when Extra Hero switches away from Sombra.
+    @Condition eventPlayer.getHero() == Hero.SOMBRA
+
     wait(0.1, Wait.ABORT_WHEN_FALSE)
     eventPlayer.invisibilityCount++
-    waitUntil(eventPlayer.isUsingUltimate() or [Button.PRIMARY_FIRE, Button.ABILITY_1, Button.MELEE].any(lambda x: eventPlayer.isHoldingButton(x) and not eventPlayer.getAbilityCooldown(x)), 6.8)
-    eventPlayer.invisibilityCount--
+    waitUntil(
+        eventPlayer.getHero() != Hero.SOMBRA
+        or eventPlayer.isUsingUltimate()
+        or [Button.PRIMARY_FIRE, Button.ABILITY_1, Button.MELEE].any(lambda x: eventPlayer.isHoldingButton(x) and not eventPlayer.getAbilityCooldown(x)),
+        6.8
+    )
+    # A normal respawn may already have cleared the shared counter.
+    if eventPlayer.invisibilityCount:
+        eventPlayer.invisibilityCount--
 
 
 rule "DOOMFIST INVIS WHILE ULTING":
