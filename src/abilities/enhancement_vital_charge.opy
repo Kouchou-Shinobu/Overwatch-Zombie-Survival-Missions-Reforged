@@ -33,7 +33,7 @@ macro initializeVitalChargeMacro():
 macro applyVitalChargeHitMacro(hitTarget):
     if eventPlayer.vitalChargeArmedDamage:
         if not eventPlayer.vitalChargeBurstDeadline:
-            eventPlayer.vitalChargeBurstDeadline = getTotalTimeElapsed() + 0.3
+            eventPlayer.vitalChargeBurstDeadline = getTotalTimeElapsed() + VITAL_CHARGE_BURST_DURATION
         if getTotalTimeElapsed() < eventPlayer.vitalChargeBurstDeadline:
             damage(hitTarget, eventPlayer, eventPlayer.vitalChargeArmedDamage * (VITAL_CHARGE_BOSS_DAMAGE_PCT / 100 if hitTarget in bossStateList else 1))
 

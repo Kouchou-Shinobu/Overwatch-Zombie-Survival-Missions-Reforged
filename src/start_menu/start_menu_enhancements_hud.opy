@@ -21,7 +21,7 @@ macro createStartMenuEnhancementHud():
             f"Hack & amplify dmg taken ({AUSPEX_MARK_DURATION}s): +{AUSPEX_BONUS_DAMAGE * 100}% (+{AUSPEX_BOSS_BONUS_DAMAGE * 100}% objective bosses & Egg). {AUSPEX_RADIUS}m pulse through walls. {AUSPEX_COOLDOWN}s CD",
             f"Grapple ally/foe, else surface ({GRAPNEL_RANGE}m). When pull ends, {GRAPNEL_WAVE_RADIUS}m wave deals {GRAPNEL_WAVE_DAMAGE} dmg\n& knocks down zombies ({GRAPNEL_KNOCKDOWN_DURATION}s). Hold Crouch on arrival to launch up. {GRAPNEL_COOLDOWN}s CD",
             f"+{PLAGUE_DOCTOR_HEAL_BONUS_PCT}% heal. Healing reduces infection in self & allies. Attached Hitchhiker: no self/carrier cure",
-            f"+{VITAL_CHARGE_HEAL_BONUS_PCT}% heal. Energy: 1/{compactHudNumber(VITAL_CHARGE_HEAL_ENERGY_DIVISOR)} HP healed (incl. packs), +{VITAL_CHARGE_ENERGY_PER_ASSIST}/assist. Spend ≤{VITAL_CHARGE_MAX_CHARGE}: bonus dmg/hit ({VITAL_CHARGE_BOSS_DAMAGE_PCT}% vs objective bosses & Egg)"
+            f"+{VITAL_CHARGE_HEAL_BONUS_PCT}% healing. Gain 1 energy/{compactHudNumber(VITAL_CHARGE_HEAL_ENERGY_DIVISOR)} HP healed (incl. packs), {VITAL_CHARGE_ENERGY_PER_ASSIST}/assist. 2x Crouch to spend up to {VITAL_CHARGE_MAX_CHARGE} energy.\nNext hit and all hits within {compactHudNumber(VITAL_CHARGE_BURST_DURATION)}s deal +1 dmg/energy spent ({100 - VITAL_CHARGE_BOSS_DAMAGE_PCT}% less vs objective bosses & Egg)"
         ][localPlayer.enhancementId]),
         "Change Selection (Press [{0}])".format(inputBindingString(Button.MELEE)),
         HudPosition.LEFT,
