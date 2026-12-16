@@ -107,16 +107,9 @@ macro useGrapnelLauncher():
         playAugmentPushRing()
         # The ring center is consumed. Reuse the pull scratch for wave targets.
         #!define grapnelWaveTargets tmp0
-        #!define grapnelWaveTargetIndex tmp1
-        #!define grapnelWaveTarget tmp2
-        grapnelWaveTargets = getPlayersInRadius(eventPlayer, GRAPNEL_PUSH_RADIUS, Team.2, LosCheck.SURFACES).filter(lambda zombie: zombie.isAlive() and not zombie.botIsTeleporting and not zombie.botIsAttached)
-        for grapnelWaveTargetIndex in range(len(grapnelWaveTargets)):
-            grapnelWaveTarget = grapnelWaveTargets[grapnelWaveTargetIndex]
-            if grapnelWaveTarget.botKnockbackScale and not grapnelWaveTarget.isMissionBoss:
-                grapnelWaveTarget.applyImpulse(directionFromAngles(horizontalAngleOfDirection(grapnelWaveTarget - eventPlayer), -15), GRAPNEL_PUSH_IMPULSE * grapnelWaveTarget.botKnockbackScale, Relativity.TO_WORLD, Impulse.CANCEL_CONTRARY_MOTION)
-                grapnelWaveTarget.setEnvironmentalKillCreditor(eventPlayer)
+        grapnelWaveTargets = getPlayersInRadius(eventPlayer, GRAPNEL_WAVE_RADIUS, Team.2, LosCheck.SURFACES).filter(lambda zombie: zombie.isAlive() and not zombie.botIsTeleporting and not zombie.botIsAttached)
         grapnelWaveTargets.setStatusEffect(eventPlayer, Status.KNOCKED_DOWN, GRAPNEL_KNOCKDOWN_DURATION)
-        damage(grapnelWaveTargets, eventPlayer, GRAPNEL_PUSH_DAMAGE)
+        damage(grapnelWaveTargets, eventPlayer, GRAPNEL_WAVE_DAMAGE)
     # Like Dash, subtract all current velocity to reach the desired velocity in one impulse.
     # Preserve movement after a hero swap, native crowd control, or attachment.
     checkGrapnelCaster()

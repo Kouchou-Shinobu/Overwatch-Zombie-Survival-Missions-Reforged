@@ -19,8 +19,9 @@
 - Barrier knockback is now always enabled. The Workshop Settings toggle has been removed.
 - The Control rotation previously included only Antarctic Peninsula (Morning), Oasis, and Samoa. It now uses the default Control map pool with four exclusions: Ilios, Lijiang Tower, Lijiang Tower Lunar New Year, and Nepal.
 - Watchpoint: Gibraltar returns to Escort, and Eichenwalde and Paraíso return to Hybrid. Busan Downtown Lunar New Year is disabled in Capture the Flag.
-- Grapnel Launcher is now an Enhancement after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If no target is available, the hook can attach to a surface under the crosshair. Maximum range is now 35 m for all targets, down from 45 m. Hold Crouch until arrival to launch upward.
-- Press Jump to cancel a Grapnel Launcher pull early.
+- **Grapnel Launcher** is now an Enhancement listed after Auspex Scan. Double-tap Crouch to grapple to an ally or zombie within 15° of your facing direction. If there’s no target, the hook can attach to a surface under the crosshair. You can now grapple targets closer than 7 m. Maximum range for all targets is 35 m, down from 45 m.
+  The pull now moves you at 37.5 m/s, down from 50 m/s, and continues if the target goes out of sight. Press Jump to cancel early. After the first impulse, the pull also ends if your speed drops below 3 m/s. Hold Crouch until arrival to launch upward at 15 m/s.
+  When the pull ends, the wave deals 120 damage and knocks down zombies for 2 seconds, including the grapple target and objective boss. The wave radius increased from 10 m to 12 m. The wave no longer pushes zombies back. The cooldown increased from 12 to 16 seconds.
 - Bolt Strike was removed from the Enhancement menu and the random selection pool.
 - Updated the pickup and HUD colors for five power-ups: Ultimate Charger is rose, No Cooldowns is light red, Cloaking Device is sky blue, Sentry Turret is light purple, and Revive is lime green.
 
@@ -32,7 +33,6 @@
 - When spectating a teammate, the Enhancement and Augment HUD now shows that player's cooldowns, charges, and ability status.
 - Spectators now see the power-up carried by the teammate they are watching.
 - When spectating either player in a Hitchhiker pair, the HUD now shows the other player's name and hero.
-- Grapnel Launcher keeps pulling if the target passes out of sight after launch. After the first impulse, falling below 3 m/s ends the pull early.
 - Zombie Sombra retries a blocked Translocator throw about once per second instead of four times per second. Breaking line of sight can give survivors a little more time before her next throw.
 - Ammo Pack gives Hudson 20 rounds after reloading or activating Lights Out.
 - The standard third-person and 3P HM cameras pause when a survivor goes down and resume after revival.
@@ -42,8 +42,6 @@
 - Born to Battle now grants half a charge per final blow while holding one ability reset. Earning the second reset takes two more final blows, down from three.
 - Cure++ grants 100 temporary HP per use. The bonus stacks and is depleted by damage.
 - Objective bosses take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary. The Zombie Egg takes 15% less damage on Normal, 30% less on Hard, 40% less on Expert, and 50% less on Legendary. In every challenge, these reductions use the player-count difficulty when the targets spawn and stay fixed if survivors join or leave.
-- Grapnel Launcher now pulls at 37.5 m/s, down from 50 m/s.
-- Grapnel Launcher can now grapple targets closer than 7 m. When the pull ends, its wave deals 120 damage and knocks down all zombies it hits for 2 seconds, including the grapple target and objective boss. The wave pushes susceptible zombies, including the grapple target, and objective bosses are immune to the push. Hold Crouch at arrival to launch upward at 15 m/s. The cooldown is now 16 seconds, up from 12.
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
 - Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
 - Wrestler's throw now deals 150 damage to the thrown zombie, up from 100. Its wave deals 75 damage to each zombie it hits, up from 40.
