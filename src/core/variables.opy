@@ -239,7 +239,7 @@ globalvar supplyDropLandingPosition  # Target ground position where the current 
 globalvar supplyDropSearchCandidates # Bounded randomized snapshot owned by the supply-drop search across its waits.
 globalvar isSupplyDropOpen           # Drop is open, or no drop has spawned yet; allows generation of the next drop.
 globalvar supplyDropPowerUpCount     # Configured number of power-ups spawned when a supply drop is opened.
-globalvar supplyPowerUpIdList        # Item type IDs of ground power-ups from supplies, player drops and Biomorphing rewards.
+globalvar supplyPowerUpIdList        # Ground item IDs, including the hero index for snowman rewards.
 globalvar supplyPowerUpPositionList  # Ground power-up positions indexed by the same item list.
 globalvar supplyPowerUpTextIdList    # World-text IDs for removing item labels on pickup or exchange.
 globalvar supplyPowerUpEffectIdList  # Effect IDs for removing item orbs on pickup or exchange.
@@ -279,6 +279,8 @@ globalvar objectivesRemaining = -1  # Position queue length minus the extraction
 # Team 2 zombies: AI, abilities, bosses and bot visuals.
 playervar botBiteDamage  # Difficulty/hero-scaled zombie bite damage, also used by zombie abilities and explosions.
 playervar botDamageDealtPct  # The percentage applied during bot initialization, retained across forced hero changes.
+# Human only: positive Extra Hero deadline. Zero when idle or returning to the original hero.
+#!define extraHeroEndsAt botDamageDealtPct
 
 playervar botBaseHealth  # Configured zombie maximum health, including mutations/boss overrides and recoil thresholds.
 
@@ -301,7 +303,7 @@ playervar reconnectUserIndex  # Player name index into userNameList/playerStatsL
 
 playervar isAfk  # Player is treated as inactive/AFK and excluded from objectives or extraction counts.
 
-playervar isHeroSwitchRespawn  # Player has switched heroes; prevents repeating first-spawn and enhancement initialization.
+playervar isHeroSwitchRespawn  # False on first spawn, true after switching, -1 during a forced Extra Hero swap and return.
 
 # Enhancements only (enhancement prefix).
 playervar enhancementId  # Selected Enhancement enum; pregame selection and runtime behavior.
@@ -398,11 +400,12 @@ playervar hitchhikerCarrierPool  # One-element array with the carrier's extra he
 # state cannot live in slots owned by the target's own enhancement or augment.
 playervar scrapArmorAmount  # Remaining scrap armor up to ENGINEER_ARMOR_MAX. Grants add up to ENGINEER_ARMOR_STACK. Damage depletes scrap before the older Kevlar pool. Cleared on death.
 
-# Supply power-ups only (powerUp prefix).
 # Team 1 pregame selection and voting.
 playervar pregameState  # PregameState hero-selection/readiness state; zero is also the late-join default.
 
 playervar isPregameVoting  # This Team 1 player is adjusting votes; separate from global isVoting.
+# Human only after voting: original ultimate charge, saved before each swap until return.
+#!define extraHeroSavedUlt isPregameVoting
 
 # Team 1 Survivor Rescue NPC.
 playervar rescueLeader  # Team 1 player followed by the Rescue NPC; bot teleport logic reads the NPC's field.
@@ -524,6 +527,8 @@ playervar visualEntityIdList  # Team 2 effects retained for yielding cleanup; Te
 #!define cameraMode visualEntityIdList
 
 playervar visualCleanupIndex  # Per-zombie effect cleanup index; the loop yields and cannot use global scratch.
+# Human only: remaining Extra Hero uses. The Team 2 cleanup loop never runs on survivors.
+#!define extraHeroCharges visualCleanupIndex
 
 playervar actorLoopSlot  # Team 2 Ensnarer melee index / Team 1 D.Mon shield-down time.
 # Repeated Hazard boss ultimate index.
@@ -563,6 +568,8 @@ playervar actorTeamSlot3  # Team 2 teleport flag; Team 1 human challenge vote or
 #!define botIsTeleporting actorTeamSlot3
 # Human challenge vote during pregame only; END VOTING aborts after the phase boundary.
 #!define pregameChallengeVote actorTeamSlot3
+# Human only after voting: original hero retained until the swap ends, even through death.
+#!define extraHeroOriginal actorTeamSlot3
 # Recorded leader positions followed and trimmed by the Rescue NPC.
 #!define rescuePathList actorTeamSlot3
 
@@ -682,6 +689,8 @@ playervar actorTeamSlot21  # Team 2: botLastTarget; Team 1: pregame objective vo
 #!define botLastTarget actorTeamSlot21
 # Human objective vote during pregame only; distinct from the selected global objective mode.
 #!define pregameObjectiveVote actorTeamSlot21
+# Human only after voting: equipped hero. Only read after using the item, never during voting.
+#!define extraHero actorTeamSlot21
 
 playervar actorTeamSlot22  # Boss gas positions on Team 2 or enhancement state on Team 1.
 # Boss Behemoth active gas-cloud positions.
@@ -911,7 +920,9 @@ playervar isBarricadeAiming  # Team 1: placement owns the aim latch through rele
 # Team 2: feet position at the last ground-normal sample, shared by all walls.
 #!define barrierSlopePosition isBarricadeAiming
 
-# Scratch for synchronous vote counting and tie resolution.
-globalvar modeVoteMargin
+# Synchronous tie resolution ends before START GAME builds the shared world and inventory labels.
+globalvar phaseSlot11
+#!define modeVoteMargin phaseSlot11
+#!define powerUpNameListConst phaseSlot11
 
 subroutine applyVelocityImpulse

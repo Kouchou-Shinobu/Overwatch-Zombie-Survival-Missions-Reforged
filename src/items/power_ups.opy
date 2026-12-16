@@ -17,8 +17,6 @@ subroutine removeGroundPowerUp
 
 #!define GROUND_POWER_UP_LIMIT 35
 
-macro isStandardPowerUpId(itemId):
-    abs(itemId - (PowerUpItem.CURE + PowerUpItem.STUN) / 2) <= (PowerUpItem.STUN - PowerUpItem.CURE) / 2
 # Synchronous removal index shared by pickup and eviction.
 #!define groundPowerUpRemovalIndex tmp1
 
@@ -49,6 +47,7 @@ macro powerUpSecondsRemaining(deadline):
 #!include "powerup_super_nano.opy"
 #!include "powerup_ultimate_charger.opy"
 #!include "powerup_stun.opy"
+#!include "powerup_extra_hero.opy"
 
 
 macro powerUpUsage():
@@ -56,6 +55,7 @@ macro powerUpUsage():
         smallMessage(eventPlayer, "This power-up is already active")
         return
 
+    # IDs 1 through STUN have explicit cases. All remaining nonzero IDs encode a hero.
     switch eventPlayer.powerUpItemId:
         case PowerUpItem.CURE:
             useCurePowerUp()
@@ -90,6 +90,8 @@ macro powerUpUsage():
         case PowerUpItem.STUN:
             useStunPowerUp()
             break
+        default:
+            equipExtraHero()
     if DEBUG_ENABLE_INSPECTOR:
         logToInspector(f"[powerup] {eventPlayer} activated ID {eventPlayer.powerUpItemId}")
     eventPlayer.powerUpItemId = PowerUpItem.NONE
@@ -153,7 +155,7 @@ rule "PLAYER INTERACT (1: OPEN SUPPLY DROP, 2: PICK UP POWER UP, 3: USE POWER UP
         if not ruleCondition:
             return
         # Gameplay is guarded in Actions, so recheck it after the wait as well.
-        if isGameplayActive and not eventPlayer.isHoldingButton(Button.CROUCH):
+        if isGameplayActive and eventPlayer.powerUpItemId and not eventPlayer.isHoldingButton(Button.CROUCH):
             powerUpUsage()
 
 
@@ -187,16 +189,13 @@ subroutine dropCarriedPowerUps
 
 
 macro powerUpAssignmentMacro():
-    # Names and colors follow item IDs. Effect and text positions have separate indices.
-    # Item type ID, not an effect/text handle; refresh and consume it synchronously on each pass.
-    # Only visibility reevaluates, so neither the initial color nor the label retains a scratch dependency.
+    # All producers append a valid nonzero ID. Only visibility reevaluates.
     #!define groundPowerUpItemId tmp0
     #!define groundPowerUpVisualPosition tmp1
     groundPowerUpItemId = supplyPowerUpIdList[len(supplyPowerUpEffectIdList)]
-    if isStandardPowerUpId(groundPowerUpItemId):
-        groundPowerUpVisualPosition = supplyPowerUpPositionList[len(supplyPowerUpEffectIdList)]
-        createEffect(getPlayers(Team.1), Effect.ORB, powerUpColorListConst[groundPowerUpItemId], groundPowerUpVisualPosition, 1, EffectReeval.VISIBILITY)
-        createInWorldText(getPlayers(Team.1), [" ", "Cure++", "Revive", "Force Field", "No Cooldowns", "Air Strike", "Beacon of Healing", "Sentry Turret", "Cloaking Device", "Super Nano", "Ultimate Charger", "Stun"][groundPowerUpItemId], groundPowerUpVisualPosition, 1, Clip.SURFACES, WorldTextReeval.VISIBILITY)
+    groundPowerUpVisualPosition = supplyPowerUpPositionList[len(supplyPowerUpEffectIdList)]
+    createEffect(getPlayers(Team.1), Effect.ORB, powerUpColorListConst[groundPowerUpItemId], groundPowerUpVisualPosition, 1, EffectReeval.VISIBILITY)
+    createInWorldText(getPlayers(Team.1), powerUpNameListConst[groundPowerUpItemId], groundPowerUpVisualPosition, 1, Clip.SURFACES, WorldTextReeval.VISIBILITY)
 
 
 rule "POWER UP EFFECT/TEXT MANAGEMENT":
@@ -246,21 +245,8 @@ rule "EFFECT/TEXT (PERMANENT)":
 macro createCarriedItemHud():
     # Cache only the tables so the HUD follows the owner's current item while spectating.
     hudText(
-        eventPlayer if eventPlayer.isAlive() and isStandardPowerUpId(eventPlayer.powerUpItemId) else null,
-        evalOnce([
-            " ",
-            "Cure++",
-            "REVIVE",
-            "Force Field",
-            "No Cooldowns",
-            "Air Strike",
-            "Beacon of Healing",
-            "Sentry Turret",
-            "Cloaking Device",
-            "Super Nano",
-            "Ultimate Charger",
-            "Stun"
-        ])[eventPlayer.powerUpItemId],
+        eventPlayer if eventPlayer.isAlive() and eventPlayer.powerUpItemId else null,
+        powerUpNameListConst[eventPlayer.powerUpItemId],
         padLeftHudText("Hold [{0}] to drop your power up".format(inputBindingString(Button.RELOAD))),
         "{0} [{1}] {2}".format(
             "Look at a teammate and hold" if eventPlayer.powerUpItemId == PowerUpItem.REVIVE else "Hold",
@@ -277,8 +263,9 @@ macro createCarriedItemHud():
                 "to become invisible to enemies",
                 "to increase your dmg and speed",
                 "to rapidly charge your ultimate",
-                "to stun nearby enemies"
-            ])[eventPlayer.powerUpItemId]
+                "to stun nearby enemies",
+                f"to equip this hero for {EXTRA_HERO_USES} swaps"
+            ])[min(eventPlayer.powerUpItemId, PowerUpItem.EXTRA_HERO)]
         ),
         HudPosition.LEFT,
         100,

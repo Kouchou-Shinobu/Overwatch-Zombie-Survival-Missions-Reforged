@@ -19,7 +19,7 @@ rule "[debug] snky buffs":
     # debug(wrestlerPullTarget)
     wait(3)
     eventPlayer.setUltCharge(100)
-    eventPlayer.powerUpItemId = PowerUpItem.SUPER_NANO
+    eventPlayer.powerUpItemId = PowerUpItem.EXTRA_HERO + getAllHeroes().index(Hero.WIDOWMAKER)
     # The stack slot belongs to other state when a different enhancement is selected.
     if eventPlayer.enhancementId == Enhancement.BULKING_SEASON:
         eventPlayer.enhancementBulkStacks = 300

@@ -68,8 +68,11 @@ macro interactWithSnowball():
         # A forced drop (-2) takes precedence over manual release (-1).
         eventPlayer.carriedSnowballSlot = min(eventPlayer.carriedSnowballSlot, SNOWBALL_RELEASE)
         return
-    # A Wrestler already holding a zombie must still be able to throw it.
-    if len(snowballBaseList) == 3 and not (eventPlayer.enhancementId == Enhancement.WRESTLER and eventPlayer.enhancementCarryState):
+    # Leave Interact available for other actions while cloaked or holding a zombie.
+    if len(snowballBaseList) == 3 and not (
+        eventPlayer.powerUpCloakEndsAt
+        or (eventPlayer.enhancementId == Enhancement.WRESTLER and eventPlayer.enhancementCarryState)
+    ):
         # Synchronous first claim wins, including two players pressing on the same frame.
         #!define pickupSnowballIndex tmp0
         for pickupSnowballIndex in range(3):
@@ -119,6 +122,25 @@ def finishSnowballRelease():
     playObjectiveInteractionSound(releasedSnowballBase)
 
 
+macro dropSnowmanRewards():
+    # The layer loop and release sound have finished. All four slots are free until the next call.
+    # Count human survivors including downed players, never Rescue NPCs or zombie bots.
+    #!define snowmanRewardDistance tmp0
+    #!define snowmanRewardCount tmp1
+    #!define snowmanRewardBearing tmp2
+    #!define snowmanRewardIndex tmp3
+    snowmanRewardCount = max(2, len(getPlayers(Team.1).filter(lambda player: not player.isDummy())))
+    snowmanRewardDistance = max(snowballRadiusList[stackedSnowballList[0]] + 1, max(2, snowmanRewardCount * 0.5))
+    snowmanRewardBearing = horizontalAngleOfDirection(directionTowards(snowmanSite(), eventPlayer)) - 75
+    # Center one item in each sector of a 150-degree arc, including the two solo rewards.
+    for snowmanRewardIndex in range(snowmanRewardCount):
+        supplyPowerUpIdList.append(random.randint(PowerUpItem.EXTRA_HERO, len(powerUpNameListConst) - 1))
+        supplyPowerUpPositionList.append(nearestWalkablePosition(
+            snowmanSite() + directionFromAngles(snowmanRewardBearing + 150 * (snowmanRewardIndex + 0.5) / snowmanRewardCount, 0)
+            * snowmanRewardDistance
+        ) + offsetUpQuarterConst)
+
+
 rule "SNOWBALL RUN: DROP OR STACK":
     @Event eachPlayer
     @Team 1
@@ -148,6 +170,9 @@ rule "SNOWBALL RUN: DROP OR STACK":
             snowballBaseList[stackedSnowballList[snowmanLayer]] = snowmanTop
             snowmanTop += 2 * layerRadiusUp
     finishSnowballRelease()
+    # Only the last carrier can reach this point with a complete stack.
+    if len(stackedSnowballList) == 3:
+        dropSnowmanRewards()
     eventPlayer.carriedSnowballSlot = 0
     # Remove only the carry penalty, even if a speed boost expired while rolling.
     eventPlayer.movementSpeedScale /= SNOWBALL_SPEED_SCALE

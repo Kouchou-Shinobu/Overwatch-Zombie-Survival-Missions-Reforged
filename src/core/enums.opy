@@ -136,10 +136,13 @@ enum PowerUpItem:
     SUPER_NANO = 9,
     ULTIMATE_CHARGER = 10,
     STUN = 11,
+    # Snowman rewards use this base plus the index in All Heroes. Ordinary loot ends at STUN.
+    EXTRA_HERO = 12,
 
 # Remaining sparse indices in powerUpEntityIdList; frequently used IDs have dedicated player variables below.
 # Turret effect slots 50..54 stay contiguous for creation and cleanup loops.
 enum PowerUpEntitySlot:
+    EXTRA_HERO_HUD = 1,
     FORCE_FIELD_HUD = 11,
     AIR_STRIKE_CLOUD = 31,
     HEAL_BEACON_RING = 41,

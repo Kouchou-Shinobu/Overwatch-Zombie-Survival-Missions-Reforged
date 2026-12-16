@@ -68,6 +68,7 @@ The color identifies the ground orb and the carried item in the HUD.
 
 | Power-up | Color | Effect |
 | --- | --- | --- |
+| **Extra Hero** | Purple | Grants **2 charges** to switch to the hero shown on the item. If your ultimate charge is below **100%**, press **Ultimate** to switch to that hero for **20 seconds** with a fully charged ultimate. Drops only from a completed snowman. |
 | **Cure++** | Green | Combines Cure and Vaccine. Clears active infection or grants **1.5 levels of protection** against future bites if you're uninfected. Each use adds **100 temporary HP** that stack and are depleted by damage. You phase out for **1 second** and heal for **20 HP/s for 5 seconds**. |
 | **Revive** | Lime green | Aim toward a fallen teammate within **5 m** to revive them with **5 seconds** of invulnerability. |
 | **Force Field** | Blue | Places a field at your position that pushes zombies outward in a **7.5 m radius** for **10 seconds**. |
@@ -127,13 +128,13 @@ The five mutations work as they did in the original ZSMM (786TW).
 
 In this new game mode, your team builds a snowman that freezes zombies. **Snowball Run** is enabled by default in objective voting and **Mixed Objectives**.
 
-1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Press **Interact** within **2 m** of a snowball's base to pick it up. You don't need to aim at it or have a clear line of sight.
+1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Press **Interact** within **2 m** of a snowball's base to pick it up. You can't pick up snowballs while **Cloaking Device** is active.
 2. Roll the snowball to the **white ring**. While you move, its radius grows by **0.025 m every 0.5 seconds**, from **0.3 m** up to **5 m**. You move **30% slower** and can still use primary and secondary fire. Quick melee and abilities are disabled.
 3. Press **Interact** inside the ring to place the snowball. Bring the snowballs in any order. They stack automatically from largest at the bottom to smallest at the top.
 
-Pressing **Interact** outside the ring or getting hit by crowd control makes you drop the snowball. Dropped snowballs move to the nearest walkable spot if needed, even if the carrier disconnects. Picking up, dropping, or placing a snowball plays the **Satellite Uplink** terminal repair sound.
-
 For **20 seconds**, the finished snowman sends out a white wave every second. Each wave plays the placement sound and freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
+
+As soon as the last snowball lands, the snowman drops one **Extra Hero** per survivor. The items land on the side facing the player who finished the snowman. A hero is chosen at random for each item.
 
 #### Objective boss and Zombie Egg damage resistance
 

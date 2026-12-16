@@ -36,6 +36,9 @@ rule "PLAYER INITIALIZATION":
         # Max-health scaling persists through respawns/hero switches. Keep the
         # native baseline for infection checks, Hitchhiker and Nemesis detection.
         eventPlayer.initialMaxHealth /= min(BULKING_SEASON_MAX_HP_MULTIPLIER, 1 + eventPlayer.enhancementBulkStacks * (BULKING_SEASON_HP_PER_STACK_PCT / 100))
+    # Forced swaps keep active speed and visibility effects and the existing loadout.
+    if eventPlayer.isHeroSwitchRespawn < 0:
+        return
     eventPlayer.invisibilityCount = false
     eventPlayer.movementSpeedScale = 1
     applyScaledMoveSpeed()
@@ -318,6 +321,7 @@ rule "PLAYER SWITCHES HERO":
     @Condition isGameplayActive == true
     @Condition eventPlayer.isHoldingButton(Button.RELOAD) == true
     @Condition eventPlayer.isAlive() == true
+    @Condition eventPlayer.extraHeroEndsAt == 0
     
     wait(5, Wait.ABORT_WHEN_FALSE)
     excludeCurrentHeroFromSelection()

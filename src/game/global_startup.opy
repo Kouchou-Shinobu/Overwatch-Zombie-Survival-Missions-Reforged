@@ -298,6 +298,11 @@ rule "START GAME":
     destroyAllInWorldTexts()
     # Zombie votes have no readers after the pregame HUD is gone.
     getPlayers(Team.1).carriedSnowballSlot = 0
+    # Voting is over. Build one label per ID, with each Extra Hero matching its All Heroes index.
+    powerUpNameListConst = [
+        " ", "Cure++", "Revive", "Force Field", "No Cooldowns", "Air Strike", "Beacon of Healing",
+        "Sentry Turret", "Cloaking Device", "Super Nano", "Ultimate Charger", "Stun"
+    ].concat(getAllHeroes().map(lambda hero: f"Extra Hero {heroIcon(hero)}"))
     # Keep the pregame camera until PLAYER INITIALIZATION finishes placement and facing.
     # Its coordinates have independent storage, so publishing objective caches cannot move it.
     refreshCurrentObjectiveType()
