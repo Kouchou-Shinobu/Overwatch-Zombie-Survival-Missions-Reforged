@@ -3,21 +3,19 @@
 subroutine generateMapGrid
 
 macro setAvailableObjectivesMacro():
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.NO_PREFERENCE] = true
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.SHOWDOWN] = createWorkshopSettingBool("Available Objective Types", "Showdown", DEFAULT_OBJECTIVE_SHOWDOWN)
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.BOSSES] = createWorkshopSettingBool("Available Objective Types", "Bosses", DEFAULT_OBJECTIVE_BOSSES, 1)
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.KILL_ZONE] = createWorkshopSettingBool("Available Objective Types", "Kill Zone", DEFAULT_OBJECTIVE_KILL_ZONE, 4)
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.ZOMBIE_EGG] = createWorkshopSettingBool("Available Objective Types", "Zombie Egg", DEFAULT_OBJECTIVE_ZOMBIE_EGG, 5)
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.SATELLITE_UPLINK] = createWorkshopSettingBool("Available Objective Types", "Satellite Uplink", DEFAULT_OBJECTIVE_SATELLITE_UPLINK, 6)
-    objectiveTypeVoteList[ObjectiveType.SNOWBALL_RUN] = createWorkshopSettingBool("Available Objective Types", "Snowball Run", DEFAULT_OBJECTIVE_SNOWBALL_RUN, 7)
-    #Set objective type votes empty
-    objectiveTypeVoteList[ObjectiveType.MIXED_OBJECTIVES] = createWorkshopSettingBool("Available Objective Types", "Mixed Objectives", DEFAULT_OBJECTIVE_MIXED_OBJECTIVES, 8)
+    # Keep ObjectiveType order, with No Preference always available at index 0.
+    objectiveTypeVoteList = [
+        true,
+        createWorkshopSettingBool("Available Objective Types", "Showdown", DEFAULT_OBJECTIVE_SHOWDOWN),
+        createWorkshopSettingBool("Available Objective Types", "Bosses", DEFAULT_OBJECTIVE_BOSSES, 1),
+        createWorkshopSettingBool("Available Objective Types", "Biomorphing", DEFAULT_OBJECTIVE_BIOMORPHING, 2),
+        createWorkshopSettingBool("Available Objective Types", "Survivor Rescue", DEFAULT_OBJECTIVE_SURVIVOR_RESCUE, 3),
+        createWorkshopSettingBool("Available Objective Types", "Kill Zone", DEFAULT_OBJECTIVE_KILL_ZONE, 4),
+        createWorkshopSettingBool("Available Objective Types", "Zombie Egg", DEFAULT_OBJECTIVE_ZOMBIE_EGG, 5),
+        createWorkshopSettingBool("Available Objective Types", "Satellite Uplink", DEFAULT_OBJECTIVE_SATELLITE_UPLINK, 6),
+        createWorkshopSettingBool("Available Objective Types", "Snowball Run", DEFAULT_OBJECTIVE_SNOWBALL_RUN, 7),
+        createWorkshopSettingBool("Available Objective Types", "Mixed Objectives", DEFAULT_OBJECTIVE_MIXED_OBJECTIVES, 8),
+    ]
     #Mixed Objectives pool
     # These objective IDs are consecutive (1-8), so each enabled setting uses its index plus one.
     mixedObjectiveTypeList = [

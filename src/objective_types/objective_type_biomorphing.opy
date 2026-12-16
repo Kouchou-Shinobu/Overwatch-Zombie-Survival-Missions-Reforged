@@ -15,7 +15,8 @@ macro biowasteOutputMacro():
     #!define biowasteOutputType tmp0
     biowasteOutputType = biomorphingQueuedTypeList[0]
     del biomorphingQueuedTypeList[0]
-    if not biomorphingQueuedTypeList:
+    # Head has ID 0, including when it is the only type left.
+    if not len(biomorphingQueuedTypeList):
         shuffleBiowasteQueue()
 
 
@@ -191,16 +192,17 @@ rule "BIOWASTE HOLDER DIES, ORB IS QUEUED AND RESOURCE AMOUNT REMOVED":
 
 
 rule "BIOWASTE MANAGEMENT":
-    @Condition biomorphingDeferredTypeList != []
-    
-    while biomorphingDeferredTypeList:
-        # deferredBiowasteType: first queued biowaste type, passed to biowasteAssignmentMacro to create the dropped orb.
-        #!define deferredBiowasteType tmp0
-        deferredBiowasteType = biomorphingDeferredTypeList[0]
-        # deferredBiowastePosition: matching queued drop position, passed to biowasteAssignmentMacro to place the orb.
-        #!define deferredBiowastePosition tmp1
-        deferredBiowastePosition = biomorphingDeferredPositionList[0]
-        biowasteAssignmentMacro()
-        del biomorphingDeferredTypeList[0]
-        del biomorphingDeferredPositionList[0]
-        wait(0.15)
+    @Condition len(biomorphingDeferredTypeList) > 0
+
+    # Test the queue length on entry and after each wait, even for a head (ID 0).
+    # Pass one type and its matching position to the orb macro before yielding.
+    #!define deferredBiowasteType tmp0
+    deferredBiowasteType = biomorphingDeferredTypeList[0]
+    #!define deferredBiowastePosition tmp1
+    deferredBiowastePosition = biomorphingDeferredPositionList[0]
+    biowasteAssignmentMacro()
+    del biomorphingDeferredTypeList[0]
+    del biomorphingDeferredPositionList[0]
+    wait(0.15)
+    if ruleCondition:
+        loop()

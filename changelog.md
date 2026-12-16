@@ -5,7 +5,7 @@
 ### New
 
 - **Snowball Run** is a new game mode enabled by default in objective voting and Mixed Objectives. Roll three snowballs to the white ring. Each snowball stacks automatically when you enter the ring. The finished snowman drops one **Extra Hero** per player plus one more for the team. For 20 seconds, it sends out a wave every second that freezes zombies in sight for 1.5 seconds.
-  - One snowball spawns farther away when the map allows. Snowflake markers show distance and change color while a teammate carries the snowball.
+  - One snowball spawns farther away when the map allows. Snowflake markers show distance and change color while a teammate carries the snowball. The same snowflake appears next to **Snowball Run** in the voting menu.
   - Snowballs keep their size, and picking one up preserves your ultimate charge.
   - Invisible players can't pick up snowballs. Jetpack Cat can't use Frenetic Flight while carrying one. You drop the snowball if its bottom stays more than 1 m above the ground for 1–1.5 seconds.
 - **Extra Hero** is a new item that grants **2 charges** to switch to the hero shown on the item. If your ultimate charge is below **100%**, press **Ultimate** to switch to that hero for **20 seconds** with a fully charged ultimate.
@@ -15,6 +15,7 @@
 
 ### Changes
 
+- Players can now vote directly for **Biomorphing** and **Survivor Rescue**. Both are enabled by default. Hosts can disable either vote in **Available Objective Types** without changing the **Mixed Objectives** pool.
 - Nanomancer (Ramattra) no longer spawns in any zombie mode. New Blood now features only Carrion (Jetpack Cat) and Sombra as regular zombies.
 - Barrier knockback is now always enabled. The Workshop Settings toggle has been removed.
 - The Control rotation previously included only Antarctic Peninsula (Morning), Oasis, and Samoa. It now uses the default Control map pool with four exclusions: Ilios, Lijiang Tower, Lijiang Tower Lunar New Year, and Nepal.
@@ -27,6 +28,7 @@
 
 ### Fixes
 
+- In **Biomorphing**, marked zombies can drop biowaste again after the first delivery.
 - With **Extra Hero**, the first press at full charge activates Widowmaker’s Infra-Sight. You can now press Ultimate again to return while Infra-Sight is still active.
 - Returning early with **Extra Hero** no longer leaves the timer stuck at 0s or blocks your next swap, even after equipping another Extra Hero.
 - Zombies ignited by Pyrotechnic once again take burn damage over 3 seconds.

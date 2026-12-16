@@ -78,7 +78,6 @@ enum Augment:
     HITCHHIKER = 9,
 
 # Objective IDs also index objectiveTypeVoteList and identify entries in objectiveTypeList.
-# Biomorphing and Survivor Rescue are only selectable through the mixed pool.
 # Mixed Objectives is a voting option only.
 enum ObjectiveType:
     NO_PREFERENCE = 0,

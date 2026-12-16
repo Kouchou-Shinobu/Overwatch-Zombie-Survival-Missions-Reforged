@@ -154,7 +154,7 @@ rule "EFFECTS/TEXTS":
         startMenuZombieColorList[localPlayer.pregameZombieVote],
         HudReeval.VISIBILITY_STRING_AND_COLOR
     )
-    #Objective Type: arrays use raw IDs; 3 and 4 have no standalone menu row.
+    # Objective Type: arrays follow ObjectiveType IDs.
     startMenuObjectiveColorList = decodeColorPalette(NL_OBJECTIVE_MENU_COLORS_OFFSET, NL_OBJECTIVE_MENU_COLORS_LEN)
     hudText(
         getPlayers(Team.1),
@@ -162,20 +162,20 @@ rule "EFFECTS/TEXTS":
             "Objective Type: No Preference",
             "Objective Type: Showdown {0}".format(abilityIconString(Hero.BRIGITTE, Button.ULTIMATE)),
             "Objective Type: Bosses {0}".format(iconString(Icon.WARNING)),
-            null,
-            null,
+            f"Objective Type: Biomorphing {iconString(Icon.RECYCLE)}",
+            f"Objective Type: Survivor Rescue {iconString(Icon.HALO)}",
             "Objective Type: Kill Zone {0}".format(iconString(Icon.RING_THICK) if not (ceil(getTotalTimeElapsed() * 1.25) % 2) else iconString(Icon.RING_THIN)),
             "Objective Type: Zombie Egg {0}".format(iconString(Icon.RADIOACTIVE)),
             "Objective Type: Satellite Uplink {0}".format(iconString(Icon.MOON)),
-            f"Objective Type: Snowball Run {abilityIconString(Hero.MEI, Button.ULTIMATE)}",
+            f"Objective Type: Snowball Run {iconString(Icon.ASTERISK)}",
             "Objective Type: Mixed Objectives {0}".format(iconString(Icon.SPIRAL))
         ][localPlayer.pregameObjectiveVote],
         padLeftHudText([
             " ",
             "Players must contest a point against zombies",
             "Spawns giant versions of zombies",
-            " ",
-            " ",
+            "Deposit zombie parts and blood to earn power-ups",
+            "Find a survivor and escort them to the extraction site",
             "Clear zombies from a designated area",
             "Survivors must destroy an object that is spawning zombies",
             "Survivors must repair terminals to communicate with a satellite",
@@ -301,20 +301,18 @@ def determineChallenge():
 def determineObjectiveType():
     @Name "determineObjectiveType"
     
-    objectiveTypeSetting = ObjectiveType.NO_PREFERENCE
-    # The no-preference menu entry is enabled, but must count as zero votes.
+    # Count on a copy so the fallback can read the original availability flags.
     voteWinnerCounts = objectiveTypeVoteList
     isZombieModeVote = false
     countModeVotes()
-    objectiveTypeVoteList = voteWinnerCounts
     objectiveTypeSetting = voteWinnerResult
     # Default to Mixed Objectives when enabled; otherwise pick an enabled type.
     if objectiveTypeSetting == ObjectiveType.NO_PREFERENCE:
-        if objectiveTypeVoteList[ObjectiveType.MIXED_OBJECTIVES] != -1:
+        if objectiveTypeVoteList[ObjectiveType.MIXED_OBJECTIVES]:
             objectiveTypeSetting = ObjectiveType.MIXED_OBJECTIVES
         else:
-            while not objectiveTypeSetting or objectiveTypeVoteList[objectiveTypeSetting] == -1:
-                objectiveTypeSetting = random.randint(ObjectiveType.SHOWDOWN, len(objectiveTypeVoteList) - 1)
+            while not objectiveTypeSetting or not objectiveTypeVoteList[objectiveTypeSetting]:
+                objectiveTypeSetting = random.randint(ObjectiveType.SHOWDOWN, ObjectiveType.MIXED_OBJECTIVES - 1)
     isVoting = false
     startRule(setObjectiveType)
 

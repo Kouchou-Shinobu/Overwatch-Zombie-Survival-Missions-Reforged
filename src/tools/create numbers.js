@@ -71,11 +71,11 @@ const sharedColorPalette = [
   "BLUE", "LIME_GREEN", "RED", "PURPLE", "TURQUOISE", "GREEN", "GRAY", "ROSE", null, "LIGHT_PURPLE", "LIGHT_RED",
 ];
 
-// Rows follow item ID or the raw menu selection ID. Keep the gaps in Objective.
+// Rows follow item ID or the raw menu selection ID.
 const colorPalettes = {
   POWERUP: [null, "GREEN", "LIME_GREEN", "BLUE", "LIGHT_RED", "ORANGE", "YELLOW", "LIGHT_PURPLE", "SKY_BLUE", "RED", "ROSE", "WHITE"],
   ZOMBIE_MENU: ["AQUA", "ORANGE", "YELLOW", "RED", "PURPLE", "LIME_GREEN", "BLUE", "GRAY"],
-  OBJECTIVE_MENU: ["AQUA", "ORANGE", "RED", null, null, "RED", "LIME_GREEN", "TURQUOISE", "WHITE", "PURPLE"],
+  OBJECTIVE_MENU: ["AQUA", "ORANGE", "RED", "SKY_BLUE", "LIGHT_PURPLE", "RED", "LIME_GREEN", "TURQUOISE", "WHITE", "PURPLE"],
   ENHANCEMENT_MENU: ["AQUA", "GRAY", "LIME_GREEN", "RED", "ORANGE", "LIGHT_GRAY", "WHITE", "BLUE", "YELLOW", "ROSE", "SKY_BLUE", "LIGHT_PURPLE", "GREEN", "TURQUOISE"],
   CHALLENGE_TITLE: ["AQUA", "YELLOW", "LIME_GREEN", "ORANGE", "TURQUOISE", "PURPLE"],
 };
