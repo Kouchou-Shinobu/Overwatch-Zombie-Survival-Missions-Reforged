@@ -68,7 +68,7 @@ The color identifies the ground orb and the carried item in the HUD.
 
 | Power-up | Color | Effect |
 | --- | --- | --- |
-| **Extra Hero** | Purple | Grants **2 charges** to switch to the hero shown on the item. If your ultimate charge is below **100%**, press **Ultimate** to switch to that hero for **20 seconds** with a fully charged ultimate. Drops only from a completed snowman. |
+| **Extra Hero** | Purple | Grants **2 charges** to switch to the hero shown on the item. If your ultimate charge is below **100%**, press **Ultimate** to switch to that hero for **20 seconds** with a fully charged ultimate. You gain no new infection stacks as the temporary hero. If you die during the swap, you immediately revive as your original hero with **10% of their maximum health**. Drops only from a completed snowman. |
 | **Cure++** | Green | Combines Cure and Vaccine. Clears active infection or grants **1.5 levels of protection** against future bites if you're uninfected. Each use adds **100 temporary HP** that stack and are depleted by damage. You phase out for **1 second** and heal for **20 HP/s for 5 seconds**. |
 | **Revive** | Lime green | Aim toward a fallen teammate within **5 m** to revive them with **5 seconds** of invulnerability. |
 | **Force Field** | Blue | Places a field at your position that pushes zombies outward in a **7.5 m radius** for **10 seconds**. |

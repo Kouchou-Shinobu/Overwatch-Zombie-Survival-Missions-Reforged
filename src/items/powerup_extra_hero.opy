@@ -40,9 +40,9 @@ rule "EXTRA HERO: ULTIMATE BUTTON":
     # keeps the condition true until Q is released, so only a new press can swap heroes.
     if eventPlayer.getUltCharge() >= 100 or not isGameplayActive or not eventPlayer.isAlive() or not eventPlayer.hasSpawned():
         return
-    # End the timer immediately. Consume rapid repeat presses during the forced return.
-    if eventPlayer.extraHeroEndsAt > 0:
-        eventPlayer.extraHeroEndsAt = 0
+    # Keep the swap occupied until return finishes. Repeated presses must preserve the death marker.
+    if eventPlayer.extraHeroEndsAt:
+        eventPlayer.extraHeroEndsAt = min(eventPlayer.extraHeroEndsAt, getTotalTimeElapsed())
         wait(0.064)
         return
     # A lingering ultimate such as Infra-Sight only blocks starting a swap, never returning.
@@ -63,16 +63,18 @@ rule "EXTRA HERO: TEMPORARY SWAP":
 
     switchExtraHeroTo(eventPlayer.extraHero)
     eventPlayer.setUltCharge(100)
-    waitUntil(not eventPlayer.isHoldingButton(Button.ULTIMATE) or eventPlayer.isDead(), EXTRA_HERO_SECONDS)
+    # The deadline turns negative on death, even if resurrection precedes the next button check.
+    waitUntil(not eventPlayer.isHoldingButton(Button.ULTIMATE) or eventPlayer.extraHeroEndsAt < 0, EXTRA_HERO_SECONDS)
     # A snowball picked up while Q was held now owns the button lock.
     if not eventPlayer.carriedSnowballSlot:
         eventPlayer.allowButton(Button.ULTIMATE)
-    waitUntil(eventPlayer.isDead() or getTotalTimeElapsed() >= eventPlayer.extraHeroEndsAt, Math.INFINITY)
-    # Forcing a hero on a corpse can respawn it. Leave resurrection to the normal revive rules.
+    waitUntil(getTotalTimeElapsed() >= eventPlayer.extraHeroEndsAt, Math.INFINITY)
+    # PLAYER GETS DOWNED recovers falls and resurrects in place before the forced return.
     waitUntil(eventPlayer.isAlive(), Math.INFINITY)
-    # Clear the deadline for timeout and revival before changing heroes, just as on Q.
-    eventPlayer.extraHeroEndsAt = 0
     switchExtraHeroTo(eventPlayer.extraHeroOriginal)
+    if eventPlayer.extraHeroEndsAt < 0:
+        eventPlayer.setHealth(eventPlayer.getMaxHealth() * 0.1)
+    eventPlayer.extraHeroEndsAt = 0
     # A swap can expire mid-carry. Only Jetpack Cat loses secondary fire.
     if eventPlayer.carriedSnowballSlot:
         eventPlayer.setSecondaryFireEnabled(eventPlayer.getHero() != Hero.JETPACK_CAT)

@@ -12,6 +12,7 @@
 
 ### Changes
 
+- **Extra Hero** prevents new infection stacks while you play as the temporary hero. If you die during the swap, you immediately revive as your original hero with **10% of their maximum health**.
 - Players can now vote directly for **Biomorphing** and **Survivor Rescue**. Both are enabled by default. Hosts can disable either vote in **Available Objective Types** without changing the **Mixed Objectives** pool.
 - Nanomancer (Ramattra) no longer spawns in any zombie mode. New Blood now features only Carrion (Jetpack Cat) and Sombra as regular zombies.
 - Barrier knockback is now always enabled. The Workshop Settings toggle has been removed.

@@ -38,9 +38,10 @@ rule "EXTRACTION ZONE INFECTION INCREASE":
     @Condition eventPlayer in objectivePlayerList == false
     
     wait(1, Wait.ABORT_WHEN_FALSE)
-    eventPlayer.infectionLevel++
-    if not eventPlayer.isInfected and eventPlayer.infectionLevel >= 1:
-        eventPlayer.isInfected = true
+    if not eventPlayer.extraHeroEndsAt:
+        eventPlayer.infectionLevel++
+        if eventPlayer.infectionLevel >= 1:
+            eventPlayer.isInfected = true
     #Kick players out of the spawn room if dome is closing in.
     while eventPlayer.isInSpawnRoom():
         eventPlayer.teleport(nearestWalkablePosition(eventPlayer.getPosition() + directionTowards(eventPlayer, currentObjectivePosition) * 10))

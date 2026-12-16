@@ -158,7 +158,12 @@ rule "PLAYER GETS DOWNED":
     @Condition eventPlayer.isPlayerActive == true
     @Condition eventPlayer.isDummy() == false
 
-    wait(0.16)
+    # End the swap on death. Keep the usual delay for falls so we can recover the body first.
+    if eventPlayer.extraHeroEndsAt:
+        eventPlayer.extraHeroEndsAt = -1
+        wait(0.16 if eventWasEnvironment else 0.016)
+    else:
+        wait(0.16)
     eventPlayer.reviveTimeRemaining = eventPlayer.reviveDuration / (1 + (challengeSetting == Challenge.SWARM_SHOOTOUT))
     eventPlayer.stopAllDamageOverTime()
     eventPlayer.infectionLevel = 0
@@ -170,6 +175,8 @@ rule "PLAYER GETS DOWNED":
             teleportToClosestPlayer()
         else:
             teleportDownedPlayerToWalkable()
+    if eventPlayer.extraHeroEndsAt:
+        eventPlayer.resurrect()
 
 
 macro hasNearbyReviver():
@@ -180,6 +187,7 @@ rule "REVIVE PLAYER OR ADVANCE DEATH TIMER":
     @Event eachPlayer
     @Team 1
     @Condition eventPlayer.isDead() == true
+    @Condition eventPlayer.extraHeroEndsAt == 0
     @Condition isGameplayActive == true
     @Condition eventPlayer.isPlayerActive == true
     @Condition eventPlayer.rescueTimeRemaining > 0

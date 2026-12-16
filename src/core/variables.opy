@@ -281,7 +281,7 @@ globalvar objectivesRemaining = -1  # Position queue length minus the extraction
 # Team 2 zombies: AI, abilities, bosses and bot visuals.
 playervar botBiteDamage  # Difficulty/hero-scaled zombie bite damage, also used by zombie abilities and explosions.
 playervar botDamageDealtPct  # The percentage applied during bot initialization, retained across forced hero changes.
-# Human only: positive Extra Hero deadline. Zero when idle or returning to the original hero.
+# Human only: positive Extra Hero deadline, -1 on death until the original hero returns, zero when inactive.
 #!define extraHeroEndsAt botDamageDealtPct
 
 playervar botBaseHealth  # Configured zombie maximum health, including mutations/boss overrides and recoil thresholds.
