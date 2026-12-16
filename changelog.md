@@ -4,10 +4,7 @@
 
 ### New
 
-- **Snowball Run** is a new game mode enabled by default in objective voting and Mixed Objectives. Roll three snowballs to the white ring. Each snowball stacks automatically when you enter the ring. The finished snowman drops one **Extra Hero** per player plus one more for the team. For 20 seconds, it sends out a wave every second that freezes zombies in sight for 1.5 seconds.
-  - One snowball spawns farther away when the map allows. Snowflake markers show distance and change color while a teammate carries the snowball. The same snowflake appears next to **Snowball Run** in the voting menu.
-  - Snowballs keep their size, and picking one up preserves your ultimate charge.
-  - Invisible players can't pick up snowballs. Jetpack Cat can't use Frenetic Flight while carrying one. You drop the snowball if its bottom stays more than 1 m above the ground for 1–1.5 seconds.
+- **Snowball Run** is a new game mode enabled by default in objective voting and Mixed Objectives.
 - **Extra Hero** is a new item that grants **2 charges** to switch to the hero shown on the item. If your ultimate charge is below **100%**, press **Ultimate** to switch to that hero for **20 seconds** with a fully charged ultimate.
 - Lobby hosts can enable Auto Restart Match in Workshop Settings to restart the match 2.5 seconds after victory or defeat is declared and skip Play of the Game. The option is off by default.
 - Lobby hosts can set the voting and preparation durations separately in Workshop Settings. Each defaults to 30 seconds and can be set from 15 to 60 seconds.

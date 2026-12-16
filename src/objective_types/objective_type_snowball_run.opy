@@ -108,17 +108,12 @@ rule "SNOWBALL RUN: AIRBORNE CHECK":
     @Condition incompleteObjectiveType == ObjectiveType.SNOWBALL_RUN
     @Condition eventPlayer.carriedSnowballSlot > 0
 
-    # Three consecutive samples above 1 m trigger a drop after 1-1.5 s.
+    # Three consecutive carrier heights above 1 m trigger a drop after 1-1.5 s.
     for eventPlayer.snowballAirSamples in range(3):
         wait(0.5, Wait.ABORT_WHEN_FALSE)
         if not ruleCondition:
             return
-        # Read the live base after every wait. Probe map geometry from just above the floor.
-        #!define sampledSnowballBase tmp0
-        sampledSnowballBase = snowballBaseList[snowballCarrierList.index(eventPlayer)]
-        if distance(sampledSnowballBase, raycastHitPosition(
-            sampledSnowballBase + offsetUpQuarterConst, sampledSnowballBase - offsetUpOneAndHalfConst, null, null, false
-        )) <= 1:
+        if eventPlayer.getAltitude() <= 1:
             # The loop increments before the next sample.
             eventPlayer.snowballAirSamples = -1
     eventPlayer.carriedSnowballSlot = SNOWBALL_FORCE_DROP

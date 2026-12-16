@@ -132,7 +132,7 @@ In this new game mode, your team builds a snowman that freezes zombies. **Snowba
 2. Roll the snowball to the **white ring**. While you move, its radius grows by **0.025 m every 0.5 seconds**, from **0.3 m** up to **5 m**. You move **30% slower**. Primary and secondary fire remain available except for Jetpack Cat's **Frenetic Flight**. Quick melee and abilities are disabled.
 3. Enter the ring to place the snowball automatically. Bring the snowballs in any order. They stack from largest at the bottom to smallest at the top.
 
-If the bottom of the snowball stays more than **1 m** above the ground for **1–1.5 seconds**, you drop it automatically.
+If your hero stays more than **1 m** above the ground for **1–1.5 seconds**, you automatically drop the snowball.
 
 For **20 seconds**, the finished snowman sends out a white wave every second. Each wave plays the placement sound and freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
 
