@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- In **Snowball Run**, you can now collect a power-up or **Extra Hero** with the same **Interact** press that picks up or drops a snowball.
+
 ## 5.0 - 2026-12-17
 
 ### New

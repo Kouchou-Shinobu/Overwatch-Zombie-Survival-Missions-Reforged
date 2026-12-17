@@ -36,8 +36,8 @@ def useWrestlerGrabOrThrow():
     if eventPlayer.enhancementCarryState:
         eventPlayer.enhancementCarryState = WrestlerCarryState.THROW_REQUESTED
         return
-    # Check only on pickup input, before target selection; throwing stays available.
-    if getTotalTimeElapsed() < eventPlayer.enhancementGrabReadyAt or eventPlayer.isAttached or eventPlayer.isCrowdControlled:
+    # Snowball Interact can run on this press. Never carry a zombie and a snowball together.
+    if eventPlayer.carriedSnowballSlot or getTotalTimeElapsed() < eventPlayer.enhancementGrabReadyAt or eventPlayer.isAttached or eventPlayer.isCrowdControlled:
         return
     # Body-center cone (90 degrees), LOS and crosshair priority, limited to 5m.
     # The shared grab mode requires bot CC, including for bosses/minibosses.

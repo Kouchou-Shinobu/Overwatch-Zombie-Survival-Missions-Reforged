@@ -82,9 +82,18 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
     createObjectivePointDistance()
 
 
-macro interactWithSnowball():
-    # Consume this press before Wrestler, supply or inventory actions. Keep ownership
-    # until the release rule resolves simultaneous control and placement requests.
+rule "SNOWBALL RUN: INTERACT":
+    @Event eachPlayer
+    @Team 1
+    @Condition eventPlayer.isHoldingButton(Button.INTERACT) == true
+    @Condition eventPlayer.isAlive() == true
+    @Condition eventPlayer.isDummy() == false
+
+    # Check the objective on a fresh press. A held key must not trigger at a phase change.
+    if incompleteObjectiveType != ObjectiveType.SNOWBALL_RUN or not isGameplayActive:
+        return
+
+    # Releasing a snowball leaves the independent item interaction on the same press intact.
     if eventPlayer.carriedSnowballSlot:
         # A forced drop (-2) takes precedence over manual release (-1).
         eventPlayer.carriedSnowballSlot = min(eventPlayer.carriedSnowballSlot, SNOWBALL_RELEASE)

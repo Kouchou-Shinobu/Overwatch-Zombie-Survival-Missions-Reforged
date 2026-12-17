@@ -107,9 +107,6 @@ rule "PLAYER INTERACT (1: OPEN SUPPLY DROP, 2: PICK UP POWER UP, 3: USE POWER UP
     if not isGameplayActive:
         return
 
-    if incompleteObjectiveType == ObjectiveType.SNOWBALL_RUN:
-        interactWithSnowball()
-
     # Zombie and item interactions may share the same press.
     if eventPlayer.enhancementId == Enhancement.WRESTLER:
         useWrestlerGrabOrThrow()
