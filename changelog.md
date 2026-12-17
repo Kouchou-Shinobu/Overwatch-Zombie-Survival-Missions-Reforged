@@ -27,6 +27,7 @@
 
 ### Fixes
 
+- Zombies no longer fire barrier-breaking orbs for **4.5 seconds** after each hit from Domina's **Panopticon**. They can still damage barriers with regular attacks and abilities.
 - The objective boss’s health bar no longer stays frozen until you’re revived.
 - Switching away from Sombra with **Extra Hero** now ends Translocator invisibility immediately. Cloaking Device stays active.
 - In **Biomorphing**, marked zombies can drop biowaste again after the first delivery.

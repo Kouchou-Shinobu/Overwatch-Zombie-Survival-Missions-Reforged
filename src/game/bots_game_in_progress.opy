@@ -146,6 +146,8 @@ rule "BOT DIES":
     # Engineer/Scavenger collection: synchronous, before any death-handler waits.
     collectNearbyZombieLoot()
 
+    # Reignited and environmental revives can reuse this bot without initialization.
+    eventPlayer.botBarrierOrbBlockedUntil = 0
     if eventPlayer.botIsReigniteAttackUsed and eventPlayer.getHero() == Hero.ANRAN and not eventWasEnvironment:
         useChargedUltimate()
         eventPlayer.botIsReigniteAttackUsed = 0

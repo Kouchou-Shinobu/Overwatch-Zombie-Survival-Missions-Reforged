@@ -23,7 +23,7 @@ macro handleBotBarrierContact():
     # this exact segment only when the barrier-aware check is blocked.
     if not isInLoS(eventPlayer, botBarrierProbeEnd, BarrierLos.BLOCKED_BY_ENEMY_BARRIERS) and isInLoS(eventPlayer, botBarrierProbeEnd):
         # Keep Team 2 ownership for shield collision and offset the owner's damage multiplier.
-        if eventPlayer.botDamageDealtPct > 0:
+        if eventPlayer.botDamageDealtPct > 0 and getTotalTimeElapsed() >= eventPlayer.botBarrierOrbBlockedUntil:
             # At 12 m/s the orb reaches 1.5 m in 0.125 s, with 0.019 s left before expiry.
             createProjectile(
                 Projectile.ORB, eventPlayer, botBarrierProbeOrigin, normalize(-botBarrierRecoilVector),
@@ -33,6 +33,17 @@ macro handleBotBarrierContact():
         eventPlayer.forceButtonPress(Button.PRIMARY_FIRE if eventPlayer.getHero() == Hero.REINHARDT else Button.MELEE)
         # A pitch of -2.862 and magnitude of 20.025 give 20 back and 1 up before resistance.
         eventPlayer.applyImpulse(directionFromAngles(horizontalAngleOfDirection(botBarrierRecoilVector), -2.862), 20.025 * eventPlayer.botKnockbackScale, Relativity.TO_WORLD, Impulse.CANCEL_CONTRARY_MOTION)
+
+
+rule "DOMINA PANOPTICON BLOCKS BARRIER ORBS":
+    @Event playerDealtDamage
+    @Team 1
+    @Hero domina
+    @Condition eventAbility == Button.ULTIMATE
+    @Condition victim.getTeam() == Team.2
+    @Condition eventDamage > 0
+
+    victim.botBarrierOrbBlockedUntil = getTotalTimeElapsed() + 4.5
 
 
 macro isDominaBarrierCastPlayerValid():

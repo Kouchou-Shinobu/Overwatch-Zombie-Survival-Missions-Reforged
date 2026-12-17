@@ -583,7 +583,9 @@ playervar activePowerUpIds
 # Frequently accessed item handles are kept directly on the owning player.
 playervar powerUpForceFieldSphereId
 playervar powerUpHealBeaconLightShaftId
-playervar powerUpNoCooldownsHudId  # Owned by the No Cooldowns rule from creation to cleanup.
+playervar powerUpNoCooldownsHudId  # Team 1: owned by the No Cooldowns rule from creation to cleanup.
+# Team 2: Panopticon blocks this zombie's barrier orbs until this timestamp or death.
+#!define botBarrierOrbBlockedUntil powerUpNoCooldownsHudId
 playervar powerUpAirStrikeRingId
 playervar powerUpCloakingDeviceSphereId
 playervar powerUpSuperNanoAuraId  # Super Nano aura entity; nonzero only while the power-up is active, and the flag the shared damage-intake recompute reads.
