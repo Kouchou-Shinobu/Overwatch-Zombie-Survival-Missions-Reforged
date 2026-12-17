@@ -114,7 +114,7 @@ macro interactWithSnowball():
                 chaseAtRate(eventPlayer.snowballCarrySeconds, SNOWBALL_PROTECTED_SECONDS + 1, 1, ChaseRateReeval.NONE)
                 eventPlayer.movementSpeedScale *= SNOWBALL_SPEED_SCALE
                 applyScaledMoveSpeed()
-                playObjectiveInteractionSound(snowballBaseList[pickupSnowballIndex])
+                playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, snowballBaseList[pickupSnowballIndex], 100)
                 # Disabling the ultimate itself clears charge. Lock only its input during carry.
                 eventPlayer.disallowButton(Button.ULTIMATE)
                 if eventPlayer.getHero() == Hero.JETPACK_CAT:
@@ -166,16 +166,18 @@ rule "SNOWBALL RUN: ROLL":
 #!define releasedSnowballBase snowballBaseList[releasedSnowballIndex]
 
 def finishSnowballRelease():
+    snowballCarrierList[releasedSnowballIndex] = null
     # Keep stacked layers at their calculated heights. A walkable point is its own nearest point.
-    if releasedSnowballIndex not in stackedSnowballList:
+    if releasedSnowballIndex in stackedSnowballList:
+        playEffect(getPlayers(Team.1), DynamicEffect.BUFF_EXPLOSION_SOUND, null, releasedSnowballBase, 100)
+    else:
         # Stop at walls. Without a player model, recheck the last saved base instead.
         releasedSnowballBase = nearestWalkablePosition(
             raycastHitPosition(
                 eventPlayer.getEyePosition(), releasedSnowballBase, null, null, false
             ) if eventPlayer.hasSpawned() else releasedSnowballBase
         )
-    snowballCarrierList[releasedSnowballIndex] = null
-    playObjectiveInteractionSound(releasedSnowballBase)
+        playEffect(getPlayers(Team.1), DynamicEffect.DEBUFF_IMPACT_SOUND, null, releasedSnowballBase, 100)
 
 
 macro dropSnowmanRewards():

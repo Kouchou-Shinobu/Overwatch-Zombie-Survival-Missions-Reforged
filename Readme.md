@@ -136,7 +136,7 @@ Once you've held snowballs for more than **2 minutes 30 seconds** in total, any 
 
 If your hero stays more than **1 m** above the ground for **1–1.5 seconds**, you automatically drop the snowball.
 
-For **20 seconds**, the finished snowman sends out a white wave every second. Players within **20 m** see white snowflakes on their screens. Each wave plays the placement sound and freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
+For **20 seconds**, the finished snowman sends out a white wave every second. Players within **20 m** see white snowflakes on their screens. Each wave freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
 
 As soon as the last snowball lands, the snowman drops one **Extra Hero** per player plus one more for the team. The items land on the side facing the player who finished the snowman. A hero is chosen at random for each item.
 
