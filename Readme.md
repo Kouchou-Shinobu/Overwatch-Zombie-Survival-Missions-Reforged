@@ -128,11 +128,11 @@ The five mutations work as they did in the original ZSMM (786TW).
 
 In this new game mode, your team builds a snowman that freezes zombies. **Snowball Run** is enabled by default in objective voting and **Mixed Objectives**.
 
-1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Press **Interact** within **2 m** of a snowball's base to pick it up. You can't pick up snowballs while invisible.
+1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Move within **2 m** of a snowball's edge, look toward its center and press **Interact** to pick it up. You can't pick up snowballs while invisible.
 2. Roll the snowball to the **white ring**. While you move, its radius grows by **0.025 m every 0.5 seconds**, from **0.3 m** up to **5 m**. You move **30% slower**. Primary and secondary fire remain available except for Jetpack Cat's **Frenetic Flight**. Quick melee and abilities are disabled.
 3. Enter the ring to place the snowball automatically. Bring the snowballs in any order. They stack from largest at the bottom to smallest at the top.
 
-Once you've held snowballs for more than **2 minutes 30 seconds** in total, any snowball you hold turns red. A teammate can take it by pressing **Interact** within **2 m** of its base. Time spent standing still counts. Each player's timer resets at the start of each Snowball Run objective.
+Once you've held snowballs for more than **2 minutes 30 seconds** in total, any snowball you hold turns red. A teammate can take it using the same pickup controls and range. Time spent standing still counts. Each player's timer resets at the start of each Snowball Run objective.
 
 If your hero stays more than **1 m** above the ground for **1–1.5 seconds**, you automatically drop the snowball.
 

@@ -12,6 +12,15 @@ macro snowballAvailable(i):
     i not in stackedSnowballList and (not entityExists(snowballCarrierList[i]) or canTakeSnowballFrom(snowballCarrierList[i]))
 
 
+macro snowballCenter(base, radius):
+    base + Vector.UP * radius
+
+
+# Measure reach at ground level, but aim at the center of the visible sphere.
+macro inSnowballPickupRange(base, radius):
+    distance(eventPlayer, base) <= radius + 2 and eventPlayer.isInViewAngle(snowballCenter(base, radius), 30)
+
+
 # Synchronous result for pickup and delivery. Keep tmp0 (the ball index) intact.
 #!define snowballCarryAllowed tmp1
 def checkSnowballCarry():
@@ -46,7 +55,7 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
         getPlayers(Team.1),
         f"Freeze waves | {snowmanWavesRemaining}s" if snowmanWaveCenter else f"Snowball Run | {len(stackedSnowballList)}/3",
         f"Objectives remaining: {objectivesRemaining}",
-        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Pick up a snowball or take a red one'}",
+        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Aim at center | Pick up loose or red snowballs'}",
         HudPosition.TOP, 1, Color.WHITE, Color.WHITE, Color.WHITE, HudReeval.VISIBILITY_AND_STRING
     )
     objectiveEntityIdList.append(getLastCreatedText())
@@ -60,7 +69,7 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
     for snowballVisualIndex in range(3):
         createEffect(
             getPlayers(Team.1), Effect.SPHERE, Color.RED if canTakeSnowballFrom(snowballOwner) else Color.WHITE,
-            snowballVisualBase + Vector.UP * snowballRadius,
+            snowballCenter(snowballVisualBase, snowballRadius),
             snowballRadius, EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
         )
         objectiveEntityIdList.append(getLastCreatedEntity())
@@ -93,7 +102,9 @@ macro interactWithSnowball():
         # Replace the owner synchronously. Each press checks the current carrier's own time.
         #!define pickupSnowballIndex tmp0
         for pickupSnowballIndex in range(3):
-            if snowballAvailable(pickupSnowballIndex) and distance(eventPlayer, snowballBaseList[pickupSnowballIndex]) <= 2:
+            if snowballAvailable(pickupSnowballIndex) and inSnowballPickupRange(
+                snowballBaseList[pickupSnowballIndex], snowballRadiusList[pickupSnowballIndex]
+            ):
                 checkSnowballCarry()
                 if not snowballCarryAllowed or eventPlayer.isUsingUltimate():
                     return
