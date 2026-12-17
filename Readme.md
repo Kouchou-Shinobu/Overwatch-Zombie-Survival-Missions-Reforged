@@ -1,4 +1,4 @@
-# Zombie Survival Missions Reforged 2.0
+# Zombie Survival Missions Reforged 5.0
 
 [**ZSM Reforged**](https://workshop.codes/45N5D) is an Overwatch Workshop mod that reworks [**Zombie Survival Missions Modded (ZSMM)**](https://workshop.codes/786tw). It is based on the **786TW** snapshot from **October 30, 2026**.
 
@@ -38,7 +38,7 @@ Known cooldown reset issues affect **D.Va's Micro Missiles**, **Ramattra's Void 
 
 | Augment | Effect |
 | --- | --- |
-| **Kevlar** | Moved to the Augment slot. Grants **75 recoverable armor** and **50% knockback resistance**. After a qualifying nonlethal hit from a zombie's weapon or ability, you regain **50% of the damage taken**. |
+| **Kevlar** | Moved to the Augment slot. Grants **80 recoverable armor** and **50% knockback resistance**. After a qualifying nonlethal hit from a zombie's weapon or ability, you regain **50% of the damage taken**. |
 | **Dash** | Double-tap **Jump** to dash in your movement direction. Stores **two charges** and restores one every **14 seconds**. For **1.7 seconds**, you can pass through zombies and have **100% damage resistance** and immunity to regular knockback. Zombie bites can't add infection stacks or apply damage over time, and zombie attacks can't ignite you. Existing effects stay active. Only you see the blue mist during protection and hear the sound when it ends. |
 | **Highrise** | Double-tap **Jump** to launch upward from the ground or in midair. Deal **75% more damage** until you land or **4 seconds** pass, plus **0.1 seconds** afterward. **14-second cooldown.** |
 | **Telekinesis** | Extends quick melee reach to **5×** and melee weapon reach and Carnage reach to **3×**. Weapon hits at extended range deal **75% of normal damage**. **Crouch + Jump** deals **40 damage** to visible zombies, minibosses, and bosses in a **25 m** cone. Regular zombies and minibosses are knocked back. **13-second cooldown.** |
@@ -50,7 +50,7 @@ Known cooldown reset issues affect **D.Va's Micro Missiles**, **Ramattra's Void 
 
 #### Ammo Pack limitations
 
-Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine**, and **D.Mon in Pilot Form**. For some other heroes, including **Hudson**, Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
+Workshop bugs prevent **Ammo Pack** from working for **Wuyang**, **Mauga**, **Jetpack Cat**, **Doctrine**, and **D.Mon in Pilot Form**. For some other heroes Workshop cannot increase magazine capacity, so Ammo Pack adds rounds beyond the default capacity when you reload. [Set Ammo and Set Max Ammo bugs on the Workshop Wiki](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ammo-max-ammo)
 
 ### Combat and zombies
 
@@ -126,17 +126,17 @@ The five mutations work as they did in the original ZSMM (786TW).
 
 #### Snowball Run
 
-In this new game mode, your team builds a snowman that freezes zombies. **Snowball Run** is enabled by default in objective voting and **Mixed Objectives**.
+In this new game mode, your team builds a snowman that freezes zombies. **Snowball Run** is enabled by default in objective voting and **Mixed Objectives**. If **Mixed Objectives** randomly selects Snowball Run for the match, it always comes first.
 
-1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Move within **2 m** of a snowball's edge, look toward its center and press **Interact** to pick it up. You can't pick up snowballs while invisible.
+1. Follow the white snowflake icons to find **three snowballs** scattered around the map. Press **Interact** within **2 m** of a snowball's base to pick it up without aiming. From farther away, aim at its center and press **Interact** within **1.5 m** of its edge. You can't pick up snowballs while invisible.
 2. Roll the snowball to the **white ring**. While you move, its radius grows by **0.025 m every 0.5 seconds**, from **0.3 m** up to **5 m**. You move **30% slower**. Primary and secondary fire remain available except for Jetpack Cat's **Frenetic Flight**. Quick melee and abilities are disabled.
 3. Enter the ring to place the snowball automatically. Bring the snowballs in any order. They stack from largest at the bottom to smallest at the top.
 
-Once you've held snowballs for more than **2 minutes 30 seconds** in total, any snowball you hold turns red. A teammate can take it using the same pickup controls and range. Time spent standing still counts. Each player's timer resets at the start of each Snowball Run objective.
+Once you've held snowballs for more than **2 minutes 30 seconds** in total, the icon above any snowball you hold turns red. A teammate can take the snowball using the same pickup controls and range. Time spent standing still counts. Each player's timer resets at the start of each Snowball Run objective.
 
 If your hero stays more than **1 m** above the ground for **1–1.5 seconds**, you automatically drop the snowball.
 
-For **20 seconds**, the finished snowman sends out a white wave every second. Players within **20 m** see white snowflakes on their screens. Each wave freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
+For **20 seconds**, the finished snowman sends out a white wave every second. Each wave freezes zombies in line of sight of the bottom snowball's center for **1.5 seconds**.
 
 As soon as the last snowball lands, the snowman drops one **Extra Hero** per player plus one more for the team. The items land on the side facing the player who finished the snowman. A hero is chosen at random for each item.
 
@@ -154,8 +154,6 @@ Resistance is set when the boss or Egg spawns, based on the difficulty for the c
 ### Camera and HUD
 
 - **Reload + Crouch + Jump** cycles through **1P**, **3P**, and **3P HM**. A small message confirms the selected mode. Third-person camera distance scales with hero size. Aiming temporarily restores first-person view for **Ana, Ashe, Widowmaker, Emre, and Freja**.
-- The team HUD now shows each player's Enhancement and Augment icons.
-- The redesigned ability HUD shows charges, cooldown timers, and control hints. Ability names change color to show their current status.
 - The selected **Challenge** and **Zombie Mod** are displayed during the match.
 
 ## Resources

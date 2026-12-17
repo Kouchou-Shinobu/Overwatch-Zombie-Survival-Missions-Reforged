@@ -16,11 +16,6 @@ macro snowballCenter(base, radius):
     base + Vector.UP * radius
 
 
-# Measure reach at ground level, but aim at the center of the visible sphere.
-macro inSnowballPickupRange(base, radius):
-    distance(eventPlayer, base) <= radius + 2 and eventPlayer.isInViewAngle(snowballCenter(base, radius), 30)
-
-
 # Synchronous result for pickup and delivery. Keep tmp0 (the ball index) intact.
 #!define snowballCarryAllowed tmp1
 def checkSnowballCarry():
@@ -55,7 +50,7 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
         getPlayers(Team.1),
         f"Freeze waves | {snowmanWavesRemaining}s" if snowmanWaveCenter else f"Snowball Run | {len(stackedSnowballList)}/3",
         f"Objectives remaining: {objectivesRemaining}",
-        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Aim at center | Pick up loose or red snowballs'}",
+        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Pick up loose or red snowballs'}",
         HudPosition.TOP, 1, Color.WHITE, Color.WHITE, Color.WHITE, HudReeval.VISIBILITY_AND_STRING
     )
     objectiveEntityIdList.append(getLastCreatedText())
@@ -101,10 +96,23 @@ macro interactWithSnowball():
     ):
         # Replace the owner synchronously. Each press checks the current carrier's own time.
         #!define pickupSnowballIndex tmp0
+        # Keep the base through the sound. Distance, radius and center are consumed before checkSnowballCarry.
+        #!define pickupBaseDistance tmp1
+        #!define pickupSnowballBase tmp2
+        #!define pickupSnowballRadius tmp3
+        #!define pickupSnowballCenter tmp3
         for pickupSnowballIndex in range(3):
-            if snowballAvailable(pickupSnowballIndex) and inSnowballPickupRange(
-                snowballBaseList[pickupSnowballIndex], snowballRadiusList[pickupSnowballIndex]
-            ):
+            if snowballAvailable(pickupSnowballIndex):
+                pickupSnowballBase = snowballBaseList[pickupSnowballIndex]
+                pickupBaseDistance = distance(eventPlayer, pickupSnowballBase)
+                if pickupBaseDistance > 2:
+                    pickupSnowballRadius = snowballRadiusList[pickupSnowballIndex]
+                    if pickupBaseDistance > pickupSnowballRadius + 1.5:
+                        continue
+                    # The center replaces the radius in tmp3 only for a reachable, aimed pickup.
+                    pickupSnowballCenter = snowballCenter(pickupSnowballBase, pickupSnowballRadius)
+                    if not isAimingAtPickup(eventPlayer, pickupSnowballCenter):
+                        continue
                 checkSnowballCarry()
                 if not snowballCarryAllowed or eventPlayer.isUsingUltimate():
                     return
@@ -114,7 +122,7 @@ macro interactWithSnowball():
                 chaseAtRate(eventPlayer.snowballCarrySeconds, SNOWBALL_PROTECTED_SECONDS + 1, 1, ChaseRateReeval.NONE)
                 eventPlayer.movementSpeedScale *= SNOWBALL_SPEED_SCALE
                 applyScaledMoveSpeed()
-                playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, snowballBaseList[pickupSnowballIndex], 100)
+                playEffect(getPlayers(Team.1), DynamicEffect.BUFF_IMPACT_SOUND, null, pickupSnowballBase, 100)
                 # Disabling the ultimate itself clears charge. Lock only its input during carry.
                 eventPlayer.disallowButton(Button.ULTIMATE)
                 if eventPlayer.getHero() == Hero.JETPACK_CAT:

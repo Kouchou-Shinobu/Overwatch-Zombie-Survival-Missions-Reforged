@@ -18,14 +18,14 @@ rule "[debug] snky buffs":
 
     # debug(wrestlerPullTarget)
     wait(3)
-    eventPlayer.setUltCharge(100)
-    eventPlayer.powerUpItemId = PowerUpItem.EXTRA_HERO + getAllHeroes().index(Hero.WIDOWMAKER)
+    # eventPlayer.setUltCharge(100)
+    eventPlayer.powerUpItemId = PowerUpItem.EXTRA_HERO + getAllHeroes().index(Hero.REINHARDT)
     # The stack slot belongs to other state when a different enhancement is selected.
-    if eventPlayer.enhancementId == Enhancement.BULKING_SEASON:
-        eventPlayer.enhancementBulkStacks = 300
-        applyBulkingSeasonStats()
-    elif eventPlayer.enhancementId == Enhancement.VITAL_CHARGE:
-        eventPlayer.vitalChargeEnergy = 1000
+    # if eventPlayer.enhancementId == Enhancement.BULKING_SEASON:
+    #     eventPlayer.enhancementBulkStacks = 300
+    #     applyBulkingSeasonStats()
+    # elif eventPlayer.enhancementId == Enhancement.VITAL_CHARGE:
+    #     eventPlayer.vitalChargeEnergy = 1000
 
     # wait(0.5, Wait.ABORT_WHEN_FALSE)
     # if ruleCondition:

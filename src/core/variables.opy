@@ -10,6 +10,11 @@
 
 # Shared targeting geometry. Vector addition uses the player's feet.
 #!define playerBodyCenter(player) ((player + player.getEyePosition()) * 0.5)
+
+# Power-ups, supply drops and snowballs share the same aim tolerance. Each checks its own reach.
+macro isAimingAtPickup(player, target):
+    distance(target, player.getEyePosition() + player.getFacingDirection() * distance(player.getEyePosition(), target)) < 0.5
+
 # Native offensive + defensive assist count for Vital Charge's earned-energy formula.
 #!define earnedAssists(player) (player.getStatistic(Stat.OFFENSIVE_ASSISTS) + player.getStatistic(Stat.DEFENSIVE_ASSISTS))
 
@@ -73,8 +78,9 @@ globalvar hasSupplyDropLanding  # Mirrors the landing position sentinel. Both wr
 # Phase-owned storage, NOT scratch: values may survive waits and reevaluation.
 # START GAME removes all pregame HUD/world text before mission generation can resume.
 # Never restart menu/voting writers after this boundary; initialize each new role before reading it.
-globalvar phaseSlot0  # Menu zombie palette -> objective-visual cleanup index; global_start_menu.opy -> subroutines.opy.
+globalvar phaseSlot0  # Menu zombie palette -> mission count during placement -> objective-visual cleanup index.
 #!define startMenuZombieColorList phaseSlot0
+#!define missionCount phaseSlot0
 #!define objectiveVisualCleanupIndex phaseSlot0
 
 globalvar phaseSlot1  # Menu objective palette -> placement attempts / Biomorphing cleanup / Satellite or Snowman countdown.

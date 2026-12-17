@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 5.0 - 2026-12-17
+
 ### New
 
 - **Snowball Run** is a new game mode enabled by default in objective voting and Mixed Objectives.
@@ -12,8 +14,8 @@
 
 ### Changes
 
+- Made numerous optimizations to reduce server load and minimize FPS drops.
 - **Dash** lets you pass through zombies for the full **1.7 seconds** of protection. The blue mist now has a **0.6 m** radius and is visible only to you.
-- **Extra Hero** prevents new infection stacks while you play as the temporary hero. If you die during the swap, you immediately revive as your original hero with **10% of their maximum health**.
 - Players can now vote directly for **Biomorphing** and **Survivor Rescue**. Both are enabled by default. Hosts can disable either vote in **Available Objective Types** without changing the **Mixed Objectives** pool.
 - Nanomancer (Ramattra) no longer spawns in any zombie mode. New Blood now features only Carrion (Jetpack Cat) and Sombra as regular zombies.
 - Barrier knockback is now always enabled. The Workshop Settings toggle has been removed.
@@ -29,28 +31,27 @@
 
 - The pregame menu on **Throne of Anubis** now uses its fixed camera position again.
 - Zombies no longer fire barrier-breaking orbs for **4.5 seconds** after each hit from Domina's **Panopticon**. They can still damage barriers with regular attacks and abilities.
-- The objective boss’s health bar no longer stays frozen until you’re revived.
-- Switching away from Sombra with **Extra Hero** now ends Translocator invisibility immediately. Cloaking Device stays active.
-- In **Biomorphing**, marked zombies can drop biowaste again after the first delivery.
-- With **Extra Hero**, the first press at full charge activates Widowmaker’s Infra-Sight. You can now press Ultimate again to return while Infra-Sight is still active.
-- Returning early with **Extra Hero** no longer leaves the timer stuck at 0s or blocks your next swap, even after equipping another Extra Hero.
-- Zombies ignited by Pyrotechnic once again take burn damage over 3 seconds.
 - When spectating a teammate, the Enhancement and Augment HUD now shows that player's cooldowns, charges, and ability status.
 - Spectators now see the power-up carried by the teammate they are watching.
 - When spectating either player in a Hitchhiker pair, the HUD now shows the other player's name and hero.
-- Zombie Sombra retries a blocked Translocator throw about once per second instead of four times per second. Breaking line of sight can give survivors a little more time before her next throw.
 - Ammo Pack gives Hudson 20 rounds after reloading or activating Lights Out.
 - The standard third-person and 3P HM cameras pause when a survivor goes down and resume after revival.
 
 ### Balance
 
-- Zombie Sombra must wait 5 seconds after releasing a survivor before she can hack anyone again, even if the hack was interrupted.
+#### Buffs
+
 - Born to Battle now grants half a charge per final blow while holding one ability reset. Earning the second reset takes two more final blows, down from three.
 - Cure++ grants 100 temporary HP per use. The bonus stacks and is depleted by damage.
+- Kevlar now grants 80 recoverable armor, up from 75.
+- Wrestler's throw now deals 150 damage to the thrown zombie, up from 100. Its wave deals 75 damage to each zombie it hits, up from 40.
 - Objective bosses take 15% less damage on Hard, 25% less on Expert, and 35% less on Legendary. The Zombie Egg takes 15% less damage on Normal, 30% less on Hard, 40% less on Expert, and 50% less on Legendary. In every challenge, these reductions use the player-count difficulty when the targets spawn and stay fixed if survivors join or leave.
+
+#### Nerfs
+
 - Super Nano now increases damage dealt to zombies by 75%, down from 100%.
 - Vital Charge deals 80% less bonus damage to objective bosses and the Zombie Egg. A 100-energy charge deals 20 bonus damage per hit against those targets.
-- Wrestler's throw now deals 150 damage to the thrown zombie, up from 100. Its wave deals 75 damage to each zombie it hits, up from 40.
+- Zombie Sombra must wait 5 seconds after releasing a survivor before she can hack anyone again, even if the hack was interrupted.
 
 ## 4.2 - 2026-12-11
 

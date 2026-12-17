@@ -73,10 +73,7 @@ rule "GENERATE SUPPLY DROPS":
 
 # Keep the range check ahead of the aim calculation for both prompts and Interact.
 macro isAimingAtNearbyItem(player, itemPosition):
-    (
-        distance(player, itemPosition) <= 6
-        and distance(itemPosition, player.getEyePosition() + player.getFacingDirection() * distance(player.getEyePosition(), itemPosition)) < 0.5
-    )
+    distance(player, itemPosition) <= 6 and isAimingAtPickup(player, itemPosition)
 
 
 macro isSupplyDropReady():

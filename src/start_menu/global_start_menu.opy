@@ -341,10 +341,16 @@ def setObjectiveType():
     
     #Wait until game begins
     waitUntil(isGameInProgress() and not isPregameSetup, Math.INFINITY)
-    #Create objective positions
-    while len(objectiveTypeList) < createWorkshopSettingInt("General", "Number of Objectives", DEFAULT_OBJECTIVE_COUNT, 0, 100) + 1:
-        # Exclude at most the last pool-size minus one assignments.
-        objectiveTypeList.append(objectiveTypeSetting if objectiveTypeSetting != ObjectiveType.MIXED_OBJECTIVES else random.choice(mixedObjectiveTypeList.exclude(objectiveTypeList.filter(lambda _, i: i > len(objectiveTypeList) - len(mixedObjectiveTypeList)))))
+    # The menu palette is gone. Keep the count across placement waits until objectivesManagement.
+    missionCount = createWorkshopSettingInt("General", "Number of Objectives", DEFAULT_OBJECTIVE_COUNT, 0, 100)
+    # Only promote Snowball Run if it landed in a playable slot, never the extraction placeholder.
+    mixedObjectiveTypeList = sorted(
+        random.shuffle(mixedObjectiveTypeList),
+        lambda mode, i: -1 if i < missionCount and mode == ObjectiveType.SNOWBALL_RUN else i
+    ) if objectiveTypeSetting == ObjectiveType.MIXED_OBJECTIVES else [objectiveTypeSetting]
+    # Repeating the permutation preserves the exclusion of the previous pool-size minus one modes.
+    while len(objectiveTypeList) <= missionCount:
+        objectiveTypeList.append(mixedObjectiveTypeList[len(objectiveTypeList) % max(1, len(mixedObjectiveTypeList))])
         refreshCurrentObjectiveType()
         missionPlacementAttemptCount = 0
         while len(objectivePositionList) < len(objectiveTypeList):
@@ -369,7 +375,7 @@ def setObjectiveType():
                     refreshCurrentObjectivePosition()
                 missionPlacementAttemptCount = 0
     #Last objective must be extraction objective
-    objectiveTypeList[len(objectiveTypeList) - 1] = ObjectiveType.SHOWDOWN
+    objectiveTypeList[missionCount] = ObjectiveType.SHOWDOWN
     refreshCurrentObjectiveType()
     objectivesManagement()
     isGameplayActive = true

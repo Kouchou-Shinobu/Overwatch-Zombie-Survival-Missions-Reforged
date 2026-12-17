@@ -62,7 +62,7 @@
 # Unique hero-skin budget shared by players and zombies.
 #!define UNIQUE_HERO_SKIN_CAP 11
 
-#!define AUGMENT_KEVLAR_ARMOR 75
+#!define AUGMENT_KEVLAR_ARMOR 80
 #!define AUGMENT_KEVLAR_RANGED_DMG_RESIST 50
 #!define AUGMENT_KEVLAR_KNOCKBACK_RESIST 50
 #!define GRAPNEL_SPEED 37.5
