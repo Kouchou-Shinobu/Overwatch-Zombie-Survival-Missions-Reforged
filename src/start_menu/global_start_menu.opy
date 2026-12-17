@@ -49,7 +49,8 @@ rule "GLOBAL MENU INITIALIZATION":
             startPos = getObjectivePosition(random.randint(0, 2 if getCurrentGamemode() != Gamemode.ASSAULT else 1))
             if getCurrentGamemode() == Gamemode.CLASH:
                 startPos = getSpawnPoints(Team.1)
-                if __getCurrentMap__() == Map.THRONE_OF_ANUBIS:
+                # Direct map equality can fail on Throne of Anubis. Format both names in the same locale.
+                if f"{__getCurrentMap__()}" == f"{Map.THRONE_OF_ANUBIS}":
                     startPos = vect(-0.27, 0.49, 83.6)
                     startCamPos = vect(-0.19, 2, 90.1)
                     goto lbl_0
