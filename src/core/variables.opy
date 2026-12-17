@@ -185,7 +185,7 @@ globalvar incompleteObjectiveType        # Queue head while the objective is inc
 globalvar isObjectiveComplete            # Requests objective advancement and coordinates objective/player recovery rules.
 globalvar objectivePlayerList            # Players currently capturing, repairing, depositing resources or extracting.
 globalvar objectiveEntityIdList          # Global objective effect/text/icon/progress-bar IDs retained for cleanup.
-globalvar objectivePositionsSlot         # World positions of Biomorphing drops, Satellite terminals or snowball bases.
+globalvar objectivePositionsSlot         # Biomorphing drops, Satellite terminals or three snowball bases followed by the snowman site.
 #!define objectivePositionsList objectivePositionsSlot
 #!define biomorphingResourcePositionList objectivePositionsSlot
 #!define satelliteTerminalPositionList objectivePositionsSlot

@@ -69,6 +69,10 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
         objectiveEntityIdList.append(getLastCreatedEntity())
         createObjectivePointDistance()
 
+    # The loop leaves tmp0 at 3, the ring's slot. Only slots 0..2 can be stacked.
+    snowballBaseList.append(snowmanSite)
+    createObjectivePointDistance()
+
 
 macro interactWithSnowball():
     # Consume this press before Wrestler, supply or inventory actions. Keep ownership
@@ -78,7 +82,7 @@ macro interactWithSnowball():
         eventPlayer.carriedSnowballSlot = min(eventPlayer.carriedSnowballSlot, SNOWBALL_RELEASE)
         return
     # Hero abilities and Cloaking Device share the same invisibility counter.
-    if len(snowballBaseList) == 3 and not (
+    if len(snowballBaseList) == 4 and not (
         eventPlayer.invisibilityCount
         or (eventPlayer.enhancementId == Enhancement.WRESTLER and eventPlayer.enhancementCarryState)
     ):

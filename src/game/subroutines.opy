@@ -537,8 +537,8 @@ macro globalObjectiveEntityManagementMacro():
 
 
 def createObjectivePointDistance():
-    # Both visual loops pass their index in tmp0. Capture only that index so the
-    # label follows the current terminal or snowball base for each viewer.
+    # Capture only the index in tmp0 so labels follow moving snowballs.
+    # Terminals and snowballs use slots 0..2. The snowman site uses slot 3.
     #!define distancePointSlot evalOnce(tmp0)
     #!define distancePoint objectivePositionsList[distancePointSlot]
     createInWorldText(
