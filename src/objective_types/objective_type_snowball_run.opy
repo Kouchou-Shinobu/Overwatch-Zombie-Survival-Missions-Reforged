@@ -3,9 +3,13 @@
 #!define SNOWBALL_RELEASE -1
 #!define SNOWBALL_FORCE_DROP -2
 
+macro canTakeSnowballFrom(owner):
+    owner.snowballCarrySeconds > SNOWBALL_PROTECTED_SECONDS
+
+
 # A disconnected carrier must not block pickup, even if its player rules never resume.
 macro snowballAvailable(i):
-    i not in stackedSnowballList and not entityExists(snowballCarrierList[i])
+    i not in stackedSnowballList and (not entityExists(snowballCarrierList[i]) or canTakeSnowballFrom(snowballCarrierList[i]))
 
 
 # Synchronous result for pickup and delivery. Keep tmp0 (the ball index) intact.
@@ -42,7 +46,7 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
         getPlayers(Team.1),
         f"Freeze waves | {snowmanWavesRemaining}s" if snowmanWaveCenter else f"Snowball Run | {len(stackedSnowballList)}/3",
         f"Objectives remaining: {objectivesRemaining}",
-        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Pick up a snowball'}",
+        [] if snowmanWaveCenter else f"[{inputBindingString(Button.INTERACT)}] {'Drop | Enter ring to auto-stack' if localPlayer.carriedSnowballSlot else 'Pick up a snowball or take a red one'}",
         HudPosition.TOP, 1, Color.WHITE, Color.WHITE, Color.WHITE, HudReeval.VISIBILITY_AND_STRING
     )
     objectiveEntityIdList.append(getLastCreatedText())
@@ -55,9 +59,9 @@ rule "SNOWBALL RUN: BUILD SITE AND SNOWBALLS":
     #!define snowballVisualBase snowballBaseList[snowballVisualSlot]
     for snowballVisualIndex in range(3):
         createEffect(
-            getPlayers(Team.1), Effect.SPHERE, Color.WHITE,
+            getPlayers(Team.1), Effect.SPHERE, Color.RED if canTakeSnowballFrom(snowballOwner) else Color.WHITE,
             snowballVisualBase + Vector.UP * snowballRadius,
-            snowballRadius, EffectReeval.VISIBILITY_POSITION_AND_RADIUS
+            snowballRadius, EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
         )
         objectiveEntityIdList.append(getLastCreatedEntity())
         createIcon(
@@ -86,7 +90,7 @@ macro interactWithSnowball():
         eventPlayer.invisibilityCount
         or (eventPlayer.enhancementId == Enhancement.WRESTLER and eventPlayer.enhancementCarryState)
     ):
-        # Synchronous first claim wins, including two players pressing on the same frame.
+        # Replace the owner synchronously. Each press checks the current carrier's own time.
         #!define pickupSnowballIndex tmp0
         for pickupSnowballIndex in range(3):
             if snowballAvailable(pickupSnowballIndex) and distance(eventPlayer, snowballBaseList[pickupSnowballIndex]) <= 2:
@@ -95,6 +99,8 @@ macro interactWithSnowball():
                     return
                 snowballCarrierList[pickupSnowballIndex] = eventPlayer
                 eventPlayer.carriedSnowballSlot = pickupSnowballIndex + 1
+                # Count stops too. Only the strict threshold matters, so cap just beyond it.
+                chaseAtRate(eventPlayer.snowballCarrySeconds, SNOWBALL_PROTECTED_SECONDS + 1, 1, ChaseRateReeval.NONE)
                 eventPlayer.movementSpeedScale *= SNOWBALL_SPEED_SCALE
                 applyScaledMoveSpeed()
                 playObjectiveInteractionSound(snowballBaseList[pickupSnowballIndex])
@@ -132,12 +138,12 @@ rule "SNOWBALL RUN: ROLL":
     @Condition eventPlayer.getHorizontalSpeed() > 0
 
     wait(0.5, Wait.ABORT_WHEN_FALSE)
-    # A release can be requested on the same tick as growth. Never index with a release code.
+    # A release or takeover can coincide with growth. Recheck ownership after the wait.
     if not ruleCondition:
         return
     #!define rollingSnowballIndex tmp0
-    rollingSnowballIndex = eventPlayer.carriedSnowballSlot - 1
-    if snowballCarrierList[rollingSnowballIndex] != eventPlayer:
+    rollingSnowballIndex = snowballCarrierList.index(eventPlayer)
+    if rollingSnowballIndex < 0:
         return
     snowballRadiusList[rollingSnowballIndex] += min(0.025, SNOWBALL_MAX_RADIUS - snowballRadiusList[rollingSnowballIndex])
     if ruleCondition:
@@ -205,23 +211,25 @@ rule "SNOWBALL RUN: DROP OR STACK":
     # Resolve control before delivery, including an Interact press on the same tick.
     # Look up the slot again on every pass; a release request replaces the player's slot number.
     releasedSnowballIndex = snowballCarrierList.index(eventPlayer)
-    checkSnowballCarry()
-    if snowballCarryAllowed:
-        if insideSnowmanRing():
-            stackSnowball()
-        elif eventPlayer.carriedSnowballSlot > 0:
-            # One live position for the sphere, icon and distance label.
-            releasedSnowballBase = rollingSnowballBase(eventPlayer, snowballRadiusList[releasedSnowballIndex])
-            wait()
-            if ruleCondition:
-                loop()
-            return
+    # After a takeover the old carrier only restores their controls and speed.
+    if releasedSnowballIndex >= 0:
+        checkSnowballCarry()
+        if snowballCarryAllowed:
+            if insideSnowmanRing():
+                stackSnowball()
+            elif eventPlayer.carriedSnowballSlot > 0:
+                # One live position for the sphere, icon and distance label.
+                releasedSnowballBase = rollingSnowballBase(eventPlayer, snowballRadiusList[releasedSnowballIndex])
+                wait()
+                if ruleCondition:
+                    loop()
+                return
 
-    # Finish placement or drop without yielding so only the last carrier awards items.
-    finishSnowballRelease()
-    # Only the last carrier can reach this point with a complete stack.
-    if len(stackedSnowballList) == 3:
-        dropSnowmanRewards()
+        # Finish placement or drop without yielding so only the last carrier awards items.
+        finishSnowballRelease()
+        if len(stackedSnowballList) == 3:
+            dropSnowmanRewards()
+    stopChasing(eventPlayer.snowballCarrySeconds)
     eventPlayer.carriedSnowballSlot = 0
     # Remove only the carry penalty, even if a speed boost expired while rolling.
     eventPlayer.movementSpeedScale /= SNOWBALL_SPEED_SCALE

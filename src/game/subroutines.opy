@@ -721,6 +721,7 @@ def objectivesManagement():
                 snowballRadiusList = [SNOWBALL_INITIAL_RADIUS, SNOWBALL_INITIAL_RADIUS, SNOWBALL_INITIAL_RADIUS]
                 snowballCarrierList = []
                 stackedSnowballList = []
+                getPlayers(Team.1).snowballCarrySeconds = 0
     #Updates global objective entities
     globalObjectiveEntityManagementMacro()
     isObjectiveComplete = false

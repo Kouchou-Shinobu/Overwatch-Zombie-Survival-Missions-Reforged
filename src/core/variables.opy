@@ -847,7 +847,7 @@ globalvar supplyDropPosition         # Current supply-drop position, animated wh
 
 playervar infectionLevel  # Player infection/vaccine level; negative values represent vaccination.
 
-playervar actorMotionSlot1  # Existing per-hero numeric/vector chase or Rescue extraction position; no change to chase lifetime.
+playervar actorMotionSlot1  # Team 2 hero chases, Rescue NPC flight or human Snowball Run timer.
 # Behemoth traveling gas projectile position.
 #!define botGasProjectilePosition actorMotionSlot1
 # Slimer chased tentacle endpoint.
@@ -864,6 +864,8 @@ playervar actorMotionSlot1  # Existing per-hero numeric/vector chase or Rescue e
 #!define botEnsnarerMeleeAngle actorMotionSlot1
 # Rescue NPC flight position chased upward after reaching extraction.
 #!define rescueExtractionPosition actorMotionSlot1
+# Human survivors only. Chase while carrying, pause between pickups, reset for each Snowball Run.
+#!define snowballCarrySeconds actorMotionSlot1
 
 playervar actorMotionSlot2  # Team 2 toxic-cloud duration or Team 1 extraction flight position.
 # Normal Behemoth toxic-cloud duration.
