@@ -37,14 +37,7 @@ rule "BOT BECOMES ZOMBIE EGG":
     applyObjectiveBossBaseStats()
     applyCurrentSizeScale()
     eventPlayer.setHealth(eventPlayer.getMaxHealth())
-    if isGameplayActive and incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG and missionBossActor == eventPlayer:
-        zombieEggHealthPercent = 100
-        progressBarHud(
-            getPlayers(Team.1) if not isObjectiveComplete and entityExists(missionBossActor) and missionBossActor == evalOnce(eventPlayer) else [],
-            zombieEggHealthPercent, "Zombie Egg Health",
-            HudPosition.TOP, 2, Color.LIME_GREEN, Color.LIME_GREEN, ProgressHudReeval.VISIBILITY_AND_VALUES
-        )
-        objectiveEntityIdList.append(getLastCreatedText())
+    createObjectiveBossHealthHud(ObjectiveType.ZOMBIE_EGG, "Zombie Egg Health", Color.LIME_GREEN)
     waitUntil(eventPlayer.botIsWallCollisionEnabled == true, 5)
     eventPlayer.botIsWallCollisionEnabled = false
     eventPlayer.disableEnvironmentCollision(true)
@@ -56,18 +49,6 @@ rule "BOT BECOMES ZOMBIE EGG":
             pressAbility1()
         waitQuarterSecond()
         waitUntil(isObjectiveComplete or not eventPlayer.isUsingAbility1(), Math.INFINITY)
-
-
-rule "UPDATE ZOMBIE EGG HEALTH HUD":
-    @Condition isGameplayActive == true
-    @Condition incompleteObjectiveType == ObjectiveType.ZOMBIE_EGG
-    @Condition entityExists(missionBossActor) == true
-
-    # Sample outside the HUD so its live value is a number, independent of the bot's player reference.
-    zombieEggHealthPercent = missionBossActor.getNormalizedHealth() * 100
-    waitQuarterSecondWhileActive()
-    if ruleCondition:
-        loop()
 
 
 rule "BOTS TELEPORT TO THE EGG":

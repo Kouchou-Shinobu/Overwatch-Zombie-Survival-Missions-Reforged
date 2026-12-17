@@ -10,6 +10,29 @@ macro canSpawnAsObjectiveBoss(player):
     player.hasSpawned() and not player.botIsTeleporting and not player.botTarget and not player.isActiveMiniboss
 
 
+macro createObjectiveBossHealthHud(objectiveType, label, color):
+    # Both callers have just filled the actor's health after botRespawnInitialization.
+    if isGameplayActive and incompleteObjectiveType == objectiveType and missionBossActor == eventPlayer:
+        objectiveBossHealthPercent = 100
+        progressBarHud(
+            getPlayers(Team.1) if not isObjectiveComplete and entityExists(missionBossActor) and missionBossActor == evalOnce(eventPlayer) else [],
+            objectiveBossHealthPercent, label, HudPosition.TOP, 2, color, color, ProgressHudReeval.VISIBILITY_AND_VALUES
+        )
+        objectiveEntityIdList.append(getLastCreatedText())
+
+
+rule "UPDATE OBJECTIVE BOSS HEALTH HUD":
+    @Condition isGameplayActive == true
+    @Condition isObjectiveComplete == false
+    @Condition entityExists(missionBossActor) == true
+
+    # Only Bosses and Zombie Egg own missionBossActor. Keep live health lookups outside the HUD.
+    objectiveBossHealthPercent = missionBossActor.getNormalizedHealth() * 100
+    waitQuarterSecondWhileActive()
+    if ruleCondition:
+        loop()
+
+
 rule "SPAWN BOSS":
     @Condition incompleteObjectiveType == ObjectiveType.BOSSES
     @Condition not bossesStateList.any(lambda x: entityExists(x))
@@ -71,14 +94,7 @@ rule "BOT BECOMES BOSS":
     eventPlayer.startModifyingVoicelinePitch(0.5 + (1 / (eventPlayer.sizeScale + 1)), false)
     eventPlayer.stopAllDamageOverTime()
     eventPlayer.setHealth(eventPlayer.getMaxHealth())
-    # Create the HUD only after this boss has its health. Read that player's live health directly.
-    if isGameplayActive and incompleteObjectiveType == ObjectiveType.BOSSES and missionBossActor == eventPlayer:
-        progressBarHud(
-            getPlayers(Team.1) if not isObjectiveComplete and missionBossActor == eventPlayer and entityExists(eventPlayer) else [],
-            eventPlayer.getNormalizedHealth() * 100, f"Boss Health {heroIcon(eventPlayer.getHero())}",
-            HudPosition.TOP, 2, Color.RED, Color.RED, ProgressHudReeval.VISIBILITY_AND_VALUES
-        )
-        objectiveEntityIdList.append(getLastCreatedText())
+    createObjectiveBossHealthHud(ObjectiveType.BOSSES, f"Boss Health {heroIcon(evalOnce(eventPlayer.getHero()))}", Color.RED)
     eventPlayer.stopThrottleInDirection()
     eventPlayer.setStatusEffect(null, Status.ROOTED, Math.INFINITY)
     disableBotWallCollision()

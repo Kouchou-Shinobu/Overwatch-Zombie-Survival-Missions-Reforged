@@ -177,7 +177,7 @@ globalvar objectiveProgressSlot          # Shared progress storage; generic rese
 #!define showdownCapturePercent objectiveProgressSlot
 #!define biomorphingCapturePercent objectiveProgressSlot
 #!define killZoneEliminationScore objectiveProgressSlot
-#!define zombieEggHealthPercent objectiveProgressSlot
+#!define objectiveBossHealthPercent objectiveProgressSlot
 #!define satelliteTerminalProgressList objectiveProgressSlot
 globalvar objectiveDescription           # Current task description displayed by the global match HUD.
 globalvar objectiveColor                 # Shared objective visual color, including Showdown progress-loss flashes.

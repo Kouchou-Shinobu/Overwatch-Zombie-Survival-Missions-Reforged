@@ -27,6 +27,7 @@
 
 ### Fixes
 
+- The objective boss’s health bar no longer stays frozen until you’re revived.
 - Switching away from Sombra with **Extra Hero** now ends Translocator invisibility immediately. Cloaking Device stays active.
 - In **Biomorphing**, marked zombies can drop biowaste again after the first delivery.
 - With **Extra Hero**, the first press at full charge activates Widowmaker’s Infra-Sight. You can now press Ultimate again to return while Infra-Sight is still active.
