@@ -777,6 +777,9 @@ playervar actorTeamSlot24  # Team 2: botSpawnWaypoint; Team 1: enhancementStateS
 # until the beam is destroyed. Set synchronously before each beam (re)creation,
 # cleared by BEAM FADE and spawn initialization.
 #!define enhancementScrapBeamTarget actorTeamSlot24
+# Born to Battle: one hero per resettable button in ABILITY_BUTTONS order.
+# Each tracker owns its index across waits. Hero swaps can skip loadout initialization.
+#!define enhancementBattleResetReady actorTeamSlot24
 
 playervar actorTeamSlot25  # Team 2: objective resistance; Team 1: enhancementStateSlot4. Receivers own the storage.
 # Difficulty snapshot for a mission boss or Egg, retained through death recovery and cleared on completion.
@@ -797,6 +800,8 @@ playervar actorTeamSlot25  # Team 2: objective resistance; Team 1: enhancementSt
 #!define enhancementScrapBeamDeadline actorTeamSlot25
 # Grapnel Launcher: target retained across movement waits and read by the live beam until cleanup.
 #!define enhancementGrapnelTarget actorTeamSlot25
+# Born to Battle: fixed button priority, retained across native cast waits and hero swaps.
+#!define enhancementBattleButtons actorTeamSlot25
 
 playervar actorTeamSlot26  # Teleport permission on Team 2 or first barrier corner on Team 1.
 # Zombie initialization has enabled teleport processing.

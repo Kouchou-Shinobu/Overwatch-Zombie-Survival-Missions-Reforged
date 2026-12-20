@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- **Born to Battle** now clears the cooldown and retries the cast for Reinhardt's Fire Strike, Baptiste's Immortality Field, and Zarya's Particle Barrier. Only Particle Barrier has its charge count set to one afterward.
+- **Born to Battle** no longer spends a reset on the same press that casts an instant ability. Release and press again while the ability is on cooldown and out of charges to spend a reset.
 - In **Snowball Run**, you can now collect a power-up or **Extra Hero** with the same **Interact** press that picks up or drops a snowball.
 
 ## 5.0 - 2026-12-17
