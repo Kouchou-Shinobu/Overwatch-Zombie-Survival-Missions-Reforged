@@ -111,9 +111,12 @@ macro useBattleReset():
             eventPlayer.forceButtonPress(Button.CROUCH)
         elif eventPlayer.getHero() == Hero.SIERRA and battleResetButton == Button.ABILITY_1:
             goto battleRetry
+        elif eventPlayer.getHero() == Hero.REAPER and battleResetButton == Button.ABILITY_2:
+            # Reopen targeting without writing a charge or confirming a destination.
+            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
+            eventPlayer.forceButtonPress(Button.ABILITY_2)
         else:
-            if eventPlayer.getHero() != Hero.REAPER:
-                eventPlayer.setAbilityCharge(battleResetButton, 1)
+            eventPlayer.setAbilityCharge(battleResetButton, 1)
             if not eventPlayer.getAbilityCharge(battleResetButton):
                 eventPlayer.setAbilityCooldown(battleResetButton, 0)
     goto battleSpend

@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- **Born to Battle** now reopens Shadow Step targeting when Reaper resets it, so you can choose a destination without pressing Ability 2 again. Wraith Form uses the standard reset behavior.
 - **Born to Battle** now keeps tracking after the last reset is spent, so the next reset works without switching heroes or reselecting the enhancement.
 - **Born to Battle** now rechecks released buttons and refreshes the new hero’s abilities after a swap, so a stuck input or hero change no longer requires earning another reset.
 - **Born to Battle** now retries D.Va’s Micro Missiles in mech form even when the cooldown reads zero. A failed retry costs no reset.
