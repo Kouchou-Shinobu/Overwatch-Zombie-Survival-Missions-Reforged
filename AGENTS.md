@@ -12,6 +12,10 @@ Measure element savings in the compiled output rather than by counting OverPy so
 
 Adapt borrowed code to the project's architecture and review it for these optimizations instead of copying it unchanged.
 
+## Born to Battle
+
+When changing Born to Battle, update [its design document](docs/BORN_TO_BATTLE_EHNANCEMENT.md) in the same change. Keep the mechanics, macro responsibilities, hero exceptions, shared variable lifetimes and regression checks aligned with the implementation.
+
 ## Changelog
 
 Record balance changes and gameplay fixes in [changelog.md](changelog.md) under `Unreleased` as part of the same change. Describe the effect players will see.

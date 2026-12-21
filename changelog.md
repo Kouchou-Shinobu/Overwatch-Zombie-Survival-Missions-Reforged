@@ -4,7 +4,14 @@
 
 ### Fixes
 
-- **Born to Battle** now clears the cooldown and retries the cast for Reinhardt's Fire Strike, Baptiste's Immortality Field, and Zarya's Particle Barrier. Only Particle Barrier has its charge count set to one afterward.
+- **Born to Battle** now tries to reset and recast Inferno Rush, Quick Dash, Infuse and Power Slide even when Workshop cannot read their charges. The retry costs a reset only if Workshop detects a cast.
+- **Born to Battle** now retries Genji's Swift Strike, Soldier: 76's Helix Rockets, Tracer's Recall and Ramattra's Void Barrier when their cooldowns read zero. A reset is spent only if Workshop detects the retry. Ramattra's Block is excluded.
+- **Born to Battle** can restore one charge of Blink, Concussion Mine or Repair Pack after the last charge is spent, even when the cooldown reads zero. A failed charge refill no longer costs a reset for these abilities.
+- **Born to Battle** restores a Blink charge without automatically using it. Press Blink again to move. Piledriver requires at least 3.5 m of height and can only spend one reset before landing.
+- **Born to Battle** no longer arms Hanzo's Lunge reset on the ground. Release Jump in midair and press it again to reset Lunge.
+- **Born to Battle** gives Anchor Drone time to cast normally. Projected Barrier no longer uses resets.
+- **Born to Battle** now ignores reset requests while dead, hacked or under hard crowd control. Canceling an active ability and pressing Jump or Crouch on the ground for aerial abilities are less likely to waste a reset.
+- **Born to Battle** now clears the cooldown and retries the cast for Reinhardt's Fire Strike, Baptiste's Immortality Field, and Zarya's Particle Barrier. Particle Barrier spends a reset only when the retry registers and grants no extra charge.
 - **Born to Battle** no longer spends a reset on the same press that casts an instant ability. Release and press again while the ability is on cooldown and out of charges to spend a reset.
 - In **Snowball Run**, you can now collect a power-up or **Extra Hero** with the same **Interact** press that picks up or drops a snowball.
 

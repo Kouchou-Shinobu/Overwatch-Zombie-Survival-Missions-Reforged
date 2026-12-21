@@ -453,13 +453,16 @@ playervar controlStateSlot  # Player crowd-control immunity flag or zombie boss 
 # Boss return target retained across the return animation.
 #!define botReturnTarget controlStateSlot
 
-playervar actorAbilitySlot2  # Zombie secondary state, Rescue NPC follow message or human P.U.P. retry counter.
+playervar actorAbilitySlot2  # Zombie secondary state, Rescue NPC follow message or human enhancement state.
 # Common reset/secondary zombie state.
 #!define botAuxiliaryState actorAbilitySlot2
 # Temporary follower-selection message above the Rescue NPC.
 #!define rescueFollowMessage actorAbilitySlot2
 # P.U.P. freeze retry counter on the human owner, retained across retry waits.
 #!define enhancementPupFreezeRetryIndex actorAbilitySlot2
+# Born to Battle only, mutually exclusive with P.U.P. on humans. The tracker caches
+# five charge-only flags and their hero across waits. No other writer on this loadout.
+#!define enhancementBattleChargeSlots actorAbilitySlot2
 # Anran's emergence points for the 0.25 s resurrection pulse; other zombies read this list.
 #!define botReigniteSpawnPoints actorAbilitySlot2
 # Sombra's current hack beam entity, assigned and destroyed by the melee-hit rule.
@@ -468,6 +471,11 @@ playervar actorAbilitySlot2  # Zombie secondary state, Rescue NPC follow message
 #!define botIsEnsnarerMeleeActive actorAbilitySlot2
 
 playervar initialMaxHealth  # Cached native/player maximum health before custom scaling; used by infection and Hitchhiker health pools.
+
+# Ramattra only. Is In Alternate Form and Is Using Ability 1 can miss Nemesis.
+# Use spawn health so Hitchhiker's live health pools do not shift the threshold.
+macro hasNemesisArmor():
+    eventPlayer.getMaxHealthOfType(Health.ARMOR) > eventPlayer.initialMaxHealth * 0.4
 
 playervar isAttached  # Actor is attached to a host; zombie attachment and Team 1 Hitchhiker share the same meaning.
 # Zombie is attached to another actor.
@@ -749,8 +757,11 @@ playervar actorTeamSlot23  # Team 2: botGasRadiusList; Team 1: enhancementStateS
 # size (default), true means native size/pitch. Exclusive primary enhancement;
 # no chase or asynchronous writer; retained across deaths and hero switches.
 #!define enhancementBulkNormalSize actorTeamSlot23
-# Born to Battle button whose charge/cooldown is reset.
-#!define enhancementBattleAbilityButton actorTeamSlot23
+# Born to Battle: selected ABILITY_BUTTONS index through dispatch and the Anchor Drone wait.
+#!define enhancementBattleButtonIndex actorTeamSlot23
+# After dispatch, native retries use literal buttons and retain the casting hero
+# through both waits. Only the spend rule writes this slot on this enhancement.
+#!define enhancementBattleRetryHero actorTeamSlot23
 # Battery remaining reuse cooldown.
 #!define enhancementBatteryReuseCooldown actorTeamSlot23
 # P.U.P. attack beam is active.
@@ -778,7 +789,8 @@ playervar actorTeamSlot24  # Team 2: botSpawnWaypoint; Team 1: enhancementStateS
 # cleared by BEAM FADE and spawn initialization.
 #!define enhancementScrapBeamTarget actorTeamSlot24
 # Born to Battle: one hero per resettable button in ABILITY_BUTTONS order.
-# Each tracker owns its index across waits. Hero swaps can skip loadout initialization.
+# Crouch uses -1 after a Piledriver reset until landing to prevent a second spend.
+# One tracker owns the array across waits. Hero swaps can skip loadout initialization.
 #!define enhancementBattleResetReady actorTeamSlot24
 
 playervar actorTeamSlot25  # Team 2: objective resistance; Team 1: enhancementStateSlot4. Receivers own the storage.
@@ -800,7 +812,7 @@ playervar actorTeamSlot25  # Team 2: objective resistance; Team 1: enhancementSt
 #!define enhancementScrapBeamDeadline actorTeamSlot25
 # Grapnel Launcher: target retained across movement waits and read by the live beam until cleanup.
 #!define enhancementGrapnelTarget actorTeamSlot25
-# Born to Battle: fixed button priority, retained across native cast waits and hero swaps.
+# Born to Battle: tracker selects the applicable prefix of ABILITY_BUTTONS on hero changes.
 #!define enhancementBattleButtons actorTeamSlot25
 
 playervar actorTeamSlot26  # Teleport permission on Team 2 or first barrier corner on Team 1.

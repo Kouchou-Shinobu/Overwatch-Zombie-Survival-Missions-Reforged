@@ -78,11 +78,7 @@ rule "[LONG_REACH] MELEE WEAPONS":
     @Condition (eventPlayer.getHero() != Hero.DMON or not eventPlayer.isInAlternateForm()) == true
     @Condition (eventPlayer.getHero() not in [Hero.DMON, Hero.RAMATTRA] or not eventPlayer.isMeleeing()) == true
     @Condition (eventPlayer.getHero() != Hero.TORBJORN or eventPlayer.getCurrentWeapon() == 2) == true
-    # Nemesis does not reliably report Is Using Ability 1 / Is In Alternate Form.
-    # Its extra armor exceeds 40% of the spawn health in all standard queues.
-    # Use the spawn snapshot so health scaling works and Hitchhiker's live health
-    # pools cannot turn an active Nemesis back into a staff attack here.
-    @Condition (eventPlayer.getHero() != Hero.RAMATTRA or eventPlayer.getMaxHealthOfType(Health.ARMOR) > eventPlayer.initialMaxHealth * 0.4) == true
+    @Condition (eventPlayer.getHero() != Hero.RAMATTRA or hasNemesisArmor()) == true
     @Condition eventPlayer.isFiringSecondaryFire() == false
     @Condition (eventPlayer.getHero() == Hero.RAMATTRA or not eventPlayer.isUsingAbility1()) == true
     @Condition (eventPlayer.getHero() == Hero.TORBJORN or not eventPlayer.isUsingAbility2()) == true
