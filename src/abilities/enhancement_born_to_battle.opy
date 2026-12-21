@@ -11,7 +11,10 @@ macro battleTrigger():
     eventPlayer.enhancementBattleButtons[eventPlayer.enhancementBattleButtonIndex]
 
 
-# Synchronous scratch. Never read the old snapshot or the trigger across a wait.
+# One synchronous sample. Dispatch reuses tmp2 after the blockers are consumed.
+#!define battleNext tmp3
+#!define battleBlocks tmp2
+#!define battleRoute tmp2
 #!define battlePrevious tmp1
 #!define battleResetButton tmp0
 
@@ -22,20 +25,19 @@ macro battleTrigger():
 #!define BATTLE_ARMED 2
 #!define BATTLE_IDLE 3
 
-# Holding a key consumes its edge even when the cast is rejected. Keep the
-# Piledriver lock through windup and flight, including releases before landing.
+# The generator assigns zero exclusively to charge-only slots. Every tracked
+# slot has a numeric route, including the two movement slots.
+macro battleChargeOnly(route):
+    not route
+
+
+# Holding a key consumes its edge even when the cast is rejected.
 macro battleButtonState(button, i):
-    BATTLE_LOCKED if eventPlayer.enhancementBattleResetReady[i] == BATTLE_LOCKED and not eventPlayer.isOnGround() else (
-        BATTLE_HELD if eventPlayer.isHoldingButton(button) else BATTLE_ARMED if (
-            (eventPlayer.getAbilityCooldown(button) > 0.5 or eventPlayer.enhancementBattleConfig[i])
-            and eventPlayer.getAbilityCharge(button) == 0
-            and not [
-                button == Button.SECONDARY_FIRE and eventPlayer.isFiringSecondaryFire(),
-                eventPlayer.isUsingAbility1(), eventPlayer.isUsingAbility2(), false,
-                eventPlayer.isOnGround() and eventPlayer.getHero() in [Hero.HANZO, Hero.LIFEWEAVER]
-            ][i]
-        ) else BATTLE_IDLE
-    )
+    BATTLE_HELD if eventPlayer.isHoldingButton(button) else BATTLE_ARMED if (
+        (eventPlayer.getAbilityCooldown(button) > 0.5 or battleChargeOnly(eventPlayer.enhancementBattleConfig[i]))
+        and eventPlayer.getAbilityCharge(button) == 0
+        and not battleBlocks[i]
+    ) else BATTLE_IDLE
 
 
 macro spendBornToBattleReset():
@@ -60,7 +62,8 @@ macro battleRetryConfirmed():
 
 
 macro battleCanCast():
-    eventPlayer.carriedSnowballSlot == 0 and not eventPlayer.isCrowdControlled and not eventPlayer.isDead() and not eventPlayer.hasStatus(Status.HACKED)
+    # The snowball slot is numeric. Both a carried slot and a pending negative drop block casts.
+    not (eventPlayer.carriedSnowballSlot or eventPlayer.isCrowdControlled or eventPlayer.isDead() or eventPlayer.hasStatus(Status.HACKED))
 
 
 macro useBattleReset():
@@ -68,57 +71,63 @@ macro useBattleReset():
     battleResetButton = battleTrigger()
     if eventPlayer.getHero() == Hero.DOCTRINE:
         if eventPlayer.isHoldingButton(Button.SECONDARY_FIRE):
-            # A cooling base ability can use the standard path only with Infuse active.
-            if eventPlayer.enhancementBattleButtonIndex and eventPlayer.getAbilityCooldown(battleResetButton) > 0:
-                if not eventPlayer.isFiringSecondaryFire():
-                    goto battleWait
-            else:
-                if eventPlayer.isFiringSecondaryFire():
-                    goto battleWait
+            # Both true means a cooling base skill with Infuse active. Both
+            # false means Primary or a ready skill needs an Infuse retry.
+            if (eventPlayer.enhancementBattleButtonIndex and eventPlayer.getAbilityCooldown(battleResetButton) > 0) != eventPlayer.isFiringSecondaryFire():
+                goto battleWait
+            if not eventPlayer.isFiringSecondaryFire():
                 goto battleRetry
         elif not eventPlayer.enhancementBattleButtonIndex:
             goto battleWait
 
-    if eventPlayer.enhancementBattleButtonIndex == eventPlayer.enhancementBattleConfig[6]:
+    # Read the cached route once. No scratch values survive battleRetry.
+    battleRoute = eventPlayer.enhancementBattleConfig[eventPlayer.enhancementBattleButtonIndex]
+    if battleRoute == BATTLE_RETRY:
         goto battleRetry
-    if battlePrevious[eventPlayer.enhancementBattleButtonIndex] != BATTLE_ARMED or eventPlayer.getAbilityCharge(battleResetButton):
+    if battlePrevious[eventPlayer.enhancementBattleButtonIndex] != BATTLE_ARMED:
         goto battleWait
-    if eventPlayer.enhancementBattleConfig[eventPlayer.enhancementBattleButtonIndex]:
-        eventPlayer.setAbilityCharge(battleResetButton, 1)
-        if not eventPlayer.getAbilityCharge(battleResetButton):
-            goto battleWait
-    else:
+    if eventPlayer.getAbilityCharge(battleResetButton):
+        goto battleWait
+    # Every nonzero route requires a cooldown after the retry bypass.
+    if battleRoute:
         if eventPlayer.getAbilityCooldown(battleResetButton) <= 0.5:
             goto battleWait
-        if eventPlayer.enhancementBattleButtonIndex >= 3 or battleResetButton == Button.PRIMARY_FIRE:
+        if battleRoute == BATTLE_ANCHOR:
+            goto battleRetry
+        if battleRoute == BATTLE_SHADOW_STEP:
+            # Reopen targeting once, without restoring a charge or confirming a destination.
+            goto battleReplay
+        if battleRoute == BATTLE_MOVEMENT:
             if eventPlayer.isAttached or eventPlayer.hasStatus(Status.ROOTED):
                 goto battleWait
             if eventPlayer.isOnGround() and eventPlayer.getHero() == Hero.HANZO:
                 goto battleWait
-        if battleResetButton == Button.PRIMARY_FIRE:
-            # A strike may lower the shield. Check it before clearing the cooldown.
-            if not eventPlayer.isFiringSecondaryFire() or (eventPlayer.getHero() == Hero.DMON and eventPlayer.isInAlternateForm()):
-                goto battleWait
-            eventPlayer.setAbilityCooldown(Button.PRIMARY_FIRE, 0)
-            if eventPlayer.getAbilityCooldown(Button.PRIMARY_FIRE) > 0.5:
-                goto battleWait
-            eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
-        elif eventPlayer.getHero() == Hero.WRECKING_BALL and battleResetButton == Button.CROUCH:
-            if eventPlayer.getAltitude() < 3.0:
-                goto battleWait
-            eventPlayer.enhancementBattleResetReady[3] = BATTLE_LOCKED
-            eventPlayer.setAbilityCooldown(Button.CROUCH, 0)
-            eventPlayer.forceButtonPress(Button.CROUCH)
-        elif eventPlayer.getHero() == Hero.SIERRA and battleResetButton == Button.ABILITY_1:
-            goto battleRetry
-        elif eventPlayer.getHero() == Hero.REAPER and battleResetButton == Button.ABILITY_2:
-            # Reopen targeting without writing a charge or confirming a destination.
-            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
-            eventPlayer.forceButtonPress(Button.ABILITY_2)
-        else:
-            eventPlayer.setAbilityCharge(battleResetButton, 1)
-            if not eventPlayer.getAbilityCharge(battleResetButton):
-                eventPlayer.setAbilityCooldown(battleResetButton, 0)
+            if battleResetButton == Button.PRIMARY_FIRE:
+                # A strike can lower the shield. Check it before clearing the cooldown.
+                if not eventPlayer.isFiringSecondaryFire() or (eventPlayer.getHero() == Hero.DMON and eventPlayer.isInAlternateForm()):
+                    goto battleWait
+                eventPlayer.setAbilityCooldown(Button.PRIMARY_FIRE, 0)
+                if eventPlayer.getAbilityCooldown(Button.PRIMARY_FIRE) > 0.5:
+                    goto battleWait
+                goto battlePress
+            if eventPlayer.getHero() == Hero.WRECKING_BALL and battleResetButton == Button.CROUCH:
+                if eventPlayer.getAltitude() < 3.0:
+                    goto battleWait
+                eventPlayer.enhancementBattleResetReady[3] = BATTLE_LOCKED
+                goto battleReplay
+
+    # Both paths try one charge. Only ordinary abilities can fall back to cooldown.
+    eventPlayer.setAbilityCharge(battleResetButton, 1)
+    if not eventPlayer.getAbilityCharge(battleResetButton):
+        if battleChargeOnly(battleRoute):
+            goto battleWait
+        eventPlayer.setAbilityCooldown(battleResetButton, 0)
+    goto battleSpend
+
+    battleReplay:
+    eventPlayer.setAbilityCooldown(battleResetButton, 0)
+    battlePress:
+    eventPlayer.forceButtonPress(battleResetButton)
     goto battleSpend
 
     battleRetry:
@@ -126,28 +135,32 @@ macro useBattleReset():
     wait(0.016)
     if not ruleCondition:
         return
+    if eventPlayer.getHero() != battleOwner():
+        goto battleResume
+    if not battleCanCast():
+        goto battleResume
     battleResetButton = battleTrigger()
+    if not eventPlayer.isHoldingButton(battleResetButton):
+        goto battleResume
     # Once the button is captured, index 3 selects primary cast activity for Infuse.
     if battleResetButton == Button.PRIMARY_FIRE:
         eventPlayer.enhancementBattleButtonIndex = 3
-    if eventPlayer.getHero() != battleOwner() or not battleCanCast():
-        goto battleWait
-    if not eventPlayer.isHoldingButton(battleResetButton) or battleCastActive():
-        goto battleWait
+    if battleCastActive():
+        goto battleResume
     # Ejecting changes form without changing the cached hero. Check at replay.
     if eventPlayer.getHero() == Hero.DVA and eventPlayer.isInAlternateForm():
-        goto battleWait
+        goto battleResume
     if eventPlayer.getHero() == Hero.SIERRA:
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) <= 0.5:
-            goto battleWait
+            goto battleResume
         eventPlayer.setAbilityCooldown(Button.ABILITY_1, 0)
         goto battleSpend
     if eventPlayer.getHero() == Hero.RAMATTRA:
         if eventPlayer.isUsingAbility1() or eventPlayer.isUsingUltimate() or hasNemesisArmor():
-            goto battleWait
+            goto battleResume
     if eventPlayer.getHero() == Hero.DOCTRINE:
         if not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE) or eventPlayer.isFiringSecondaryFire():
-            goto battleWait
+            goto battleResume
         eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
     else:
         eventPlayer.setAbilityCooldown(battleResetButton, 0)
@@ -156,10 +169,24 @@ macro useBattleReset():
         waitUntil(battleRetryConfirmed(), 0.064)
         if not ruleCondition:
             return
-        if eventPlayer.getHero() != battleOwner() or not battleRetryConfirmed():
-            goto battleWait
+        if eventPlayer.getHero() != battleOwner():
+            goto battleResume
+        if not battleRetryConfirmed():
+            goto battleResume
     battleSpend:
     spendBornToBattleReset()
+    goto battleResume
+
+
+# The sparse table uses catalog indices. A missing profile at index -1
+# selects the leading standard row. Append the movement routes and owner.
+macro battleHeroConfig():
+    numbersList.slice(
+        NL_BATTLE_PROFILE_OFFSET + 3 + 3 * numbersList.slice(
+            NL_BATTLE_HERO_OFFSET, NL_BATTLE_HERO_LEN
+        ).index(heroCatalogConst.index(eventPlayer.getHero())),
+        3
+    ).concat([BATTLE_MOVEMENT, BATTLE_MOVEMENT, eventPlayer.getHero()])
 
 
 rule "BORN TO BATTLE TRACK RELEASED ABILITIES":
@@ -170,53 +197,50 @@ rule "BORN TO BATTLE TRACK RELEASED ABILITIES":
     # The rule stays alive across zero-to-positive transitions. No button
     # scans or cooldown queries while waiting for the next final blow.
     if not eventPlayer.enhancementBattleResetCharges:
-        goto battleWait
+        waitUntil(eventPlayer.enhancementBattleResetCharges > 0, 1)
+        goto battleResume
 
     # Recheck the owner before sampling, including after a swap at zero reserve.
     if battleOwner() != eventPlayer.getHero():
+        eventPlayer.enhancementBattleConfig = battleHeroConfig()
         eventPlayer.enhancementBattleButtons = (
-            [Button.PRIMARY_FIRE, Button.ABILITY_1, Button.ABILITY_2] if eventPlayer.getHero() in [Hero.DMON, Hero.BRIGITTE, Hero.DOCTRINE]
+            [Button.PRIMARY_FIRE, Button.ABILITY_1, Button.ABILITY_2] if eventPlayer.enhancementBattleConfig[0] == BATTLE_MOVEMENT
             else [Button.SECONDARY_FIRE, Button.ABILITY_1] if eventPlayer.getHero() == Hero.ZARYA else ABILITY_BUTTONS
         )
-        # Five charge-only flags, owner, then the single native retry index (-1 if none).
-        eventPlayer.enhancementBattleConfig = [
-            eventPlayer.getHero() == Hero.TRACER, eventPlayer.getHero() in [Hero.TRACER, Hero.JUNKRAT], eventPlayer.getHero() == Hero.BRIGITTE,
-            false, false, eventPlayer.getHero(),
-            [
-                eventPlayer.getHero() in [Hero.SOLDIER, Hero.RAMATTRA],
-                eventPlayer.getHero() in [Hero.ZARYA, Hero.GENJI, Hero.ANRAN, Hero.FREJA, Hero.SOJOURN],
-                eventPlayer.getHero() in [Hero.REINHARDT, Hero.BAPTISTE, Hero.TRACER, Hero.DVA]
-            ].index(true)
-        ]
         eventPlayer.enhancementBattleResetReady = []
 
-    # Select from the actual buttons. Every key tests its own previous slot,
-    # independent of Secondary/Primary and the truth value of the array.
+    # Sample activity once per scan. A shield or Infuse never blocks Primary arming.
+    battleBlocks = [
+        eventPlayer.enhancementBattleButtons[0] == Button.SECONDARY_FIRE and eventPlayer.isFiringSecondaryFire(),
+        eventPlayer.isUsingAbility1(), eventPlayer.isUsingAbility2(), false,
+        eventPlayer.isOnGround() and eventPlayer.getHero() in [Hero.HANZO, Hero.LIFEWEAVER]
+    ]
+    battleNext = eventPlayer.enhancementBattleButtons.map(lambda button, i: battleButtonState(button, i))
+    # Only Piledriver writes a lock. Preserve it through releases until landing.
+    if eventPlayer.enhancementBattleResetReady[3] == BATTLE_LOCKED:
+        if not eventPlayer.isOnGround():
+            battleNext[3] = BATTLE_LOCKED
+    if battleNext == eventPlayer.enhancementBattleResetReady:
+        goto battleWait
+
+    # Commit all simultaneous presses, including rejected ones. A missing
+    # previous slot on first credit or hero change cannot pass the positive test.
     battlePrevious = eventPlayer.enhancementBattleResetReady
-    eventPlayer.enhancementBattleButtonIndex = eventPlayer.enhancementBattleButtons.map(
-        lambda button, i: battlePrevious[i] > 0 and eventPlayer.isHoldingButton(button)
+    eventPlayer.enhancementBattleResetReady = battleNext
+    eventPlayer.enhancementBattleButtonIndex = battleNext.map(
+        lambda state, i: state == BATTLE_HELD and battlePrevious[i] > 0
     ).index(true)
-    # Commit simultaneous edges before any branch can wait or reject a cast.
-    eventPlayer.enhancementBattleResetReady = eventPlayer.enhancementBattleButtons.map(lambda button, i: battleButtonState(button, i))
     if eventPlayer.enhancementBattleButtonIndex < 0:
         goto battleWait
     if not battleCanCast():
         goto battleWait
     useBattleReset()
 
-    # A change of reserve never ends the rule. Both waits return through
-    # the same phase/loadout gate even if a wakeup is missed.
+    # Unchanged or rejected samples yield one tick. After a cast wait, resume
+    # immediately to pick up releases, simultaneous changes or a hero swap.
     battleWait:
-    if eventPlayer.enhancementBattleResetCharges:
-        waitUntil(
-            not isGameplayActive or eventPlayer.enhancementId != Enhancement.BORN_TO_BATTLE
-            or battleOwner() != eventPlayer.getHero()
-            or eventPlayer.enhancementBattleButtons.any(lambda button, i: battleButtonState(button, i) != eventPlayer.enhancementBattleResetReady[i]),
-            1
-        )
-    else:
-        # Only a wakeup signal. The loop checks ownership before any slot is used.
-        waitUntil(eventPlayer.enhancementBattleResetCharges > 0, 1)
+    wait(0.016)
+    battleResume:
     if ruleCondition:
         loop()
 

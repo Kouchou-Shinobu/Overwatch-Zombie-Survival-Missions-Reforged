@@ -461,7 +461,8 @@ playervar actorAbilitySlot2  # Zombie secondary state, Rescue NPC follow message
 # P.U.P. freeze retry counter on the human owner, retained across retry waits.
 #!define enhancementPupFreezeRetryIndex actorAbilitySlot2
 # Born to Battle only, mutually exclusive with P.U.P. on humans. The tracker owns
-# five charge flags, the hero and the native retry index across input and cast waits.
+# five numeric button routes (zero only for charge restores) and the hero at index 5.
+# The cache and trigger list stay paired through input sampling and cast waits.
 # Selection clears the cache. Keep the owner across an empty reserve and recheck
 # the hero before sampling the first input after a refill.
 #!define enhancementBattleConfig actorAbilitySlot2
@@ -760,7 +761,8 @@ playervar actorTeamSlot23  # Team 2: botGasRadiusList; Team 1: enhancementStateS
 # no chase or asynchronous writer; retained across deaths and hero switches.
 #!define enhancementBulkNormalSize actorTeamSlot23
 # Born to Battle: edge index across the initial retry wait. After capturing the
-# trigger, Infuse on primary uses 3 for cast detection until the next snapshot.
+# trigger, Infuse on primary uses 3 for cast detection. Read only on dispatch
+# and retry, since unchanged snapshots skip index selection.
 #!define enhancementBattleButtonIndex actorTeamSlot23
 # Battery remaining reuse cooldown.
 #!define enhancementBatteryReuseCooldown actorTeamSlot23

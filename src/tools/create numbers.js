@@ -129,10 +129,31 @@ const ammoPackMagazines = {
   WIDOWMAKER: 35, WINSTON: 120, WRECKING_BALL: 80, WUYANG: 20, ZARYA: 100, ZENYATTA: 25,
 };
 const ammoPackCapacityMultiplier = 2;
-// Keep the full zombie roster as the prefix so Workshop can recover its original order with one slice.
+
+// Born to Battle routes in trigger order (fire, Ability 1, Ability 2).
+// Only CHARGE is zero. MOVEMENT in the fire slot selects Primary and the
+// three-button layout. Doctrine handles that input before movement checks.
+const battleRoutes = { CHARGE: 0, RETRY: 2, ANCHOR: 3, SHADOW_STEP: 4, STANDARD: 5, MOVEMENT: 6 };
+const { CHARGE, RETRY, ANCHOR, SHADOW_STEP, STANDARD, MOVEMENT } = battleRoutes;
+const battleProfiles = {
+  SOLDIER: [RETRY, STANDARD, STANDARD], RAMATTRA: [RETRY, STANDARD, STANDARD],
+  ZARYA: [STANDARD, RETRY, STANDARD], GENJI: [STANDARD, RETRY, STANDARD], ANRAN: [STANDARD, RETRY, STANDARD],
+  FREJA: [STANDARD, RETRY, STANDARD], SOJOURN: [STANDARD, RETRY, STANDARD],
+  REINHARDT: [STANDARD, STANDARD, RETRY], BAPTISTE: [STANDARD, STANDARD, RETRY], DVA: [STANDARD, STANDARD, RETRY],
+  TRACER: [CHARGE, CHARGE, RETRY], JUNKRAT: [STANDARD, CHARGE, STANDARD], BRIGITTE: [MOVEMENT, STANDARD, CHARGE],
+  DMON: [MOVEMENT, STANDARD, STANDARD], DOCTRINE: [MOVEMENT, STANDARD, STANDARD],
+  SIERRA: [STANDARD, ANCHOR, STANDARD], REAPER: [STANDARD, STANDARD, SHADOW_STEP],
+};
+for (const [name, value] of Object.entries(battleRoutes)) {
+  result += `  #!define BATTLE_${name} ${value}\n`;
+}
+
+// Keep the zombie and Ammo Pack indices stable. Additional Battle heroes
+// without a magazine get the same zero capacity as the unlisted fallback.
 const heroCatalog = [
   ...zombieSpawnHeroes,
   ...Object.keys(ammoPackMagazines).filter(hero => ammoPackMagazines[hero] > 0 && !zombieSpawnHeroes.includes(hero)),
+  ...Object.keys(battleProfiles).filter(hero => !ammoPackMagazines[hero] && !zombieSpawnHeroes.includes(hero)),
 ];
 numbers.push({
   offset: "NL_AMMO_PACK_OFFSET",
@@ -219,6 +240,17 @@ result += `  #!define NL_BOT_STAT_TABLE_LEN ${botStatTableLength}\n`;
 
 // Objective resistance by player count. The zero-count fallback uses Expert.
 numbers.push({ offset: "NL_OBJECTIVE_RESIST_OFFSET", list: [0.25, 0, 0.15, 0.25, 0.25, 0.35] });
+
+// Only store heroes with an exception. A failed search (-1) selects the leading standard row.
+const battleHeroIndices = Object.keys(battleProfiles).map(hero => {
+  const index = heroCatalog.indexOf(hero);
+  if (!(hero in ammoPackMagazines) || index < 0 || battleProfiles[hero].length !== 3) {
+    throw new Error(`Invalid Born to Battle profile for ${hero}`);
+  }
+  return index;
+});
+numbers.push({ offset: "NL_BATTLE_HERO_OFFSET", len: "NL_BATTLE_HERO_LEN", list: battleHeroIndices });
+numbers.push({ offset: "NL_BATTLE_PROFILE_OFFSET", list: [STANDARD, STANDARD, STANDARD, ...Object.values(battleProfiles).flat()] });
 
 const spawnModeOffsets = [0];
 const spawnModeWeightTotals = [0];

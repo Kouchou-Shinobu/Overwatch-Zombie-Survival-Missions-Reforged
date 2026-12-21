@@ -7,7 +7,8 @@ globalvar numbersList = compressed([ # Shared compressed numeric lookup data for
     createNumbers()
 ])
 
-# The zombie roster is the prefix. Ammo Pack capacities follow the full catalog after a leading zero.
+# The zombie roster is the prefix. Ammo Pack capacities follow the full catalog
+# after a leading zero. Born to Battle stores exceptions by catalog index.
 globalvar heroCatalogConst = HERO_CATALOG
 
 # The shared palette starts with the Augment colors in ID order.
