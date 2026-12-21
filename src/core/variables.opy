@@ -460,9 +460,11 @@ playervar actorAbilitySlot2  # Zombie secondary state, Rescue NPC follow message
 #!define rescueFollowMessage actorAbilitySlot2
 # P.U.P. freeze retry counter on the human owner, retained across retry waits.
 #!define enhancementPupFreezeRetryIndex actorAbilitySlot2
-# Born to Battle only, mutually exclusive with P.U.P. on humans. The tracker caches
-# five charge-only flags and their hero across waits. No other writer on this loadout.
-#!define enhancementBattleChargeSlots actorAbilitySlot2
+# Born to Battle only, mutually exclusive with P.U.P. on humans. The tracker owns
+# five charge flags, the hero and the native retry index across input and cast waits.
+# Selection clears the cache. Keep the owner across an empty reserve and recheck
+# the hero before sampling the first input after a refill.
+#!define enhancementBattleConfig actorAbilitySlot2
 # Anran's emergence points for the 0.25 s resurrection pulse; other zombies read this list.
 #!define botReigniteSpawnPoints actorAbilitySlot2
 # Sombra's current hack beam entity, assigned and destroyed by the melee-hit rule.
@@ -757,11 +759,9 @@ playervar actorTeamSlot23  # Team 2: botGasRadiusList; Team 1: enhancementStateS
 # size (default), true means native size/pitch. Exclusive primary enhancement;
 # no chase or asynchronous writer; retained across deaths and hero switches.
 #!define enhancementBulkNormalSize actorTeamSlot23
-# Born to Battle: selected ABILITY_BUTTONS index through dispatch and the Anchor Drone wait.
+# Born to Battle: edge index across the initial retry wait. After capturing the
+# trigger, Infuse on primary uses 3 for cast detection until the next snapshot.
 #!define enhancementBattleButtonIndex actorTeamSlot23
-# After dispatch, native retries use literal buttons and retain the casting hero
-# through both waits. Only the spend rule writes this slot on this enhancement.
-#!define enhancementBattleRetryHero actorTeamSlot23
 # Battery remaining reuse cooldown.
 #!define enhancementBatteryReuseCooldown actorTeamSlot23
 # P.U.P. attack beam is active.
@@ -788,9 +788,8 @@ playervar actorTeamSlot24  # Team 2: botSpawnWaypoint; Team 1: enhancementStateS
 # until the beam is destroyed. Set synchronously before each beam (re)creation,
 # cleared by BEAM FADE and spawn initialization.
 #!define enhancementScrapBeamTarget actorTeamSlot24
-# Born to Battle: one hero per resettable button in ABILITY_BUTTONS order.
-# Crouch uses -1 after a Piledriver reset until landing to prevent a second spend.
-# One tracker owns the array across waits. Hero swaps can skip loadout initialization.
+# Born to Battle: released slots are armed (2) or idle (3). Held (-2) and
+# Piledriver-locked (-1) slots cannot start a press. Clear on last spend and swaps.
 #!define enhancementBattleResetReady actorTeamSlot24
 
 playervar actorTeamSlot25  # Team 2: objective resistance; Team 1: enhancementStateSlot4. Receivers own the storage.
@@ -812,7 +811,8 @@ playervar actorTeamSlot25  # Team 2: objective resistance; Team 1: enhancementSt
 #!define enhancementScrapBeamDeadline actorTeamSlot25
 # Grapnel Launcher: target retained across movement waits and read by the live beam until cleanup.
 #!define enhancementGrapnelTarget actorTeamSlot25
-# Born to Battle: tracker selects the applicable prefix of ABILITY_BUTTONS on hero changes.
+# Born to Battle: per-hero triggers, stable through retries. Combo heroes use
+# Primary instead of Secondary in slot 0. Secondary is their modifier.
 #!define enhancementBattleButtons actorTeamSlot25
 
 playervar actorTeamSlot26  # Teleport permission on Team 2 or first barrier corner on Team 1.

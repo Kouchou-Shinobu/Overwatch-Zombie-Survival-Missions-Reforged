@@ -4,10 +4,15 @@
 
 ### Fixes
 
-- **Born to Battle** now tries to reset and recast Inferno Rush, Quick Dash, Infuse and Power Slide even when Workshop cannot read their charges. The retry costs a reset only if Workshop detects a cast.
+- **Born to Battle** now keeps tracking after the last reset is spent, so the next reset works without switching heroes or reselecting the enhancement.
+- **Born to Battle** now rechecks released buttons and refreshes the new hero’s abilities after a swap, so a stuck input or hero change no longer requires earning another reset.
+- **Born to Battle** now retries D.Va’s Micro Missiles in mech form even when the cooldown reads zero. A failed retry costs no reset.
+- **Born to Battle** now checks each new press independently, including Echo’s Flight and Focusing Beam, Kiriko’s Swift Step and Protection Suzu, and Doctrine’s Shrouded Momentum. Echo can reset Flight while gliding. Pressing multiple buttons together can spend at most one reset.
+- **Born to Battle** now tries to reset Brigitte’s Shield Bash and D.Mon’s Surging Strike when you press Primary Fire with the shield up. Doctrine can request an Infuse retry by holding Secondary Fire and pressing Primary Fire, Ability 1 or Ability 2. Holding Secondary Fire alone costs nothing.
+- **Born to Battle** now tries to reset and recast Inferno Rush, Quick Dash and Power Slide even when Workshop cannot read their charges. The retry costs a reset only if Workshop detects a cast.
 - **Born to Battle** now retries Genji's Swift Strike, Soldier: 76's Helix Rockets, Tracer's Recall and Ramattra's Void Barrier when their cooldowns read zero. A reset is spent only if Workshop detects the retry. Ramattra's Block is excluded.
 - **Born to Battle** can restore one charge of Blink, Concussion Mine or Repair Pack after the last charge is spent, even when the cooldown reads zero. A failed charge refill no longer costs a reset for these abilities.
-- **Born to Battle** restores a Blink charge without automatically using it. Press Blink again to move. Piledriver requires at least 3.5 m of height and can only spend one reset before landing.
+- **Born to Battle** restores a Blink charge without automatically using it. Press Blink again to move. Piledriver requires at least 3 m of height and can only spend one reset before landing.
 - **Born to Battle** no longer arms Hanzo's Lunge reset on the ground. Release Jump in midair and press it again to reset Lunge.
 - **Born to Battle** gives Anchor Drone time to cast normally. Projected Barrier no longer uses resets.
 - **Born to Battle** now ignores reset requests while dead, hacked or under hard crowd control. Canceling an active ability and pressing Jump or Crouch on the ground for aerial abilities are less likely to waste a reset.

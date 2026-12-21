@@ -2,15 +2,15 @@
 
 Final blows earn ability resets. Pressing an ability button again while the ability is on cooldown can spend one reset to use it immediately. The enhancement tracks two things separately. **Reserve** measures how many resets the player has earned. **Eligibility** determines whether a particular hero and button can use one now.
 
-Update the relevant sections and regression checks whenever Born to Battle changes. The [implementation](../src/abilities/enhancement_born_to_battle.opy) contains eight macros, two rules and two `#!define` directives.
+Update the relevant sections and regression checks whenever Born to Battle changes. The [implementation](../src/abilities/enhancement_born_to_battle.opy) uses one ongoing rule for both tracking and dispatch.
 
 ## How a reset works
 
-1. On selection, `initializeBornToBattleMacro()` clears the reserve and eligibility records and creates the HUD.
+1. On selection, `initializeBornToBattleMacro()` clears the reserve and creates the HUD.
 2. Each final blow calls `creditBornToBattleFinalBlowMacro()` to increase the reserve.
 3. While the reserve is nonzero, `BORN TO BATTLE TRACK RELEASED ABILITIES` tracks eligibility for each button.
-4. On input, `BORN TO BATTLE PLAYER USES ABILITY CHARGE` selects the highest-priority held button. Specific hero and button combinations take the native retry path. All others take the standard path.
-5. Both paths converge at `battleSpend`, which calls `spendBornToBattleReset()`. Early returns leave the reserve untouched.
+4. The tracker compares the new snapshot with the previous one and calls `useBattleReset()` for the first newly pressed key. It records every simultaneous press before dispatch.
+5. Successful branches reach `battleSpend` and call `spendBornToBattleReset()`. Rejected presses jump to `battleWait`. Losing the rule conditions ends tracking.
 
 ## Reserve and HUD
 
@@ -25,7 +25,7 @@ The integer part of `enhancementBattleResetCharges` counts available resets. The
 
 ### `initializeBornToBattleMacro()`
 
-[Enhancement initialization](../src/abilities/enhancements.opy) calls this macro to zero the reserve and clear `enhancementBattleResetReady` so previous eligibility cannot carry over. The HUD displays `Ability resets: {reserve}/{maximum}` including fractional progress. The reserve rounded down indexes the color array. `HudReeval.STRING_AND_COLOR` updates both automatically.
+[Enhancement initialization](../src/abilities/enhancements.opy) calls this macro to zero the reserve and clear `enhancementBattleConfig`. The tracker seeds a fresh snapshot when the reserve becomes usable. The HUD displays `Ability resets: {reserve}/{maximum}` including fractional progress. The reserve rounded down indexes the color array. `HudReeval.STRING_AND_COLOR` updates both automatically.
 
 ### `creditBornToBattleFinalBlowMacro()`
 
@@ -33,104 +33,127 @@ The [final blow rule](../src/abilities/player_events.opy) awards credit to Team 
 
 ### `spendBornToBattleReset()`
 
-The formula `floor(reserve / 2)` leaves one reset only when spending from a full reserve. Spending at 1.5 clears the half reset. Simply subtracting one would leave an unusable 0.5 and keep rules gated on a nonzero reserve active.
+The formula `floor(reserve / 2)` leaves one reset only when spending from a full reserve. Spending at 1.5 clears the half reset. Simply subtracting one would leave an unusable 0.5 and keep the tracker scanning buttons.
+
+Spending the last reset immediately clears the button snapshot and keeps the cached hero, triggers and retry settings. The next credit seeds held keys without dispatch, even when it arrives on the same tick. Spending from two preserves the current hero’s held keys and Piledriver lock.
 
 Revisit the formula if the cap changes. With a cap and divisor of 3, spending from full would leave only one reset. Also check the HUD color array and [selection menu description](../src/start_menu/start_menu_enhancements_hud.opy).
 
-## Eligibility tracking rule
+## Independent button presses
 
-For Team 1 players with a nonzero reserve who pass the phase and enhancement checks in `uiPhaseAndId`, the rule builds the button and charge arrays. The file-level `#!define ABILITY_BUTTONS` sets both slot order and input priority. Zarya uses only slots 0 and 1 to exclude Projected Barrier. She has no crouch or jump cooldowns.
+The tracker runs on Team 1 while the phase and enhancement pass `uiPhaseAndId`. It samples buttons only with a positive reserve. It builds the button list and hero configuration on first credit and refreshes them for a different hero. Zarya uses slots 0 and 1 only, excluding Projected Barrier. Brigitte, D.Mon and Doctrine use Primary in slot 0 and stop at slot 2. Secondary acts as a modifier for these three heroes.
 
-| Slot | Button | When `battleResetBlocked(i)` is true | Abilities for which `battleNeedsCharge(i)` is true |
+| Priority | Default trigger | What prevents arming on release | Charge-only abilities |
 | --- | --- | --- | --- |
-| 0 | Secondary fire | Firing secondary fire | Tracer’s Blink |
-| 1 | Ability 1 | Using Ability 1 | Tracer’s Blink, Junkrat’s Concussion Mine |
+| 0 | Secondary | Firing Secondary, except when the trigger is Primary | Tracer’s Blink |
+| 1 | Ability 1 | Using Ability 1 | Tracer’s Blink and Junkrat’s Concussion Mine |
 | 2 | Ability 2 | Using Ability 2 | Brigitte’s Repair Pack |
-| 3 | Crouch | Never | None |
-| 4 | Jump | Hanzo or Lifeweaver is on the ground | None |
+| 3 | Crouch | Piledriver lock | None |
+| 4 | Jump | Hanzo or Lifeweaver on the ground | None |
 
-### `battleResetBlocked(i)`
+### `battleButtonState(button, i)`
 
-Some abilities start cooling down during their cast. This predicate prevents them from becoming eligible while still active. Hanzo and Lifeweaver must release Jump in midair so an ordinary ground jump cannot arm an aerial reset.
+Each slot in `enhancementBattleResetReady` encodes both input history and eligibility. The first matching state wins.
 
-### `battleNeedsCharge(i)`
+| Value | Meaning |
+| --- | --- |
+| `-1` | A Piledriver reset has locked Crouch and the player is still airborne. |
+| `-2` | The button is held. Another press requires a release first. |
+| `2` (armed) | The released button has zero charges, passes the table’s restrictions and has over 0.5 seconds of cooldown or is charge-only. |
+| `3` (idle) | The released button is ineligible for a standard reset. |
 
-Reads `enhancementBattleChargeSlots[i]`. With zero charges, the listed abilities bypass the requirement for more than 0.5 seconds of cooldown. The standard path restores one charge and checks the result. Blink occupies two slots because it has two inputs.
+Select the trigger from the physical button list **before** refreshing the snapshot. For each button, require a positive previous slot and a current press. This admits both released states for input detection. Only `2` qualifies for the standard reset path. A cooldown that starts on the same press cannot grant its own reset.
 
-The rule caches hero comparisons outside the per-button wait predicate. Slot 5 records the hero who owns the cache. This lets Extra Hero swaps trigger a refresh even without loadout initialization. Slot 5 has no corresponding button.
+Never use the entire previous array as a condition. Ability 1 and Ability 2 must work even when slot 0 is idle. Missing entries on first credit or after an Extra Hero swap cannot pass the positive-slot check. The cached owner guards the entire snapshot, so no per-slot hero values are needed. Commit all new states before dispatch, including rejected or lower-priority presses.
 
-### `battleReadyHero(button, i)`
+For example, Echo can hold Jump throughout Flight, release Ability 1 after the cast and press it again. Jump stays at `-2` and only Ability 1 has a new press. On simultaneous presses, array order decides priority. Rejection of the first press consumes the other edges in that snapshot too.
 
-Computes the next value of `enhancementBattleResetReady[i]`. The first matching row wins.
+### Tracker recovery
 
-| Condition | Return value | Purpose |
+Keep the reserve out of the ongoing rule conditions. Otherwise the last spend can end the rule, leaving its next activation dependent on Workshop observing a transition through zero. A timeout inside a stopped rule cannot restart it. Check the cached owner before sampling input. On mismatch, rebuild the configuration and clear the snapshot. This covers swaps during an empty reserve or a retry. The retry itself checks the old owner before writing or charging.
+
+All ordinary outcomes reach `battleWait`. Both branches use a one-second timeout and the same `Loop If Condition Is True` to check phase and enhancement ownership before resuming.
+
+- At zero, wait for an explicit `reserve > 0`. The wait only signals a wakeup. The rule does no button scans, cooldown reads or snapshot writes while waiting. A change of enhancement can leave the wait pending for up to one second, but the loop gate prevents writes to another enhancement’s slots.
+- With credit, wait for a change in the slots, hero, phase or enhancement. The timeout refreshes the snapshot if a change goes unnoticed. This costs one extra snapshot per idle second with credit. The predicate still runs during the wait.
+
+The tracker serializes dispatch through the short cast waits below. A tap entirely inside a cast wait can go unseen. No delayed key presses are queued.
+
+## Dispatch and combinations
+
+`battleCanCast()` rejects snowball carriers, dead, hacked or crowd-controlled players. `useBattleReset()` applies the following routes. Only one route can spend per snapshot.
+
+### Shield strikes
+
+For Brigitte and mech D.Mon, raise the shield and press Primary. Only Primary must be released to rearm. The standard eligibility and movement checks apply. The shield must be active before the write, since D.Mon can lower it during the strike. Clear the Primary cooldown, reject a readback still above 0.5 seconds, then replay Primary and spend once. A miss is allowed. The damage event in [hero tuning](../src/abilities/hero_tuning.opy) does not establish the cooldown slot. Verify Primary reads and writes separately in game, especially for D.Mon. This route assumes the default Primary binding for Surging Strike.
+
+### Doctrine’s Infuse
+
+A new Primary, Ability 1 or Ability 2 press samples the Secondary modifier. Without it, Primary is ignored and both abilities retain their normal resets. Holding Secondary by itself cannot spend.
+
+| With Secondary held | Action |
+| --- | --- |
+| Ability 1 or 2 has positive cooldown | Only consider a standard base reset when Secondary activity is visible. The normal eligibility and 0.5-second threshold still apply. |
+| Primary or a ready base ability, Secondary already active | Let the native cast proceed without spending. |
+| Primary or a ready base ability, Secondary inactive | Try the shared retry below. Clear only Secondary and replay the original trigger while Secondary is still held. |
+
+Infuse cooldown and charge reads are unreliable. During the 64 ms confirmation window, `battleRetryConfirmed()` accepts either signal arriving first but requires both the selected cast and Secondary activity to overlap. A normal cast detected before the retry prevents a second cast. If the signals do not overlap, a successful cooldown write may go uncharged. Verify what Secondary activity represents with zero, one and two charges. A single request never clears both cooldowns.
+
+### Shared retry
+
+The tracker caches one native retry index per hero. These pairs bypass standard arming because their cooldown or charge reads can be unreliable.
+
+| Trigger | Heroes | Confirmation |
 | --- | --- | --- |
-| Previous value is `-1` and the player is still airborne | `-1` | Lock Wrecking Ball’s Piledriver from windup until landing |
-| Eligibility requirements fail | `null` | Clear eligibility |
-| Eligible and button held | Previous value | Preserve existing ownership without granting it on the same press |
-| Eligible and button released | Current hero | Record the hero who earned eligibility |
+| Secondary | Soldier: 76, Ramattra | Firing Secondary |
+| Ability 1 | Zarya, Genji, Anran, Freja, Sojourn | Using Ability 1 |
+| Ability 2 | Tracer, D.Va in mech | Using Ability 2 |
+| Ability 2 | Reinhardt, Baptiste | No confirmation after replay |
 
-Eligibility requires zero charges, a false result from `battleResetBlocked(i)`, and either more than 0.5 seconds of cooldown or a true result from `battleNeedsCharge(i)`.
+`battleRetry` waits 16 ms, then rechecks rule conditions, hero, cast restrictions, the **selected** key and `battleCastActive()`. Holding a different key cannot keep a released request alive. A native cast costs nothing. Ramattra can retry only Void Barrier. Ability 1, ultimate activity or Nemesis armor excludes Block.
 
-For example, a ready ability starts with a `null` record. Even if the first press starts its cooldown instantly, holding the button preserves `null`. Once the cast ends and the button is released, the slot records the hero. The next press preserves that owner for the execution rule to check. Swapping heroes while holding the button cannot transfer the old hero’s eligibility.
+Clear the cooldown and replay the trigger without writing a charge. Except for Reinhardt and Baptiste, wait up to 64 ms for the selected cast, then verify ownership and activity. Release during this confirmation is allowed. Infuse additionally checks Secondary as described above. Sierra shares the initial wait only.
 
-The rule refreshes all slots together with `map`. It then uses `waitUntil` to detect an empty reserve, a different enhancement or hero, or a change in any computed slot. The wait predicate still runs during the wait. If the rule conditions hold, the rule loops and rebuilds the arrays. Otherwise it clears eligibility only if the player still owns Born to Battle, protecting shared storage used by another enhancement.
-
-## Input execution rule
-
-The rule requires a Team 1 player with Born to Battle, a nonzero reserve, no carried snowball and at least one tracked button held. It exits early if the player is crowd-controlled, dead or hacked. It selects the first held button in array order and returns if no valid index remains. If that button fails a check, the rule does not try lower-priority buttons on the same invocation.
-
-### Native retry path
-
-The combinations below branch before the standard eligibility check. Some abilities report unreliable cooldowns or charges. The rule gives the game time to cast normally before clearing the cooldown and forcing another press. It skips the extra charge write to avoid restoring multiple charges at once.
-
-| Button | Hero constants | Check after retry |
-| --- | --- | --- |
-| Secondary fire | `SOLDIER`, `RAMATTRA`, `DOCTRINE` | Firing secondary fire |
-| Ability 1 | `ZARYA`, `GENJI`, `ANRAN`, `FREJA`, `SOJOURN` | Using Ability 1 |
-| Ability 2 | `TRACER` | Using Ability 2 |
-| Ability 2 | `REINHARDT`, `BAPTISTE` | Skip cast confirmation and check ownership directly |
-
-Ramattra may retry only Void Barrier. The rule exits if Ability 1 or the ultimate is active, or if Nemesis armor is present, because Block shares the same input.
-
-#### `checkBattleNativeCast(active)`
-
-Stores the current hero and waits up to 16 ms for the cast state represented by `active`. It then rechecks the rule conditions. If they fail, the native cast has started, or the hero has changed, the rule exits without spending. Otherwise the caller clears the cooldown and forces the button press.
-
-#### `confirmBattleRetry(active)`
-
-Waits up to 64 ms after the forced press. If the cast is still inactive, the rule exits without spending. The cooldown can read zero both before and after a failed write, so the macro checks actual cast activity. A `return` in either macro exits the entire calling rule.
-
-All native retry branches verify the enhancement and hero again before spending. Players may release the button during confirmation because a cast can register after release. Reinhardt and Baptiste can spend a reset without confirmation that the retry succeeded.
+Micro Missiles can report zero cooldown during recovery. D.Va keeps the same hero ID when ejected, so check pilot form after the initial wait, before writing Ability 2. Keep the retry index cached across ejection and remeching. [Workshop compatibility reports](https://workshop.codes/wiki/articles/ow2-workshop-changesbugs#setting-ability-cooldown) also flag failed cooldown writes. If Ability 2 stays inactive, the retry costs nothing.
 
 ### Standard path
 
-The recorded owner must match the current hero. Crouch and Jump also reject attached or rooted players. Grounded Hanzo gets an additional early return here. Lifeweaver’s ground restriction applies during eligibility tracking.
+Require the selected slot to have been armed and recheck that charges are empty. Charge-only slots get one charge, with a positive readback required to spend. All other slots must still have over 0.5 seconds of cooldown. Crouch, Jump and shield strikes reject attached or rooted players. Hanzo gets an additional ground check at execution.
 
-The rule checks the selected button again and exits if any charges remain. It then handles the following cases in order.
-
-1. **Charge-only abilities** receive one charge. If the readback is still zero, the rule exits. All remaining cases require more than 0.5 seconds of cooldown.
-2. **`SIERRA` Ability 1** waits 16 ms, then rechecks the rule conditions, hero, cast state and cooldown before clearing the cooldown.
-3. **Wrecking Ball’s Crouch** requires at least 3.5 meters of altitude. The rule writes `-1` to the slot before clearing the cooldown and forcing Crouch.
-4. **Other abilities** first receive an attempted one-charge refill, except for Reaper, who skips that write. If the charge count is still zero, the rule clears the cooldown.
-
-The standard path jumps directly to `battleSpend`, bypassing the hero check specific to native retries. Cast confirmation varies by path. When investigating an unexpected deduction, identify the branch that ran first.
+- Sierra’s Ability 1 must pass the initial retry wait and cooldown recheck. Clear its cooldown without forcing a press.
+- Wrecking Ball needs at least 3 m altitude. Lock slot 3 before clearing its cooldown and forcing Crouch.
+- Shield strikes use the Primary route above. Other abilities try one charge, except Reaper. If charges still read zero, clear the cooldown.
 
 ## Variable lifetimes and maintenance
 
-See the shared storage contracts in [variables.opy](../src/core/variables.opy).
+See the [shared storage contracts](../src/core/variables.opy). One rule owns these player slots throughout tracking and retry waits. It leaves them untouched after losing the enhancement and reseeds them on reentry.
 
-- `enhancementBattleButtonIndex` and `enhancementBattleRetryHero` both alias the player variable `actorTeamSlot23`. Once a native retry branch has been selected, the index is no longer needed. The branch can safely overwrite it with the hero and retain that value across waits. The standard path must not read the slot as a retry hero.
-- The local `#!define battleResetButton tmp0` names a shared temporary slot to avoid repeated array indexing during synchronous work. Its contents may change across a wait, so the `SIERRA` branch uses the literal `Button.ABILITY_1` afterward.
-- When reordering buttons, review the blocking and charge arrays, the cached hero marker, Zarya’s shortened list, branch indices, the special hero lookup and the Piledriver lock index together.
+- `enhancementBattleButtons` (actorTeamSlot25) holds triggers. `enhancementBattleConfig` (actorAbilitySlot2) stores charge-only flags 0–4, the owner at 5 and the native retry index at 6, or `-1` for none. `battleOwner()` reads the owner across waits. Keep the native hero lists disjoint.
+- `enhancementBattleResetReady` (actorTeamSlot24) holds the current snapshot. The previous snapshot in `battlePrevious` (tmp1) is used only before any wait.
+- `enhancementBattleButtonIndex` (actorTeamSlot23) preserves the selected slot through the initial wait. `battleTrigger()` reloads `battleResetButton` (tmp0) after that wait. For Infuse on Primary, the index then becomes 3 for `battleCastActive()` only. Never use it to index the trigger list after that conversion.
+- Review trigger order, blocking, charge flags, cast signals, shortened lists and the Piledriver lock together when changing slots.
+
+## Local practice HUD
+
+In the local `analysis/debug_born_to_battle.opy` harness, `showDebugAbilityStats()` creates the right-side HUD once. Compare live cooldowns, charges, firing, ability use and altitude with the tracker's last committed snapshot. `practiceBattleState(i)` maps −2 to HELD, −1 to LOCK, 2 to ARMED and 3 to IDLE. Missing slots show a dash. Keep this lookup aligned with the state constants. The HUD reads no shared scratch and hides the snapshot at zero reserve or during an owner mismatch.
+
+The Input row reads A1 and A2 directly from `isHoldingButton`. Compare it with HELD to distinguish live input from a stale snapshot. “Tracker waiting for hero” means the reserve is positive and the cache is empty or belongs to another hero. This can happen briefly before the first sample without a hero change. “Tracker inactive” means the reserve is empty and the rule is waiting for credit. Check that Zarya shows a dash for A2 and that switching to Brigitte changes the first tracked button to Primary. Cast gate shows only `battleCanCast()`. An open gate and ARMED state still leave hero-specific checks to pass.
 
 ## Regression checks after changes
 
 These are verification steps, not recorded test results. For code changes, compile only `main.opy` with standard settings and inspect the generated Workshop conditions and array predicates. Verify cast timing in game.
 
 - Earn three final blows from zero and check HUD values and colors. Spending from 1, 1.5 and 2 should leave 0, 0 and 1 respectively.
+- Stay on one hero through repeated spends from 1 and 1.5. Restore credit immediately, one tick later and after several seconds without restarting the rule in the test harness. Verify the owner stays valid and the next fresh press resets. Repeat after swapping heroes at zero and after a missed credit wakeup.
 - Hold a standard ability through its first cast and verify no deduction. Release and press again to reset. Test exactly 0.5 seconds remaining and a nonzero charge count.
 - Verify both Blink inputs, Concussion Mine and Repair Pack restore only one charge. Confirm Zarya’s Projected Barrier cannot trigger a reset.
 - Check midair Jump release for Hanzo and Lifeweaver, Wrecking Ball’s altitude threshold and landing unlock, and Ramattra’s Block exclusion.
 - Verify a successful native cast costs nothing. Where confirmation applies, a failed retry should cost nothing and a cast registered after release should spend exactly once. Check the two heroes that skip confirmation separately.
+- As D.Va, test a ready salvo, pressing again during a salvo, and a new press during cooldown while holding Defense Matrix. Compare actual missile launches, Using Ability 2 and the reserve. Check a failed write, pilot input, ejection during the first wait, and a fresh press after remeching. Verify Boosters still use standard eligibility.
 - Swap heroes while holding a button and during a retry wait. Verify that eligibility and retries cannot transfer to the new hero. Switch enhancements and check that the previous rule leaves reused storage intact.
+- With credit remaining, press Ability 1 while ready, release it during the cast and leave all keys up. Verify HELD clears without another input. Repeat after a blocked press and a failed retry. Keep a real press held over several one-second timeouts and verify no extra spending.
+- Cycle through Echo, Brigitte and Zarya with credit remaining, including a swap with Ability 1 held. Verify the owner and slot layout refresh without a kill. Spend the last reset and regain one immediately while holding a different key. Check that it requires a new press.
+- As Echo, hold Jump through a Flight cast and cooldown. Release and press Ability 1 twice without releasing Jump. Test the reverse priority with a held Secondary and a new Ability 1 press. Check simultaneous inputs, held keys on first credit and failed requests that stay held after a hack ends.
+- Start with slot 0 ready and untouched. Test Echo Flight and Focusing Beam, Kiriko Swift Step and Protection Suzu, and Doctrine’s unmodified Ability 1. Let the first cast end, release the trigger and press it again with over 0.5 seconds remaining. Check the reserve and cooldown separately. Repeat with slot 0 held. Inspect the compiled index calculation for a per-slot comparison and `Is Button Held`, without an array-valued condition.
+- Test Shield Bash and Surging Strike with shield down, raised, broken and during recovery. Include a miss, D.Mon pilot form, held Primary, and a second press without releasing Secondary. Record Primary cooldown before and after the write. Check that Repair Pack still restores one charge.
+- For all three Infuse triggers, test Secondary alone, a native cast, no charges, a missing target, a cooling base ability, both unavailable and release during each wait. Check actual enhanced effects, remaining charges, cast count and reserve. Check that an unmodified Primary never spends.
