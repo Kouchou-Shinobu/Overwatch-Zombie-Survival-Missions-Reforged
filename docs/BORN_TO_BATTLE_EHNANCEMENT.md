@@ -39,6 +39,37 @@ Spending the last reset immediately clears the button snapshot and keeps the cac
 
 Revisit the formula if the cap changes. With a cap and divisor of 3, spending from full would leave only one reset. Also check the HUD color array and [selection menu description](../src/start_menu/start_menu_enhancements_hud.opy).
 
+## Ability types encountered so far
+
+Use these cases to classify a new ability before adding a hero exception. Start with the input that requests a reset, then identify what Workshop can reliably observe after the write. A single ability can fit several rows. For example, Micro Missiles needs both a cast check and a mech check.
+
+### Input and timing
+
+| Ability type | Cases handled | Failure to prevent |
+| --- | --- | --- |
+| Instant cast | A ready skill that enters cooldown on the first press | That press could spend a reset on its own cooldown. Use the previous released state for standard eligibility. |
+| Sustained or cancelable cast | Reaper’s Wraith Form, Echo’s Focusing Beam | A cancel press could spend a reset. Block arming while the skill is active. |
+| Independent inputs while another key stays held | Echo’s Flight while gliding, Kiriko’s Swift Step and Protection Suzu, Doctrine’s Shrouded Momentum | One held key could hide later presses. Track release and press separately for each button. |
+| Airborne action on a movement key | Hanzo’s Lunge, Lifeweaver’s jump ability, Wrecking Ball’s Piledriver | Ordinary movement could consume credit. Require a midair Jump release for the first two. For Piledriver, require 3 m of height and lock further resets until landing. |
+| Shield plus attack | Brigitte’s Shield Bash, D.Mon’s Surging Strike | Raising the shield alone must cost nothing. Check the shield when Primary is pressed and allow the strike to miss. |
+| Modifier plus several possible triggers | Doctrine’s Infuse | The base skill and modifier have different cooldowns. Select one to clear and preserve the original trigger for replay. |
+| Form-dependent or excluded input | Ramattra’s Void Barrier vs. Block, D.Va’s Micro Missiles, Zarya’s Projected Barrier | The same hero ID can expose different actions. Check the current form before replay. Omit Projected Barrier from the button list entirely. |
+
+### What a successful reset means
+
+| Ability type | Cases handled | Action and spending rule |
+| --- | --- | --- |
+| Standard cooldown | Wraith Form | Try restoring one charge, then clear cooldown if charges still read zero. Spend after the write without forcing a cast. |
+| Stored charges with unreliable cooldown | Blink, Concussion Mine, Repair Pack | Restore one charge only when empty. Require positive charge readback. Blink’s two inputs share this behavior. Press again to move. |
+| Delayed native cast | Sierra’s Anchor Drone | Allow 16 ms for a normal cast. If still eligible, clear cooldown and spend without replaying the input. |
+| Retry with observable cast activity | Helix Rockets, Swift Strike, Recall, Void Barrier, Micro Missiles, Particle Barrier, Inferno Rush, Quick Dash, Power Slide | A zero cooldown can be inconclusive. Clear cooldown and replay without adding a charge. Spend only on confirmed activity. |
+| Retry without post-replay confirmation | Fire Strike, Immortality Field | Allow the native cast first, then clear cooldown and replay. These two exceptions can spend without observing a successful retry. A separate charge write risks restoring both Fire Strikes. |
+| Shield strike with cooldown readback | Shield Bash, Surging Strike | Reject a cooldown still above 0.5 seconds after clearing. Otherwise replay Primary and spend without requiring a damage event. |
+| Modifier with two cast signals | Infuse | Require the selected cast and Secondary activity to overlap during confirmation. Either signal alone is insufficient. |
+| Target selection followed by a separate commitment | Reaper’s Shadow Step | Reopen targeting with one forced press and spend immediately. Choosing or canceling the destination is a later player decision. |
+
+These cases summarize the [gameplay change history](../changelog.md) and the current implementation. Earlier fixes introduced release tracking and retries (`975c730`, `892af74`), followed by independent presses and combinations (`86f688e`). The sections below specify the current checks. For a new case, record the observed failure, the signal used to decide whether to spend and a regression check.
+
 ## Independent button presses
 
 The tracker runs on Team 1 while the phase and enhancement pass `uiPhaseAndId`. It samples buttons only with a positive reserve. It builds the button list and hero configuration on first credit and refreshes them for a different hero. Zarya uses slots 0 and 1 only, excluding Projected Barrier. Brigitte, D.Mon and Doctrine use Primary in slot 0 and stop at slot 2. Secondary acts as a modifier for these three heroes.
@@ -122,7 +153,8 @@ Require the selected slot to have been armed and recheck that charges are empty.
 
 - Sierra’s Ability 1 must pass the initial retry wait and cooldown recheck. Clear its cooldown without forcing a press.
 - Wrecking Ball needs at least 3 m altitude. Lock slot 3 before clearing its cooldown and forcing Crouch.
-- Shield strikes use the Primary route above. Other abilities try one charge, except Reaper. If charges still read zero, clear the cooldown.
+- Shield strikes use the Primary route above. Wraith Form and other standard abilities try one charge and clear the cooldown if charges still read zero.
+- For Reaper’s Shadow Step, clear the cooldown, press Ability 2 once to reopen targeting and spend once immediately. The player chooses or cancels the destination. Skip the charge write because a playtest with it enabled showed a reset without a visible deduction.
 
 ## Variable lifetimes and maintenance
 
@@ -146,6 +178,7 @@ These are verification steps, not recorded test results. For code changes, compi
 - Earn three final blows from zero and check HUD values and colors. Spending from 1, 1.5 and 2 should leave 0, 0 and 1 respectively.
 - Stay on one hero through repeated spends from 1 and 1.5. Restore credit immediately, one tick later and after several seconds without restarting the rule in the test harness. Verify the owner stays valid and the next fresh press resets. Repeat after swapping heroes at zero and after a missed credit wakeup.
 - Hold a standard ability through its first cast and verify no deduction. Release and press again to reset. Test exactly 0.5 seconds remaining and a nonzero charge count.
+- For Reaper, disable No Cooldowns and avoid final blows. Cancel targeting on a ready Shadow Step and verify no reset is spent. Complete a teleport, then release and press Ability 2 with more than 0.5 seconds left. Check that targeting reopens on that press without confirming a destination and the HUD drops from 1 to 0 or 2 to 1. Holding the key or cancelling targeting must cost nothing extra. At zero, complete the next teleport and verify another press cannot bypass its cooldown. Check Wraith Form separately after it ends.
 - Verify both Blink inputs, Concussion Mine and Repair Pack restore only one charge. Confirm Zarya’s Projected Barrier cannot trigger a reset.
 - Check midair Jump release for Hanzo and Lifeweaver, Wrecking Ball’s altitude threshold and landing unlock, and Ramattra’s Block exclusion.
 - Verify a successful native cast costs nothing. Where confirmation applies, a failed retry should cost nothing and a cast registered after release should spend exactly once. Check the two heroes that skip confirmation separately.
